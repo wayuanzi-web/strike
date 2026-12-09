@@ -1,0 +1,64 @@
+"""烘焙槍（79-gunasset）：載入時間、大小、繪製次數、每格時間（開／關比較）＋截圖
+python3 gun_asset.py [tag]   截圖：out/ga_<tag>_{hip,ads,bot3m,drop,old_hip}.png"""
+import asyncio, sys, json, functools, http.server, threading
+from harness import *
+TAG = sys.argv[1] if len(sys.argv) > 1 else 'a'
+
+PERF = """async () => { const s = window.__strike; const t = (window.__GA_OFF ? 0 : 1);
+  for (let k = 0; k < 200 && s.GUNASSET && s.GUNASSET.state === 'loading'; k++) await new Promise((r) => setTimeout(r, 50));
+  s.game.manual = true; s.startGame('practice'); s.game.freezeBots = true; for (let i = 0; i < 120; i++) s.step(1/60);
+  s.render(); const inf = s.renderer.info; const calls = inf.render.calls, tris = inf.render.triangles;
+  // 只畫手上的槍那一層，量它自己的繪製次數
+  s.renderer.info.reset(); s.renderer.render(s.vmScene, s.vmCam); const vmCalls = s.renderer.info.render.calls, vmTris = s.renderer.info.render.triangles;
+  const N = 60, t0 = performance.now(); for (let i = 0; i < N; i++) { s.step(1/60); s.render(); } s.renderer.getContext().finish();
+  const ms = (performance.now() - t0) / N;
+  return { ga: s.GUNASSET ? { state: s.GUNASSET.state, ms: s.GUNASSET.ms, kb: Math.round(s.GUNASSET.bytes / 1024), tris: s.GUNASSET.tris, err: s.GUNASSET.err } : null,
+    calls, tris, vmCalls, vmTris, frameMs: +ms.toFixed(2) }; }"""
+
+async def run(p, off):
+    browser = await p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True,
+        args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'])
+    ctx = await browser.new_context(viewport={'width': 1100, 'height': 520}, device_scale_factor=1, has_touch=True, is_mobile=True)
+    if off: await ctx.add_init_script('window.__GA_OFF = true;')
+    page = await ctx.new_page(); errors = []
+    page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
+    page.on('console', lambda m: errors.append('console: ' + m.text) if m.type == 'error' else None)
+    srv, url = serve(); t0 = asyncio.get_event_loop().time()
+    await page.goto(url); await page.wait_for_function('window.__strike', timeout=60000)
+    boot = asyncio.get_event_loop().time() - t0
+    r = await page.evaluate(PERF); r['bootS'] = round(boot, 2)
+    return browser, page, errors, r
+
+SHOT = """(what) => { const s = window.__strike; s.player.ads = what === 'ads'; s.vm().rig.visible = true; for (let i = 0; i < 50; i++) s.step(1/60); s.render(); return true; }"""
+BOT = """() => { const s = window.__strike; for (const b of s.bots) { b.alive = false; b.g.visible = false; }
+  const b = s.bots.find((x) => x.team === 'B' && !x.rageOnly) || s.bots[0]; s.setHumanLook(b, 'grunt'); s.player.body.pos.set(-30, 0.05, 20);
+  b.alive = true; b.hp = 100; b.active = true; b.g.visible = true; b.respawnT = Infinity; b.state = 'patrol'; b.target = null; b.phys.vel.set(0, 0, 0);
+  for (let i = 0; i < 30; i++) { b.phys.pos.set(-28, 0, 8); b.yaw = Math.PI; s.step(1/60); b.phys.pos.set(-28, 0, 8); b.yaw = Math.PI; s.humanPose(b, 1/60); }
+  const c = s.camera, P = b.phys.pos; c.position.set(P.x + 2.4, 1.5, P.z + 1.8); c.lookAt(P.x, 1.25, P.z); c.updateMatrixWorld();
+  s.renderer.clear(); s.renderer.render(s.scene, c); return s.renderer.domElement.toDataURL('image/png'); }"""
+import base64
+async def botshot(page, path):
+    url = await page.evaluate(BOT); open(path, 'wb').write(base64.b64decode(url.split(',')[1]))
+
+async def main():
+    out = {}
+    async with async_playwright() as p:
+        for off in (True, False):
+            browser, page, errors, r = await run(p, off)
+            out['off' if off else 'on'] = r; print('OFF' if off else 'ON', json.dumps(r, ensure_ascii=False))
+            ev = page.evaluate
+            if off:
+                await ev(SHOT, 'hip'); await page.screenshot(path=f'{OUT}/ga_{TAG}_old_hip.png')
+                await botshot(page, f'{OUT}/ga_{TAG}_old_bot3m.png')
+            else:
+                await ev(SHOT, 'hip'); await page.screenshot(path=f'{OUT}/ga_{TAG}_hip.png')
+                await ev(SHOT, 'ads'); await page.screenshot(path=f'{OUT}/ga_{TAG}_ads.png')
+                await botshot(page, f'{OUT}/ga_{TAG}_bot3m.png')
+                # 地上的槍：丟在面前 1.6 m，鏡頭往下看
+                await ev("""() => { const s = window.__strike, P = s.player; s.vm().rig.visible = false; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+                  for (const b of s.bots) b.active = false;
+                  s.spawnDrop(s.WEAPONS.rifle, 30, 90, P.body.pos.x + fx * 1.3, P.body.pos.y, P.body.pos.z + fz * 1.3); P.pitch = -0.75; for (let i = 0; i < 3; i++) s.step(1/60); s.render(); }""")
+                await page.screenshot(path=f'{OUT}/ga_{TAG}_drop.png')
+            print('ERR', [e for e in errors if '404' not in e][:6]); await browser.close()
+    json.dump(out, open(f'{OUT}/ga_{TAG}_perf.json', 'w'), ensure_ascii=False, indent=1)
+asyncio.run(main())

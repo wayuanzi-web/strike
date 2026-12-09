@@ -222,7 +222,7 @@ function stickerTex(id) {
 const _ray = new THREE.Raycaster();
 function stickerSpots(g) {
   if (g.userData.spots) return g.userData.spots;
-  const parts = g.children.filter((m) => m.isMesh && (m.material === VM_MATS.poly || m.material === VM_MATS.metal) && m !== g.userData.mag);
+  const parts = g.children.filter((m) => m.isMesh && (m.material === VM_MATS.poly || m.material === VM_MATS.metal || m.userData.gunBody) && m !== g.userData.mag);
   const box = new THREE.Box3(); for (const m of parts) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox); }
   const spots = []; let anchor = null;
   const cy = (box.min.y + box.max.y) / 2, len = box.max.z - box.min.z;

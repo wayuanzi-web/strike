@@ -562,6 +562,7 @@ function updateViewmodelLight(dt) {
   vmLight = lerp(vmLight, updateViewmodelLight.lit || 1, 1 - Math.exp(-4 * dt));
   const f = vmLight + Math.max(0, W.flashT) * 8;
   for (const k in VM_MATS) VM_MATS[k].color.copy(VM_TINT[k]).multiply(VM_BASE[k]).multiplyScalar(f);   // 底色 × 塗裝顏色 × 陰影明暗
+  gaVmLight(f);   // 烘焙的槍（79-gunasset）
   VM_SUN.intensity = 1.7 * (vmLight - 0.6) / 0.4 * (MAP.theme.night ? 0.3 : 1);   // 走進陰影：直射光變弱；夜裡是月光
   // 路燈（腳下光照貼圖的值）＋別人的槍口火光、爆炸：從最亮那盞的方向照過來
   const p = camera.position, L = lightAt(p.x, p.z), fl = flashAt(p.x, p.y, p.z, _vmd);

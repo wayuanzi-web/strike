@@ -67,6 +67,10 @@ frag = head + '\n' + script(js, CDN)
 shutil.copy(root / 'vendor' / 'three.module.min.js', dist / 'three.module.min.js')
 (dist / 'index.html').write_text(full_page('', js, './three.module.min.js'), encoding='utf8')
 (dist / 'test.html').write_text(full_page('', js, './three.module.min.js', test=True), encoding='utf8')
+# 烘焙的模型（assets/guns/*.glb，79-gunasset 讀）：本機測試頁旁邊放一份；Artifact 單頁版讀不到就用程式畫的槍
+ASSETS = root.parent / 'assets'
+if ASSETS.exists():
+    shutil.rmtree(dist / 'assets', ignore_errors=True); shutil.copytree(ASSETS, dist / 'assets')
 print('built', len(frag) // 1024, 'KB;', len(js_files), 'js parts;', len(cjk), 'cjk glyphs')
 
 if len(sys.argv) > 1:

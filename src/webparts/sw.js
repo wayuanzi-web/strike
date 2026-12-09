@@ -1,6 +1,7 @@
 /* 破曉突擊的離線快取。每次建置會換 CACHE 名稱，舊快取在啟用時清掉。 */
 const CACHE = '__CACHE__';
-const SHELL = ['./', 'index.html', 'three.module.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const SHELL = ['./', 'index.html', 'three.module.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',
+  'assets/guns/rifle_fp.glb', 'assets/guns/rifle_tp.glb'];   // 烘焙的槍模型：離線也要有
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

@@ -621,7 +621,7 @@ try { const raw = localStorage.getItem('strike.settings'); if (raw) Object.assig
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* iPhone 不支援震動 */ } }
 function saveSettings() { try { localStorage.setItem('strike.settings', JSON.stringify(S)); } catch (e) { /* 存不了也照玩 */ } }
 // 畫質：渲染解析度上限（設計筆記：預設 1.5 倍，省電 1 倍）
-const BUILD = '20261119-1541';   // 建置時換成日期時間
+const BUILD = '20261209-1156';   // 建置時換成日期時間
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
 // 自動：手機從「標準」開始、電腦從「清晰」開始，太卡就自動往下降（見 90-main 的 autoQuality）
 
@@ -2710,6 +2710,7 @@ function updateViewmodelLight(dt) {
   vmLight = lerp(vmLight, updateViewmodelLight.lit || 1, 1 - Math.exp(-4 * dt));
   const f = vmLight + Math.max(0, W.flashT) * 8;
   for (const k in VM_MATS) VM_MATS[k].color.copy(VM_TINT[k]).multiply(VM_BASE[k]).multiplyScalar(f);   // 底色 × 塗裝顏色 × 陰影明暗
+  gaVmLight(f);   // 烘焙的槍（79-gunasset）
   VM_SUN.intensity = 1.7 * (vmLight - 0.6) / 0.4 * (MAP.theme.night ? 0.3 : 1);   // 走進陰影：直射光變弱；夜裡是月光
   // 路燈（腳下光照貼圖的值）＋別人的槍口火光、爆炸：從最亮那盞的方向照過來
   const p = camera.position, L = lightAt(p.x, p.z), fl = flashAt(p.x, p.y, p.z, _vmd);
@@ -4432,6 +4433,7 @@ function spawnDrop(def, ammo, reserve, x, y, z) {
   // 掉在高處就放到最近的地面路點（機器人才拿得到）；不要卡進牆
   const n = nearestNode(x, z, y); if (n && Math.hypot(n.x - x, n.z - z) > 2.5) { x = n.x; z = n.z; y = n.y; }
   const mesh = new THREE.Mesh(dropGeo(def), DROP_MAT); mesh.material = mesh.material.clone(); mesh.material.color.setRGB(2.6, 2.5, 2.4);
+  if (def.id === 'rifle' && GA_DROP_MAT) { mesh.material.dispose(); mesh.material = gaDropMat(); }   // 烘焙的槍（79-gunasset）
   mesh.position.set(x, (y || 0) + 0.06, z); mesh.rotation.set(0, Math.random() * Math.PI * 2, Math.PI / 2);
   scene.add(mesh);
   const d = { def, ammo, reserve, pos: new V3(x, y || 0, z), mesh, t: 0 };
@@ -8777,7 +8779,7 @@ function stickerTex(id) {
 const _ray = new THREE.Raycaster();
 function stickerSpots(g) {
   if (g.userData.spots) return g.userData.spots;
-  const parts = g.children.filter((m) => m.isMesh && (m.material === VM_MATS.poly || m.material === VM_MATS.metal) && m !== g.userData.mag);
+  const parts = g.children.filter((m) => m.isMesh && (m.material === VM_MATS.poly || m.material === VM_MATS.metal || m.userData.gunBody) && m !== g.userData.mag);
   const box = new THREE.Box3(); for (const m of parts) { m.geometry.computeBoundingBox(); box.union(m.geometry.boundingBox); }
   const spots = []; let anchor = null;
   const cy = (box.min.y + box.max.y) / 2, len = box.max.z - box.min.z;
@@ -8899,6 +8901,160 @@ function updateArmoryPreview(dt) {
 })();
 onTap($('bArmory'), openArmory); onTap($('arX'), closeArmory); onTap($('pgArmory'), () => { closeProg(); openArmory(); });
 window.ARMORY_READY = true; applyCosmetics();
+
+/* ===== 79-gunasset：烘焙好的槍模型（GLB）——第一把是步槍「曙七」
+   美術母模在 Blender 做（真實尺寸、全部倒角、磨損與積碳），烘成遊戲用的兩個 LOD：
+     assets/guns/rifle_fp.glb  第一人稱：約 2 萬三角形、2048 貼圖（底色、法線、ORM），彈匣是獨立節點（換彈動畫用），鏡片、紅點另外一層
+     assets/guns/rifle_tp.glb  第三人稱／地上：約 2,600 三角形、512 貼圖（機器人手上的槍改用頂點色，跟人物同一個材質）
+   載不到（Artifact 單頁版、離線第一次開）就留著原本程式畫的槍，什麼都不用改。
+   座標：GLB 是真實尺寸、Y 朝上、槍口朝 -Z、原點在槍膛軸線上機匣後端；手上的槍放大 1.5 倍（第一人稱慣例）再對到握把與護木。 */
+const GUNASSET = { state: 'idle', ms: 0, bytes: 0, tris: { fp: 0, tp: 0 }, mat: null, err: '' };
+const GA_S = 1.5, GA_T = new V3(0, 0.018, 0.046);   // 手上的槍：真實尺寸 → 手上座標（放大、平移）
+// ---------- 極簡 GLB 讀取（只讀我們自己匯出的格式：三角形、POSITION／NORMAL／TEXCOORD_0／TANGENT、索引、JPEG/PNG 貼圖）----------
+async function gaLoadGLB(url) {
+  const r = await fetch(url, { cache: 'force-cache' }); if (!r.ok) throw new Error(url + ' ' + r.status);
+  const buf = await r.arrayBuffer(); GUNASSET.bytes += buf.byteLength;
+  const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('not glb');
+  let off = 12, json = null, bin = null;
+  while (off < buf.byteLength) {
+    const len = dv.getUint32(off, true), type = dv.getUint32(off + 4, true);
+    if (type === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, off + 8, len)));
+    else if (type === 0x004E4942) bin = buf.slice(off + 8, off + 8 + len);
+    off += 8 + len;
+  }
+  const CT = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+  const NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+  const acc = (i) => {
+    const a = json.accessors[i], bv = json.bufferViews[a.bufferView], T = CT[a.componentType], n = NC[a.type];
+    const start = (bv.byteOffset || 0) + (a.byteOffset || 0), stride = bv.byteStride || 0;
+    if (!stride || stride === n * T.BYTES_PER_ELEMENT) return new T(bin.slice(start, start + a.count * n * T.BYTES_PER_ELEMENT));
+    const out = new T(a.count * n), src = new T(bin, (bv.byteOffset || 0)), es = stride / T.BYTES_PER_ELEMENT, eo = (a.byteOffset || 0) / T.BYTES_PER_ELEMENT;
+    for (let k = 0; k < a.count; k++) for (let j = 0; j < n; j++) out[k * n + j] = src[eo + k * es + j];
+    return out;
+  };
+  const imgs = await Promise.all((json.images || []).map(async (im) => {
+    const bv = json.bufferViews[im.bufferView], blob = new Blob([new Uint8Array(bin, bv.byteOffset || 0, bv.byteLength)], { type: im.mimeType });
+    const u = URL.createObjectURL(blob), el = new Image(); el.src = u; await el.decode(); URL.revokeObjectURL(u); return el;
+  }));
+  const texCache = {};
+  const tex = (info, srgb) => {
+    if (!info) return null; const key = info.index + (srgb ? 's' : 'l'); if (texCache[key]) return texCache[key];
+    const t = new THREE.Texture(imgs[json.textures[info.index].source]); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true; return (texCache[key] = t);
+  };
+  const out = {};
+  for (const nd of json.nodes || []) {
+    if (nd.mesh === undefined) continue;
+    const pr = json.meshes[nd.mesh].primitives[0], at = pr.attributes, g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(acc(at.POSITION), 3));
+    if (at.NORMAL !== undefined) g.setAttribute('normal', new THREE.BufferAttribute(acc(at.NORMAL), 3));
+    if (at.TEXCOORD_0 !== undefined) g.setAttribute('uv', new THREE.BufferAttribute(acc(at.TEXCOORD_0), 2));
+    if (at.TANGENT !== undefined) g.setAttribute('tangent', new THREE.BufferAttribute(acc(at.TANGENT), 4));
+    if (pr.indices !== undefined) g.setIndex(new THREE.BufferAttribute(acc(pr.indices), 1));
+    const md = json.materials ? json.materials[pr.material] || {} : {}, pb = md.pbrMetallicRoughness || {};
+    out[nd.name] = { geo: g, mat: { base: tex(pb.baseColorTexture, true), orm: tex(pb.metallicRoughnessTexture, false), nrm: tex(md.normalTexture, false),
+      ao: tex(md.occlusionTexture, false), color: pb.baseColorFactor || [1, 1, 1, 1], rough: pb.roughnessFactor ?? 1, metal: pb.metallicFactor ?? 1,
+      emissive: md.emissiveFactor || [0, 0, 0], alpha: md.alphaMode === 'BLEND' } };
+  }
+  return out;
+}
+const gaTris = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
+// 真實尺寸 → 手上座標
+function gaToVM(g) { g.scale(GA_S, GA_S, GA_S); g.translate(GA_T.x, GA_T.y, GA_T.z); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
+// 手上的槍的材質：貼圖 PBR ＋ 塗裝（花紋畫在貼圖上、純色塗裝乘在底色上；ORM 的金屬值分開機匣與塑膠件）
+const GA_U = { uTP: { value: new THREE.Color(1, 1, 1) }, uTM: { value: new THREE.Color(1, 1, 1) }, uTK: { value: 0 } };
+function gaVmMat(d) {
+  const m = new THREE.MeshStandardMaterial({ map: d.base, normalMap: d.nrm, roughnessMap: d.orm, metalnessMap: d.orm, aoMap: d.ao || d.orm, aoMapIntensity: 0.9,
+    roughness: 1, metalness: 1, envMap: VM_ENV, envMapIntensity: 0.85 });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, PAT_U, GA_U); sh.uniforms.uPK = { value: 1 };
+    sh.vertexShader = 'varying vec3 vGP; varying vec3 vGN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGP = position; vGN = normal;');
+    sh.fragmentShader = PAT_GLSL + '\nuniform vec3 uTP; uniform vec3 uTM; uniform float uTK;\n' + sh.fragmentShader
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+  { float l = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+    if (uPat > 0.5) { float pGlow; vec3 pCol = patColor(pGlow); diffuseColor.rgb = pCol * clamp(0.45 + l * 9.0, 0.35, 1.5); gaGlow = pGlow; }
+    else { float mm = smoothstep(0.12, 0.2, metalnessFactor); vec3 tc = mix(uTP, uTM, mm);
+      diffuseColor.rgb = mix(diffuseColor.rgb, tc * clamp(0.25 + l * 6.0, 0.25, 1.2), uTK * mix(0.9, 0.55, mm)); } }`)
+      .replace('void main() {', 'float gaGlow = 0.0;\nvoid main() {')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gaGlow * mix(uPB, uPC, 0.5) * 0.9;');
+  };
+  m.customProgramCacheKey = () => 'gavm1';
+  return m;
+}
+// 每格（40-scene 的明暗）：手上的槍跟著走進陰影變暗；塗裝的顏色
+function gaVmLight(f) {
+  if (!GUNASSET.mat) return;
+  GUNASSET.mat.color.setScalar(f); gaTintSync();
+}
+function gaTintSync() {
+  if (PAT_U.uPat.value > 0.5) { GA_U.uTP.value.setRGB(1, 1, 1); GA_U.uTM.value.setRGB(1, 1, 1); }
+  else { const t = VM_TINT.poly; GA_U.uTP.value.copy(VM_TINT.poly).multiplyScalar(0.35); GA_U.uTM.value.copy(VM_TINT.metal).multiplyScalar(0.2);
+    GA_U.uTK.value = t.r === 1 && t.g === 1 && t.b === 1 ? 0 : 1; }   // 純色塗裝：塑膠件換成塗裝色、金屬件淡淡上色，保留烘進去的磨損明暗
+}
+// ---------- 第三人稱：機器人手上的槍、地上的槍 ----------
+// 機器人用人物的材質（頂點色＋aRM），所以把 512 貼圖取樣到頂點上；地上的槍直接用貼圖
+function gaSample(img) {
+  const cv = document.createElement('canvas'); cv.width = img.naturalWidth || img.width; cv.height = img.naturalHeight || img.height;
+  const c = cv.getContext('2d'); c.drawImage(img, 0, 0); const d = c.getImageData(0, 0, cv.width, cv.height).data;
+  return (u, v) => { const x = Math.min(cv.width - 1, Math.max(0, Math.floor(u * cv.width))), y = Math.min(cv.height - 1, Math.max(0, Math.floor(v * cv.height))), i = (y * cv.width + x) * 4; return [d[i] / 255, d[i + 1] / 255, d[i + 2] / 255]; };
+}
+function gaBotGeo(tp, mapP) {
+  const src = tp.geo.index ? tp.geo.toNonIndexed() : tp.geo, pa = src.attributes.position.array, na = src.attributes.normal.array, ua = src.attributes.uv.array;
+  const sb = gaSample(tp.mat.base.image), so = gaSample(tp.mat.orm.image), P = [], N = [], C = [], RM = [];
+  for (let i = 0, k = 0; i < pa.length; i += 3, k += 2) {
+    const q = mapP(pa[i] * GA_S + GA_T.x, pa[i + 1] * GA_S + GA_T.y, pa[i + 2] * GA_S + GA_T.z); P.push(q[0], q[1], q[2]); N.push(na[i], na[i + 1], na[i + 2]);
+    const c = sb(ua[k], ua[k + 1]), o = so(ua[k], ua[k + 1]), lin = (x) => Math.pow(x, 2.2) * 1.25;   // 跟人物的槍一樣稍微調亮（遠看才看得到形狀）
+    C.push(lin(c[0]), lin(c[1]), lin(c[2])); RM.push(Math.max(0.3, o[1]), o[2]);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aRM', new THREE.Float32BufferAttribute(RM, 2)); g.computeBoundingSphere(); return g;
+}
+let GA_DROP_MAT = null;
+// ---------- 換上 ----------
+function gaInstall(fp, tp) {
+  // 第一人稱
+  const old = VMODELS.rifle, muzzle = new V3(0, GA_T.y, GA_T.z - 0.565 * GA_S);
+  const right = vmRightArm(0.012, -0.112, 0.03), left = vmLeftArm(-0.005, -0.045, -0.47);
+  const g = vmAssemble([], [], right, left, [partBox(0.001, 0.001, 0.001, 0, 0, 0, '#000')], new V3(0, 0, 0), muzzle);
+  const mat = gaVmMat(fp.body.mat); GUNASSET.mat = mat;
+  const body = new THREE.Mesh(gaToVM(fp.body.geo), mat); body.userData.gunBody = true; body.onBeforeRender = gaTintSync; body.name = 'gaBody'; g.add(body);
+  const mag = g.userData.mag; mag.geometry.dispose(); mag.geometry = gaToVM(fp.mag.geo); mag.material = mat; mag.position.set(0, 0, 0); g.userData.magY = 0;
+  if (fp.lens) { const lm = new THREE.MeshStandardMaterial({ color: 0x0b1316, metalness: 0.1, roughness: 0.03, envMap: VM_ENV, envMapIntensity: 1.6, transparent: true, opacity: 0.14, depthWrite: false });
+    const l = new THREE.Mesh(gaToVM(fp.lens.geo), lm); l.renderOrder = 2; g.add(l); }
+  if (fp.dot) g.add(new THREE.Mesh(gaToVM(fp.dot.geo), new THREE.MeshBasicMaterial({ color: 0xff2a14, toneMapped: false })));
+  g.userData.ga = true; GUNASSET.tris.fp = gaTris(fp.body.geo) + gaTris(fp.mag.geo) + (fp.lens ? gaTris(fp.lens.geo) : 0) + (fp.dot ? gaTris(fp.dot.geo) : 0);
+  VMODELS.rifle = g; gunRig.remove(old);
+  if (gun === old) { gun = g; g.visible = true; g.add(flash); flash.position.copy(muzzle); }
+  // 開鏡：紅點的高度對到畫面中心（開鏡時槍會往上抬 0.05 弧度，一起算進去）
+  const dotY = GA_T.y + 0.0675 * GA_S, dotZ = GA_T.z - 0.1325 * GA_S, a = 0.05;
+  VM_POS.rifle = [VM_POS.rifle[0], new V3(0, -(dotY * Math.cos(a) - dotZ * Math.sin(a)), -0.27)];
+  // 第三人稱：同一個「槍口對齊」的換算（60-bots 的 BOT_GUNS），手的握點跟著第一人稱的手
+  const K = 0.72, bm = BOT_MUZZLE, mz = new V3(0, 0.018, -0.88);
+  const mapP = (x, y, z) => [bm.x + (x - mz.x) * K, bm.y + (y - mz.y) * K, bm.z + (z - mz.z) * K];
+  const oldGeo = BOT_GUNS.rifle.geo, ng = gaBotGeo(tp.body, mapP);
+  BOT_GUNS.rifle.geo = ng; BOT_GUNS.rifle.muzzle = new V3(...mapP(muzzle.x, muzzle.y, muzzle.z));
+  HAND_T.rifle = [mapP(0.012, -0.112, 0.03), mapP(-0.005, -0.045, -0.47)];
+  for (const b of bots) if (b.gunM && b.gunM.geometry === oldGeo) { b.gunM.geometry = ng; b.fl.position.copy(BOT_GUNS.rifle.muzzle); }
+  // 地上：貼圖版（置中）
+  const dg = tp.body.geo.clone(); dg.scale(GA_S * K, GA_S * K, GA_S * K); dg.computeBoundingBox(); const c = new V3(); dg.boundingBox.getCenter(c); dg.translate(-c.x, -c.y, -c.z);   // 跟原本地上的槍一樣大（1.08 倍真實尺寸）
+  _dropGeo.rifle = dg; GUNASSET.tris.tp = gaTris(tp.body.geo);
+  GA_DROP_MAT = new THREE.MeshLambertMaterial({ map: tp.body.mat.base, color: 0xffffff });
+  for (const d of DROPS) if (d.def && d.def.id === 'rifle') { d.mesh.geometry = dg; d.mesh.material.dispose(); d.mesh.material = gaDropMat(); }
+  if (window.ARMORY_READY) applyStickers(g);
+  GUNASSET.state = 'ok';
+}
+// 地上的槍：每把一份材質（removeDrop 會 dispose），貼圖共用；調亮一點（地上的槍太暗看不到）
+function gaDropMat() { const m = GA_DROP_MAT.clone(); m.color.setRGB(2.2, 2.15, 2.1); return m; }
+async function gaStart() {
+  if (GUNASSET.state !== 'idle' || typeof fetch === 'undefined' || location.protocol === 'about:') return;
+  GUNASSET.state = 'loading'; const t0 = performance.now();
+  try {
+    const [fp, tp] = await Promise.all([gaLoadGLB('assets/guns/rifle_fp.glb'), gaLoadGLB('assets/guns/rifle_tp.glb')]);
+    if (!fp.body || !fp.mag || !tp.body) throw new Error('missing nodes');
+    gaInstall(fp, tp); GUNASSET.ms = Math.round(performance.now() - t0);
+  } catch (e) { GUNASSET.state = 'fallback'; GUNASSET.err = String(e && e.message || e); }   // 留著程式畫的槍
+}
+if (!window.__GA_OFF) gaStart();
 
 /* ===== 80-hud：準星、命中標記、受傷方向、血量彈藥、擊殺訊息、設定面板 ===== */
 const xh = $('xh'), hm = $('hm'), vig = $('vig'), dirs = $('dirs');
@@ -9817,7 +9973,7 @@ $('boot').hidden = true; $('menu').hidden = false; PERF.bootMs = Math.round(perf
 requestAnimationFrame(frame);
 
 // 自動測試用的把手（只有測試頁會用到）
-window.__strike = { autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
+window.__strike = { GUNASSET, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
   setView(yaw, pitch) { player.yaw = yaw; player.pitch = pitch; }, traceShot, rayWorld, findPath, damageBot, PART_MUL, mapMeshes, checkWinding, DECOR, ROUND, startMatch, aliveCount, setupBots, onUnitDied, spectateTarget,
   INV, WEAPONS, NADES, BOMB, TUT, applyHand, giveOrder, teamEcoMode, stage2Of, TACTICS, PERF, perfReport, runBench, frameStats, STATS: () => STATS, renderStats, SITES, MAPS, switchMap, menuBackdrop, MAP_ORDER, getMap: () => MAP, TEAM_SPAWN, PLAYER_SPAWNS, BOT_SPAWNS, lineClear, nearestNode, buildNav, SMOKES, buyItem, autoBuy, equip, giveWeapon, throwNade, botThrow, plantBomb, giveBomb, endRound, siteAt, useAction, objectiveGoal, botArm, nadesLive, openLayoutEdit, closeLayoutEdit, ED, applyLayout, onGyro, HOLD, T, GYRO, askGyro, joyHome, lookBy, hitDamage, wearArmor, FIRES, DROPS, spawnDrop, playerDropGun, playerDropBomb, clearNades, dropGoalFor, nearDrop, MODE, startMode, endMode, rangeResult, zoneCount, dmRanking, inZone,
   levelOf, progEvent, unlock, ensureDaily, PROG, DAILY, ACH, SKINS, TEAMC, equipCosmetic, applyCosmetics, exportCode, parseCode, applyImport, KC, killcamActive, GAIN, VM_MATS, roundMvp, openProg, closeProg, today, saveStats, tutFinish, damagePlayer, backToMenu, NET, netHost, netJoin, netAccept, startDuel, netNade, lbRender, lbSubmit, lbUrl, lbAfterRange, LM, REV, indoorAmount, soundCue, CUE, applyPalette, PALETTES, hitFeedback, bakeRay, SUN_DIR, pal };
