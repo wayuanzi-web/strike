@@ -25,6 +25,11 @@ LOW_IMPORT = {'G_BCG': 0.5, 'G_OpticInner': 0.2, 'G_BoreDark': 0.2, 'G_CoverSpri
               'G_Grip': 1.2, 'G_Stock': 1.2, 'G_OpticCaps': 1.1}
 TP_SKIP = {'G_CoverSpring', 'G_HingeRod', 'G_HingeClip', 'G_MagPrimers', 'G_MagFollower', 'G_MagCases', 'G_MagBullets', 'G_Washer',
            'G_StockQDInserts', 'G_HGQDInserts', 'G_HGScrews', 'G_MountHW', 'G_OpticInner', 'G_Pins', 'G_MagRelease', 'G_BoltCatch', 'G_StockPins'}
+UV_W = {'G_Upper': 2.0, 'G_Lower': 2.0, 'G_Handguard': 2.0, 'G_Magazine': 2.0, 'G_Grip': 2.0, 'G_OpticBody': 2.0, 'G_OpticCaps': 2.0, 'G_Mount': 2.0,
+        'G_Stock': 1.3, 'G_Muzzle': 1.3, 'G_ChargingHandle': 1.3, 'G_BUISRear': 1.3, 'G_BUISFront': 1.3, 'G_DustCover': 1.3, 'G_FAKnob': 1.3,
+        'G_BCG': 0.3, 'G_OpticInner': 0.3, 'G_BoreDark': 0.3, 'G_MagFollower': 0.3, 'G_MagPrimers': 0.3, 'G_CoverSpring': 0.3, 'G_HingeRod': 0.3,
+        'G_HingeClip': 0.3, 'G_Washer': 0.3, 'G_StockQDInserts': 0.3, 'G_HGQDInserts': 0.3, 'G_StockPins': 0.3, 'G_Pins': 0.5, 'G_GasTube': 0.5, 'G_BarrelNut': 0.6}
+OPTIC = {'G_OpticBody', 'G_OpticCaps', 'G_Mount'}
 MAG = {'G_Magazine', 'G_MagCases', 'G_MagBullets', 'G_MagPrimers', 'G_MagFollower'}
 
 
@@ -95,6 +100,14 @@ def make_low(hi, names, total, tag):
             except Exception: pass
         me2.materials.clear()
         ob['mag'] = n in MAG
+        # texel weight per face: visible parts x2, internal parts x0.3, faces looking at the bore / optic axis (inside of tubes) x0.3
+        az = 0.0675 if n in OPTIC else 0.0
+        fw = []
+        for p in me2.polygons:
+            c = p.center; rx, rz = c.x, c.z - az; rho = math.hypot(rx, rz) or 1e-6
+            inner = (p.normal.x * rx + p.normal.z * rz) / rho < -0.5 and rho < 0.019
+            fw.append(UV_W.get(n, 1.0) * (0.3 if inner else 1.0))
+        at = me2.attributes.new('uvw', 'FLOAT', 'FACE'); at.data.foreach_set('value', fw)
         lows.append(ob)
     log(tag, 'low tris', sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in lows))
     return lows
@@ -112,8 +125,35 @@ def unwrap(ob, margin, ang=66):
     bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(ang), island_margin=margin, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    weight_islands(ob)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(margin=margin, rotate=True)
     bpy.ops.object.mode_set(mode='OBJECT')
+
+
+def weight_islands(ob):
+    """scale each UV island about its centre by sqrt(mean face weight 'uvw') -> texel area ~ weight after packing."""
+    bm = bmesh.new(); bm.from_mesh(ob.data); uv = bm.loops.layers.uv.active
+    wl = bm.faces.layers.float.get('uvw'); bm.faces.ensure_lookup_table()
+    par = list(range(len(bm.faces)))
+    def find(i):
+        while par[i] != i: par[i] = par[par[i]]; i = par[i]
+        return i
+    key = {}                      # faces sharing a vertex with the same UV belong to the same island
+    for f in bm.faces:
+        for l in f.loops:
+            k = (l.vert.index, round(l[uv].uv.x, 6), round(l[uv].uv.y, 6))
+            if k in key: par[find(f.index)] = find(key[k])
+            else: key[k] = f.index
+    isl = {}
+    for f in bm.faces: isl.setdefault(find(f.index), []).append(f)
+    for fs in isl.values():
+        w = sum(f[wl] for f in fs) / len(fs) if wl else 1.0; k = math.sqrt(max(0.05, w))
+        ls = [l for f in fs for l in f.loops]; cu = sum(l[uv].uv.x for l in ls) / len(ls); cv = sum(l[uv].uv.y for l in ls) / len(ls)
+        for l in ls: l[uv].uv.x = cu + (l[uv].uv.x - cu) * k; l[uv].uv.y = cv + (l[uv].uv.y - cv) * k
+    bm.to_mesh(ob.data); bm.free()
+    log('uv islands', len(isl))
 
 
 # ------------------------------------------------------------------ bake plumbing
@@ -228,6 +268,17 @@ def bake_all(low, hi_objs, res, tag, extr, dist):
     ao = res_imgs['ao'][..., :1]           # dust in recesses (the hero shader's AO-driven dust, re-applied from the AO bake)
     dk = np.clip((0.85 - ao) / 0.5, 0, 1) * 0.45
     base = base * (1 - dk) + np.array([0.10, 0.09, 0.078]) * dk
+    # game-distance grade: the hero wear/scratches are tuned for 1200 px close-ups; in game they read silvery.
+    # compress everything brighter than the anodise floor by 50 % (unsaturated pixels only: brass/copper rounds keep their colour),
+    # pull worn-edge metallic and gloss back toward the satin anodise.
+    mx = base.max(-1, keepdims=True); mn = base.min(-1, keepdims=True); sat = (mx - mn) / np.maximum(mx, 1e-4)
+    keep = np.clip((sat - 0.25) / 0.15, 0, 1)
+    L = base.mean(-1, keepdims=True); dark = 0.03
+    comp = np.where(L > dark, (dark + (L - dark) * 0.5) / np.maximum(L, 1e-5), 1.0)
+    base = base * (keep + (1 - keep) * comp)
+    k2 = (1 - keep[..., 0])
+    res_imgs['metal'][..., 0] = res_imgs['metal'][..., 0] * (1 - k2) + k2 * np.minimum(res_imgs['metal'][..., 0], 0.25 + np.maximum(res_imgs['metal'][..., 0] - 0.25, 0) * 0.45)
+    r = res_imgs['rough'][..., 0]; res_imgs['rough'][..., 0] = r * (1 - k2) + k2 * np.where(r < 0.46, r + (0.46 - r) * 0.5, r)
     srgb = np.where(base <= 0.0031308, base * 12.92, 1.055 * np.power(np.clip(base, 0, 1), 1 / 2.4) - 0.055)
     P = {}
     P['base'] = f'{OUT}/rifle_{tag}_base.png'; save_png(np.dstack([srgb, np.ones_like(srgb[..., :1])]), P['base'])
@@ -321,8 +372,8 @@ def build(tag, total, res, margin, extr, dist):
     log(tag, 'final tris', tri, [(o.name, len(o.data.polygons)) for o in objs])
     export(objs, f'{OUT}/rifle_{tag}_raw.glb')
     import subprocess   # smaller download: ORM re-encoded at half resolution (low-frequency data)
-    subprocess.run([sys.executable, f'{HERE}/glb_repack.py', f'{OUT}/rifle_{tag}_raw.glb', f'{OUT}/rifle_{tag}.glb', '--base', '0:0', '--nrm', '0:0',
-                    '--orm', '1024:84' if tag == 'fp' else '256:85'], check=True)
+    q = ['--grade', '0.5', '--base', '2048:80', '--nrm', '2048:76', '--orm', '1024:76'] if tag == 'fp' else ['--grade', '0.5', '--base', '512:82', '--nrm', '512:78', '--orm', '256:80']
+    subprocess.run([sys.executable, f'{HERE}/glb_repack.py', f'{OUT}/rifle_{tag}_raw.glb', f'{OUT}/rifle_{tag}.glb', '--fmt', 'webp', '--quant'] + q, check=True)
     return tri
 
 

@@ -38,5 +38,5 @@ python3 m9.py; python3 m10.py                                 # 成長與留存�
 python3 m11.py; python3 m11lb.py; node lb-test.mjs           # 好友 1 對 1（兩個瀏覽器直連）、排行榜
 python3 m2sim.py 3 ghost market                               # 整場模擬（攻守勝率）
 ```
-槍的美術模型（第一把：步槍「曙七」）：Blender 做真實尺寸的母模，烘成兩個 LOD 放在 `assets/guns/`（`rifle_fp.glb` 第一人稱約 2.2 萬三角形、2048 貼圖；`rifle_tp.glb` 機器人手上與地上約 3,100 三角形、512 貼圖），由 `src/parts/79-gunasset.js` 讀（自帶極簡 GLB 讀取器、不用另外載函式庫）；讀不到（例如 Artifact 單頁版）就用原本程式畫的槍。烘焙流程在 `tools/gunbake/`（`game_export.py`：減面、UV、從母模烘底色／法線／ORM、匯出 GLB；`glb_repack.py`：重壓貼圖）。測試：`python3 test/gun_asset.py`（大小、載入、繪製次數、截圖）、`python3 test/gun_armory.py`（塗裝、貼紙）。
+槍的美術模型（第一把：步槍「曙七」）：Blender 做真實尺寸的母模，烘成兩個 LOD 放在 `assets/guns/`（`rifle_fp.glb` 第一人稱約 2.2 萬三角形、2048 WebP 貼圖、1.3 MB；`rifle_tp.glb` 機器人手上與地上約 3,100 三角形、512 貼圖、0.19 MB；頂點量化），由 `src/parts/79-gunasset.js` 讀（自帶極簡 GLB 讀取器、不用另外載函式庫）；讀不到（例如 Artifact 單頁版）就用原本程式畫的槍。烘焙流程在 `tools/gunbake/`（`game_export.py`：減面、UV、從母模烘底色／法線／ORM、匯出 GLB；`glb_repack.py`：貼圖轉 WebP、遊戲距離調暗磨損、頂點量化）。測試：`python3 test/gun_asset.py`（大小、載入、繪製次數、截圖）、`python3 test/gun_armory.py`（塗裝、貼紙）。
 原始碼在 `src/parts/`，依檔名順序串成一個 HTML。Three.js r160（MIT，授權在 `three-LICENSE.txt`）：Artifact 版從 jsDelivr 載入，Pages 版放在 repo 裡、離線也能玩。地圖、武器名稱與美術都是原創，貼圖與音效全部用程式產生。

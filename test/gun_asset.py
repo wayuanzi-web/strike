@@ -54,11 +54,13 @@ async def main():
                 await ev(SHOT, 'hip'); await page.screenshot(path=f'{OUT}/ga_{TAG}_hip.png')
                 await ev(SHOT, 'ads'); await page.screenshot(path=f'{OUT}/ga_{TAG}_ads.png')
                 await botshot(page, f'{OUT}/ga_{TAG}_bot3m.png')
-                # 地上的槍：丟在面前 1.6 m，鏡頭往下看
-                await ev("""() => { const s = window.__strike, P = s.player; s.vm().rig.visible = false; const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
-                  for (const b of s.bots) b.active = false;
-                  s.spawnDrop(s.WEAPONS.rifle, 30, 90, P.body.pos.x + fx * 1.3, P.body.pos.y, P.body.pos.z + fz * 1.3); P.pitch = -0.75; for (let i = 0; i < 3; i++) s.step(1/60); s.render(); }""")
-                await page.screenshot(path=f'{OUT}/ga_{TAG}_drop.png')
+                # 地上的槍：放在空地上，鏡頭在 1.5 m 外往下看（只畫場景）
+                url = await ev("""() => { const s = window.__strike; for (const b of s.bots) { b.alive = false; b.g.visible = false; }
+                  const d = s.spawnDrop(s.WEAPONS.rifle, 30, 90, -28, 0, 8); const p = d.mesh.position; for (let i = 0; i < 3; i++) s.step(1/60);
+                  const c = s.camera; c.position.set(p.x + 0.9, p.y + 1.15, p.z + 0.75); c.lookAt(p.x, p.y, p.z); c.updateMatrixWorld();
+                  s.renderer.clear(); s.renderer.render(s.scene, c); window.__dropInfo = [p.x, p.y, p.z, d.mesh.geometry.attributes.position.count, d.mesh.material.type, !!d.mesh.material.map];
+                  return s.renderer.domElement.toDataURL('image/png'); }""")
+                open(f'{OUT}/ga_{TAG}_drop.png', 'wb').write(base64.b64decode(url.split(',')[1])); print('DROP', await ev("() => window.__dropInfo"))
             print('ERR', [e for e in errors if '404' not in e][:6]); await browser.close()
     json.dump(out, open(f'{OUT}/ga_{TAG}_perf.json', 'w'), ensure_ascii=False, indent=1)
 asyncio.run(main())

@@ -20,7 +20,17 @@ async function gaLoadGLB(url) {
   }
   const CT = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
   const NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+  // 量化過的屬性（glb_repack --quant）：int16／int8／uint16 正規化，位置另外帶 extras.q = [中心 xyz, 半徑 xyz]；讀進來還原成 Float32
+  const NORM = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535 };
   const acc = (i) => {
+    const a = json.accessors[i], raw = accRaw(i);
+    if (!a.normalized) return raw;
+    const out = new Float32Array(raw.length), k = 1 / NORM[a.componentType], q = a.extras && a.extras.q, n = NC[a.type];
+    for (let j = 0; j < raw.length; j++) out[j] = Math.max(-1, raw[j] * k);
+    if (q) for (let j = 0; j < raw.length; j++) out[j] = q[j % n] + out[j] * q[3 + j % n];
+    return out;
+  };
+  const accRaw = (i) => {
     const a = json.accessors[i], bv = json.bufferViews[a.bufferView], T = CT[a.componentType], n = NC[a.type];
     const start = (bv.byteOffset || 0) + (a.byteOffset || 0), stride = bv.byteStride || 0;
     if (!stride || stride === n * T.BYTES_PER_ELEMENT) return new T(bin.slice(start, start + a.count * n * T.BYTES_PER_ELEMENT));
@@ -35,7 +45,7 @@ async function gaLoadGLB(url) {
   const texCache = {};
   const tex = (info, srgb) => {
     if (!info) return null; const key = info.index + (srgb ? 's' : 'l'); if (texCache[key]) return texCache[key];
-    const t = new THREE.Texture(imgs[json.textures[info.index].source]); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    const t = new THREE.Texture(imgs[json.textures[info.index].source]); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping;   // JPEG 或 WebP（瀏覽器自己解）
     t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true; return (texCache[key] = t);
   };
   const out = {};
@@ -50,7 +60,7 @@ async function gaLoadGLB(url) {
     const md = json.materials ? json.materials[pr.material] || {} : {}, pb = md.pbrMetallicRoughness || {};
     out[nd.name] = { geo: g, mat: { base: tex(pb.baseColorTexture, true), orm: tex(pb.metallicRoughnessTexture, false), nrm: tex(md.normalTexture, false),
       ao: tex(md.occlusionTexture, false), color: pb.baseColorFactor || [1, 1, 1, 1], rough: pb.roughnessFactor ?? 1, metal: pb.metallicFactor ?? 1,
-      emissive: md.emissiveFactor || [0, 0, 0], alpha: md.alphaMode === 'BLEND' } };
+      emissive: md.emissiveFactor || [0, 0, 0], alpha: md.alphaMode === 'BLEND', tangents: at.TANGENT !== undefined } };
   }
   return out;
 }
@@ -61,7 +71,8 @@ function gaToVM(g) { g.scale(GA_S, GA_S, GA_S); g.translate(GA_T.x, GA_T.y, GA_T
 const GA_U = { uTP: { value: new THREE.Color(1, 1, 1) }, uTM: { value: new THREE.Color(1, 1, 1) }, uTK: { value: 0 } };
 function gaVmMat(d) {
   const m = new THREE.MeshStandardMaterial({ map: d.base, normalMap: d.nrm, roughnessMap: d.orm, metalnessMap: d.orm, aoMap: d.ao || d.orm, aoMapIntensity: 0.9,
-    roughness: 1, metalness: 1, envMap: VM_ENV, envMapIntensity: 0.85 });
+    roughness: 1, metalness: 1, envMap: VM_ENV, envMapIntensity: 0.7 });
+  if (!d.tangents) m.normalScale.set(1, -1);   // 沒帶切線：用螢幕導數算切線框，glTF 的 UV 方向要把綠色反過來（同 GLTFLoader）
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, PAT_U, GA_U); sh.uniforms.uPK = { value: 1 };
     sh.vertexShader = 'varying vec3 vGP; varying vec3 vGN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGP = position; vGN = normal;');
