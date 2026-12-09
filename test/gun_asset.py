@@ -3,6 +3,7 @@ python3 gun_asset.py [tag]   截圖：out/ga_<tag>_{hip,ads,bot3m,drop,old_hip}.
 import asyncio, sys, json, functools, http.server, threading
 from harness import *
 TAG = sys.argv[1] if len(sys.argv) > 1 else 'a'
+GUN = sys.argv[2] if len(sys.argv) > 2 else 'rifle'   # rifle | carbine
 
 PERF = """async () => { const s = window.__strike; const t = (window.__GA_OFF ? 0 : 1);
   for (let k = 0; k < 200 && s.GUNASSET && s.GUNASSET.state === 'loading'; k++) await new Promise((r) => setTimeout(r, 50));
@@ -29,9 +30,9 @@ async def run(p, off):
     r = await page.evaluate(PERF); r['bootS'] = round(boot, 2)
     return browser, page, errors, r
 
-SHOT = """(what) => { const s = window.__strike; s.player.ads = what === 'ads'; s.vm().rig.visible = true; for (let i = 0; i < 50; i++) s.step(1/60); s.render(); return true; }"""
+SHOT = ("""(what) => { const s = window.__strike; if (s.getWP().id !== '__GUN__') s.giveWeapon(s.WEAPONS['__GUN__'], true); s.player.ads = what === 'ads'; s.vm().rig.visible = true; for (let i = 0; i < 50; i++) s.step(1/60); s.render(); return true; }""")
 BOT = """() => { const s = window.__strike; for (const b of s.bots) { b.alive = false; b.g.visible = false; }
-  const b = s.bots.find((x) => x.team === 'B' && !x.rageOnly) || s.bots[0]; s.setHumanLook(b, 'grunt'); s.player.body.pos.set(-30, 0.05, 20);
+  const b = s.bots.find((x) => x.team === 'B' && !x.rageOnly) || s.bots[0]; s.setHumanLook(b, 'grunt'); s.player.body.pos.set(-30, 0.05, 20); b.primary = s.WEAPONS['__GUN__']; s.botArm(b);
   b.alive = true; b.hp = 100; b.active = true; b.g.visible = true; b.respawnT = Infinity; b.state = 'patrol'; b.target = null; b.phys.vel.set(0, 0, 0);
   for (let i = 0; i < 30; i++) { b.phys.pos.set(-28, 0, 8); b.yaw = Math.PI; s.step(1/60); b.phys.pos.set(-28, 0, 8); b.yaw = Math.PI; s.humanPose(b, 1/60); }
   const c = s.camera, P = b.phys.pos; c.position.set(P.x + 2.4, 1.5, P.z + 1.8); c.lookAt(P.x, 1.25, P.z); c.updateMatrixWorld();
@@ -41,6 +42,8 @@ async def botshot(page, path):
     url = await page.evaluate(BOT); open(path, 'wb').write(base64.b64decode(url.split(',')[1]))
 
 async def main():
+    global SHOT, BOT
+    SHOT = SHOT.replace('__GUN__', GUN); BOT = BOT.replace('__GUN__', GUN)
     out = {}
     async with async_playwright() as p:
         for off in (True, False):
@@ -56,7 +59,7 @@ async def main():
                 await botshot(page, f'{OUT}/ga_{TAG}_bot3m.png')
                 # 地上的槍：放在空地上，鏡頭在 1.5 m 外往下看（只畫場景）
                 url = await ev("""() => { const s = window.__strike; for (const b of s.bots) { b.alive = false; b.g.visible = false; }
-                  const d = s.spawnDrop(s.WEAPONS.rifle, 30, 90, -28, 0, 8); const p = d.mesh.position; for (let i = 0; i < 3; i++) s.step(1/60);
+                  const d = s.spawnDrop(s.WEAPONS['""" + GUN + """'], 30, 90, -28, 0, 8); const p = d.mesh.position; for (let i = 0; i < 3; i++) s.step(1/60);
                   const c = s.camera; c.position.set(p.x + 0.9, p.y + 1.15, p.z + 0.75); c.lookAt(p.x, p.y, p.z); c.updateMatrixWorld();
                   s.renderer.clear(); s.renderer.render(s.scene, c); window.__dropInfo = [p.x, p.y, p.z, d.mesh.geometry.attributes.position.count, d.mesh.material.type, !!d.mesh.material.map];
                   return s.renderer.domElement.toDataURL('image/png'); }""")

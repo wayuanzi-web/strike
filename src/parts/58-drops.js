@@ -18,7 +18,7 @@ function spawnDrop(def, ammo, reserve, x, y, z) {
   // 掉在高處就放到最近的地面路點（機器人才拿得到）；不要卡進牆
   const n = nearestNode(x, z, y); if (n && Math.hypot(n.x - x, n.z - z) > 2.5) { x = n.x; z = n.z; y = n.y; }
   const mesh = new THREE.Mesh(dropGeo(def), DROP_MAT); mesh.material = mesh.material.clone(); mesh.material.color.setRGB(2.6, 2.5, 2.4);
-  if (def.id === 'rifle' && GA_DROP_MAT) { mesh.material.dispose(); mesh.material = gaDropMat(); }   // 烘焙的槍（79-gunasset）
+  if (GA_DROP_MAT[def.id]) { mesh.material.dispose(); mesh.material = gaDropMat(def.id); }   // 烘焙的槍（79-gunasset）
   mesh.position.set(x, (y || 0) + 0.06, z); mesh.rotation.set(0, Math.random() * Math.PI * 2, Math.PI / 2);
   scene.add(mesh);
   const d = { def, ammo, reserve, pos: new V3(x, y || 0, z), mesh, t: 0 };

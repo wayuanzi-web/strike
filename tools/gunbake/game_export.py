@@ -11,7 +11,12 @@ import numpy as np
 import bpy, bmesh
 from mathutils import Vector
 
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = f'{HERE}/game'; os.makedirs(OUT, exist_ok=True)
+HERE = os.path.dirname(os.path.abspath(__file__))
+_A = sys.argv[1:]
+def _o(k, d): return _A[_A.index(k) + 1] if k in _A else d
+BLEND = _o('--blend', f'{HERE}/hero_rifle.blend'); COLN = _o('--col', 'G_Rifle'); NAME = _o('--name', 'rifle')
+OUT = _o('--outdir', f'{HERE}/game'); os.makedirs(OUT, exist_ok=True)
+AO_DIST = float(_o('--aodist', 0.012)); OPTIC_Z = float(_o('--optic-z', 0.0675))
 A = sys.argv[1:]
 WHICH = A[0] if A and not A[0].startswith('--') else 'all'
 def opt(k, d):
@@ -23,9 +28,10 @@ LOW_IMPORT = {'G_BCG': 0.5, 'G_OpticInner': 0.2, 'G_BoreDark': 0.2, 'G_CoverSpri
               'G_MagPrimers': 0.3, 'G_MagFollower': 0.3, 'G_Washer': 0.4, 'G_StockQDInserts': 0.4, 'G_HGQDInserts': 0.5,
               'G_Upper': 1.6, 'G_Lower': 1.6, 'G_Handguard': 1.4, 'G_OpticBody': 1.4, 'G_Mount': 1.2, 'G_Muzzle': 1.3, 'G_Magazine': 1.3,
               'G_Grip': 1.2, 'G_Stock': 1.2, 'G_OpticCaps': 1.1}
-TP_SKIP = {'G_CoverSpring', 'G_HingeRod', 'G_HingeClip', 'G_MagPrimers', 'G_MagFollower', 'G_MagCases', 'G_MagBullets', 'G_Washer',
+TP_SKIP = {'G_StockHW', 'G_OpticButtons', 'G_BoltRelR', 'G_OpRod', 'G_CoverSpring', 'G_HingeRod', 'G_HingeClip', 'G_MagPrimers', 'G_MagFollower', 'G_MagCases', 'G_MagBullets', 'G_Washer',
            'G_StockQDInserts', 'G_HGQDInserts', 'G_HGScrews', 'G_MountHW', 'G_OpticInner', 'G_Pins', 'G_MagRelease', 'G_BoltCatch', 'G_StockPins'}
-UV_W = {'G_Upper': 2.0, 'G_Lower': 2.0, 'G_Handguard': 2.0, 'G_Magazine': 2.0, 'G_Grip': 2.0, 'G_OpticBody': 2.0, 'G_OpticCaps': 2.0, 'G_Mount': 2.0,
+UV_W = {'G_AFG': 2.0, 'G_StockBlock': 1.3, 'G_StockLeaf': 1.0, 'G_Cheek': 1.3, 'G_OpRod': 0.3, 'G_StockHW': 0.5, 'G_BoltRelR': 0.5, 'G_OpticButtons': 1.0,
+        'G_Upper': 2.0, 'G_Lower': 2.0, 'G_Handguard': 2.0, 'G_Magazine': 2.0, 'G_Grip': 2.0, 'G_OpticBody': 2.0, 'G_OpticCaps': 2.0, 'G_Mount': 2.0,
         'G_Stock': 1.3, 'G_Muzzle': 1.3, 'G_ChargingHandle': 1.3, 'G_BUISRear': 1.3, 'G_BUISFront': 1.3, 'G_DustCover': 1.3, 'G_FAKnob': 1.3,
         'G_BCG': 0.3, 'G_OpticInner': 0.3, 'G_BoreDark': 0.3, 'G_MagFollower': 0.3, 'G_MagPrimers': 0.3, 'G_CoverSpring': 0.3, 'G_HingeRod': 0.3,
         'G_HingeClip': 0.3, 'G_Washer': 0.3, 'G_StockQDInserts': 0.3, 'G_HGQDInserts': 0.3, 'G_StockPins': 0.3, 'G_Pins': 0.5, 'G_GasTube': 0.5, 'G_BarrelNut': 0.6}
@@ -38,9 +44,9 @@ def log(*a):
 
 
 def open_hero():
-    bpy.ops.wm.open_mainfile(filepath=f'{HERE}/hero_rifle.blend')
+    bpy.ops.wm.open_mainfile(filepath=BLEND)
     sc = bpy.context.scene
-    hi = {o.name: o for o in bpy.data.collections['G_Rifle'].objects if o.type == 'MESH'}
+    hi = {o.name: o for o in bpy.data.collections[COLN].objects if o.type == 'MESH'}
     return sc, hi
 
 
@@ -101,7 +107,7 @@ def make_low(hi, names, total, tag):
         me2.materials.clear()
         ob['mag'] = n in MAG
         # texel weight per face: visible parts x2, internal parts x0.3, faces looking at the bore / optic axis (inside of tubes) x0.3
-        az = 0.0675 if n in OPTIC else 0.0
+        az = OPTIC_Z if n in OPTIC else 0.0
         fw = []
         for p in me2.polygons:
             c = p.center; rx, rz = c.x, c.z - az; rho = math.hypot(rx, rz) or 1e-6
@@ -253,7 +259,7 @@ def bake_all(low, hi_objs, res, tag, extr, dist):
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.use_denoising = False
     sc.render.bake.margin = 8
     if sc.world is None: sc.world = bpy.data.worlds.new('W')
-    sc.world.light_settings.distance = 0.012
+    sc.world.light_settings.distance = AO_DIST
     res_imgs = {}
     for which in ('base', 'rough', 'metal'):
         set_emit_pass(mats, which)
@@ -281,10 +287,10 @@ def bake_all(low, hi_objs, res, tag, extr, dist):
     r = res_imgs['rough'][..., 0]; res_imgs['rough'][..., 0] = r * (1 - k2) + k2 * np.where(r < 0.46, r + (0.46 - r) * 0.5, r)
     srgb = np.where(base <= 0.0031308, base * 12.92, 1.055 * np.power(np.clip(base, 0, 1), 1 / 2.4) - 0.055)
     P = {}
-    P['base'] = f'{OUT}/rifle_{tag}_base.png'; save_png(np.dstack([srgb, np.ones_like(srgb[..., :1])]), P['base'])
+    P['base'] = f'{OUT}/{NAME}_{tag}_base.png'; save_png(np.dstack([srgb, np.ones_like(srgb[..., :1])]), P['base'])
     orm = np.dstack([res_imgs['ao'][..., 0], res_imgs['rough'][..., 0], res_imgs['metal'][..., 0], np.ones_like(base[..., 0])])
-    P['orm'] = f'{OUT}/rifle_{tag}_orm.png'; save_png(orm, P['orm'])
-    P['nrm'] = f'{OUT}/rifle_{tag}_nrm.png'; save_png(res_imgs['nrm'], P['nrm'])
+    P['orm'] = f'{OUT}/{NAME}_{tag}_orm.png'; save_png(orm, P['orm'])
+    P['nrm'] = f'{OUT}/{NAME}_{tag}_nrm.png'; save_png(res_imgs['nrm'], P['nrm'])
     return P
 
 
@@ -340,11 +346,11 @@ def build(tag, total, res, margin, extr, dist):
         o.data.materials.append(tm); o.data.materials.append(tm2)
         if o['mag'] and tag == 'fp':
             for p in o.data.polygons: p.material_index = 1
-    body = join(lows, 'rifle_' + tag); log('joined')
+    body = join(lows, NAME + '_' + tag); log('joined')
     unwrap(body, margin, 66 if tag == 'fp' else 80); log('unwrapped')
     hi_objs = [hi_joined(hi, names)]
     P = bake_all(body, hi_objs, res, tag, extr, dist)
-    gm = gltf_mat('M_rifle_' + tag, P)
+    gm = gltf_mat('M_' + NAME + '_' + tag, P)
     body.data.materials[0] = gm; body.data.materials[1] = gm
     objs = []
     if tag == 'fp':
@@ -370,10 +376,10 @@ def build(tag, total, res, margin, extr, dist):
         body.name = 'body'; body.data.name = 'body'; objs.append(body)
     tri = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)
     log(tag, 'final tris', tri, [(o.name, len(o.data.polygons)) for o in objs])
-    export(objs, f'{OUT}/rifle_{tag}_raw.glb')
+    export(objs, f'{OUT}/{NAME}_{tag}_raw.glb')
     import subprocess   # smaller download: ORM re-encoded at half resolution (low-frequency data)
     q = ['--grade', '0.5', '--base', '2048:80', '--nrm', '2048:76', '--orm', '1024:76'] if tag == 'fp' else ['--grade', '0.5', '--base', '512:82', '--nrm', '512:78', '--orm', '256:80']
-    subprocess.run([sys.executable, f'{HERE}/glb_repack.py', f'{OUT}/rifle_{tag}_raw.glb', f'{OUT}/rifle_{tag}.glb', '--fmt', 'webp', '--quant'] + q, check=True)
+    subprocess.run([sys.executable, f'{HERE}/glb_repack.py', f'{OUT}/{NAME}_{tag}_raw.glb', f'{OUT}/{NAME}_{tag}.glb', '--fmt', 'webp', '--quant'] + q, check=True)
     return tri
 
 
