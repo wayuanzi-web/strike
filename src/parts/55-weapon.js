@@ -416,6 +416,18 @@ function updateViewmodel(dt, lookDX, lookDY) {
   const mag = gun.userData.mag, la = gun.userData.leftArm, my = gun.userData.magY;
   mag.position.y = my; mag.visible = true; la.position.set(0, 0, 0);
   gunRig.rotation.x += k * 0.05;
+  // 栓動槍（烘焙模型有獨立的拉機柄）：每發之後 0.6 秒 抬起→拉後→推回→壓下
+  const bolt = gun.userData.bolt;
+  if (bolt) {
+    const t = (W.since - 0.15) / 0.6; let r = 0, b = 0;
+    if (WP.scope && !W.reloadT && t > 0 && t < 1) {
+      const e = (x) => x * x * (3 - 2 * x);
+      r = t < 0.2 ? e(t / 0.2) : t < 0.8 ? 1 : e(1 - (t - 0.8) / 0.2);
+      b = t < 0.2 ? 0 : t < 0.5 ? e((t - 0.2) / 0.3) : t < 0.8 ? e(1 - (t - 0.5) / 0.3) : 0;
+      gunRig.rotation.z += 0.06 * Math.sin(Math.min(1, t * 1.25) * Math.PI); gunRig.position.y -= 0.012 * Math.sin(t * Math.PI);
+    }
+    bolt.rotation.z = r * 1.05; bolt.position.z = b * 0.12;
+  }
   if (W.reloadT > 0) {
     // 分段：0–0.12 槍歪過來、0.12–0.32 退彈匣（左手抓著往下拉）、0.32–0.45 手去拿新的、
     // 0.45–0.58 插進去、0.62–0.72 拍一下底部（槍震一下）、打光的話再 0.8–0.95 拉槍機（右邊往後扯）

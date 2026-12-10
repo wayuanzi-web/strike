@@ -24,13 +24,14 @@ def opt(k, d):
 AO_SPP = int(opt('--samples-ao', 16)); EMIT_SPP = int(opt('--spp', 2))
 
 SKIP = {'G_Rifling', 'G_LensRear', 'G_LensFront', 'G_Dot'}                    # never part of the baked body
-LOW_IMPORT = {'G_BCG': 0.5, 'G_OpticInner': 0.2, 'G_BoreDark': 0.2, 'G_CoverSpring': 0.3, 'G_HingeRod': 0.3, 'G_HingeClip': 0.2,
+LOW_IMPORT = {'G_BCG': 0.5, 'G_Bolt': 3.0, 'G_Magazine': 1.6, 'G_OpticInner': 0.2, 'G_BoreDark': 0.2, 'G_CoverSpring': 0.3, 'G_HingeRod': 0.3, 'G_HingeClip': 0.2,
               'G_MagPrimers': 0.3, 'G_MagFollower': 0.3, 'G_Washer': 0.4, 'G_StockQDInserts': 0.4, 'G_HGQDInserts': 0.5,
               'G_Upper': 1.6, 'G_Lower': 1.6, 'G_Handguard': 1.4, 'G_OpticBody': 1.4, 'G_Mount': 1.2, 'G_Muzzle': 1.3, 'G_Magazine': 1.3,
               'G_Grip': 1.2, 'G_Stock': 1.2, 'G_OpticCaps': 1.1}
-TP_SKIP = {'G_StockHW', 'G_OpticButtons', 'G_BoltRelR', 'G_OpRod', 'G_CoverSpring', 'G_HingeRod', 'G_HingeClip', 'G_MagPrimers', 'G_MagFollower', 'G_MagCases', 'G_MagBullets', 'G_Washer',
+TP_SKIP = {'G_ChassisScrews', 'G_RailBase', 'G_Spacers', 'G_BipodFeet', 'G_StockHW', 'G_OpticButtons', 'G_BoltRelR', 'G_OpRod', 'G_CoverSpring', 'G_HingeRod', 'G_HingeClip', 'G_MagPrimers', 'G_MagFollower', 'G_MagCases', 'G_MagBullets', 'G_Washer',
            'G_StockQDInserts', 'G_HGQDInserts', 'G_HGScrews', 'G_MountHW', 'G_OpticInner', 'G_Pins', 'G_MagRelease', 'G_BoltCatch', 'G_StockPins'}
-UV_W = {'G_AFG': 2.0, 'G_StockBlock': 1.3, 'G_StockLeaf': 1.0, 'G_Cheek': 1.3, 'G_OpRod': 0.3, 'G_StockHW': 0.5, 'G_BoltRelR': 0.5, 'G_OpticButtons': 1.0,
+UV_W = {'G_Chassis': 2.0, 'G_Receiver': 2.0, 'G_Bolt': 1.6, 'G_Rail': 1.0, 'G_RailBase': 0.6, 'G_Barrel': 1.3, 'G_Bipod': 1.0, 'G_Spacers': 0.6, 'G_ChassisScrews': 0.4, 'G_BipodFeet': 0.6,
+        'G_AFG': 2.0, 'G_StockBlock': 1.3, 'G_StockLeaf': 1.0, 'G_Cheek': 1.3, 'G_OpRod': 0.3, 'G_StockHW': 0.5, 'G_BoltRelR': 0.5, 'G_OpticButtons': 1.0,
         'G_Upper': 2.0, 'G_Lower': 2.0, 'G_Handguard': 2.0, 'G_Magazine': 2.0, 'G_Grip': 2.0, 'G_OpticBody': 2.0, 'G_OpticCaps': 2.0, 'G_Mount': 2.0,
         'G_Stock': 1.3, 'G_Muzzle': 1.3, 'G_ChargingHandle': 1.3, 'G_BUISRear': 1.3, 'G_BUISFront': 1.3, 'G_DustCover': 1.3, 'G_FAKnob': 1.3,
         'G_BCG': 0.3, 'G_OpticInner': 0.3, 'G_BoreDark': 0.3, 'G_MagFollower': 0.3, 'G_MagPrimers': 0.3, 'G_CoverSpring': 0.3, 'G_HingeRod': 0.3,
@@ -105,7 +106,7 @@ def make_low(hi, names, total, tag):
             try: me2.attributes.remove(me2.attributes[k])
             except Exception: pass
         me2.materials.clear()
-        ob['mag'] = n in MAG
+        ob['mag'] = n in MAG; ob['bolt'] = bool(hi[n].get('bolt'))
         # texel weight per face: visible parts x2, internal parts x0.3, faces looking at the bore / optic axis (inside of tubes) x0.3
         az = OPTIC_Z if n in OPTIC else 0.0
         fw = []
@@ -341,17 +342,17 @@ def build(tag, total, res, margin, extr, dist):
     sc, hi = open_hero()
     names = [n for n in hi if n not in SKIP and not (tag == 'tp' and n in TP_SKIP)]
     log('open done'); lows = make_low(hi, names, total, tag)
-    tm = target_mat('T_' + tag); tm2 = target_mat('T_' + tag + '_mag')
+    tm = target_mat('T_' + tag); tm2 = target_mat('T_' + tag + '_mag'); tm3 = target_mat('T_' + tag + '_bolt')
     for o in lows:
-        o.data.materials.append(tm); o.data.materials.append(tm2)
-        if o['mag'] and tag == 'fp':
-            for p in o.data.polygons: p.material_index = 1
+        o.data.materials.append(tm); o.data.materials.append(tm2); o.data.materials.append(tm3)
+        if tag == 'fp' and (o['mag'] or o['bolt']):
+            for p in o.data.polygons: p.material_index = 1 if o['mag'] else 2
     body = join(lows, NAME + '_' + tag); log('joined')
     unwrap(body, margin, 66 if tag == 'fp' else 80); log('unwrapped')
     hi_objs = [hi_joined(hi, names)]
     P = bake_all(body, hi_objs, res, tag, extr, dist)
     gm = gltf_mat('M_' + NAME + '_' + tag, P)
-    body.data.materials[0] = gm; body.data.materials[1] = gm
+    body.data.materials[0] = gm; body.data.materials[1] = gm; body.data.materials[2] = gm
     objs = []
     if tag == 'fp':
         bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); bpy.context.view_layer.objects.active = body
@@ -359,10 +360,17 @@ def build(tag, total, res, margin, extr, dist):
         body.active_material_index = 1; bpy.ops.object.material_slot_select(); bpy.ops.mesh.separate(type='SELECTED')
         bpy.ops.object.mode_set(mode='OBJECT')
         mag = [o for o in bpy.context.selected_objects if o != body][0]; mag.name = 'mag'; mag.data.name = 'mag'
-        for o in (body, mag):
+        parts = [body, mag]
+        if any(p.material_index == 2 for p in body.data.polygons):      # bolt (bolt-action guns): its own node for cycling
+            bpy.ops.object.select_all(action='DESELECT'); body.select_set(True); bpy.context.view_layer.objects.active = body
+            bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='DESELECT')
+            body.active_material_index = 2; bpy.ops.object.material_slot_select(); bpy.ops.mesh.separate(type='SELECTED')
+            bpy.ops.object.mode_set(mode='OBJECT')
+            bo = [o for o in bpy.context.selected_objects if o not in (body, mag)][0]; bo.name = 'bolt'; bo.data.name = 'bolt'; parts.append(bo)
+        for o in parts:
             while len(o.data.materials) > 1: o.data.materials.pop(index=1)
             for p in o.data.polygons: p.material_index = 0
-        body.name = 'body'; body.data.name = 'body'; objs += [body, mag]
+        body.name = 'body'; body.data.name = 'body'; objs += parts
         # lenses + dot: lightly decimated copies with simple materials
         lm = simple_mat('M_lens', (0.05, 0.07, 0.07), 0.04, 0.0, alpha=0.35)
         lens = []
@@ -370,8 +378,11 @@ def build(tag, total, res, margin, extr, dist):
             me = eval_mesh(hi[n]); o = bpy.data.objects.new(n, me); bpy.context.scene.collection.objects.link(o)
             me.materials.clear(); me.materials.append(lm); lens.append(o)
         lo = join(lens, 'lens'); objs.append(lo)
-        me = eval_mesh(hi['G_Dot']); me.materials.clear(); me.materials.append(simple_mat('M_dot', (1, 0.05, 0.03), 0.5, emit=(1, 0.05, 0.03)))
-        do = bpy.data.objects.new('dot', me); bpy.context.scene.collection.objects.link(do); objs.append(do)
+        if 'G_Dot' not in hi: hi['G_Dot'] = None
+        me = eval_mesh(hi['G_Dot']) if hi['G_Dot'] else None
+        if me is not None:
+            me.materials.clear(); me.materials.append(simple_mat('M_dot', (1, 0.05, 0.03), 0.5, emit=(1, 0.05, 0.03)))
+            do = bpy.data.objects.new('dot', me); bpy.context.scene.collection.objects.link(do); objs.append(do)
     else:
         body.name = 'body'; body.data.name = 'body'; objs.append(body)
     tri = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objs)

@@ -56,6 +56,11 @@ async def main():
             else:
                 await ev(SHOT, 'hip'); await page.screenshot(path=f'{OUT}/ga_{TAG}_hip.png')
                 await ev(SHOT, 'ads'); await page.screenshot(path=f'{OUT}/ga_{TAG}_ads.png')
+                if GUN == 'sniper':   # 拉機柄動畫：開槍後 0.4 秒（抬起、拉到底）；開鏡過渡中（還看得到槍）
+                    await ev("() => { const s = window.__strike; s.player.ads = false; for (let i = 0; i < 60; i++) s.step(1/60); s.W.since = 0.40; s.step(1/60); s.render(); }")
+                    await page.screenshot(path=f'{OUT}/ga_{TAG}_cycle.png')
+                    await ev("() => { const s = window.__strike; s.W.since = 9; s.player.ads = true; for (let i = 0; i < 3; i++) s.step(1/60); s.render(); }")
+                    await page.screenshot(path=f'{OUT}/ga_{TAG}_adsT.png')
                 await botshot(page, f'{OUT}/ga_{TAG}_bot3m.png')
                 # 地上的槍：放在空地上，鏡頭在 1.5 m 外往下看（只畫場景）
                 url = await ev("""() => { const s = window.__strike; for (const b of s.bots) { b.alive = false; b.g.visible = false; }
