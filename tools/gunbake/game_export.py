@@ -374,7 +374,7 @@ def build(tag, total, res, margin, extr, dist):
         # lenses + dot: lightly decimated copies with simple materials
         lm = simple_mat('M_lens', (0.05, 0.07, 0.07), 0.04, 0.0, alpha=0.35)
         lens = []
-        for n in ('G_LensRear', 'G_LensFront'):
+        for n in [x for x in ('G_LensRear', 'G_LensFront') if x in hi]:
             me = eval_mesh(hi[n]); o = bpy.data.objects.new(n, me); bpy.context.scene.collection.objects.link(o)
             me.materials.clear(); me.materials.append(lm); lens.append(o)
         lo = join(lens, 'lens'); objs.append(lo)

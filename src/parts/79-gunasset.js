@@ -9,7 +9,9 @@ const GUNASSET = { state: 'idle', ms: 0, bytes: 0, tris: { fp: 0, tp: 0 }, mat: 
 const GA_GUNS = {
   rifle: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.045, -0.47], muzzle: 0.565, sight: [0.0675, 0.1325], oldMz: [0, 0.018, -0.88] },
   carbine: { right: [0.012, -0.112, 0.03], left: [-0.004, -0.072, -0.385], muzzle: 0.458, sight: [0.0625, 0.1150], oldMz: [0, 0.02, -0.72] },   // 嵐式：左手握斜握把、全像瞄具
-  sniper: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.069, -0.554], muzzle: 0.878, sight: [0.068, -0.060], oldMz: [0, 0.022, -0.99], hip: [0.215, -0.235, -0.57] },   // 鷲式：瞄點是目鏡（開鏡後換成瞄準鏡畫面）
+  sniper: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.069, -0.554], muzzle: 0.878, sight: [0.068, -0.060], oldMz: [0, 0.022, -0.99], hip: [0.215, -0.235, -0.57],
+    botDz: 0.045, botLeft: [-0.005, -0.069, -0.40] },   // 機器人：整把往後 4.5 cm 讓槍托抵肩、左手握近一點（手臂彎著）
+  smg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.050, -0.336], muzzle: 0.360, sight: [0.0475, 0.0890], oldMz: [0, 0.022, -0.48] },   // 蜂式：小紅點、護木前端擋手   // 鷲式：瞄點是目鏡（開鏡後換成瞄準鏡畫面）
 };
 const GA_S = 1.5, GA_T = new V3(0, 0.018, 0.046);   // 手上的槍：真實尺寸 → 手上座標（放大、平移）
 // ---------- 極簡 GLB 讀取（只讀我們自己匯出的格式：三角形、POSITION／NORMAL／TEXCOORD_0／TANGENT、索引、JPEG/PNG 貼圖）----------
@@ -147,10 +149,10 @@ function gaInstall(kind, fp, tp) {
   VM_POS[kind] = [C.hip ? new V3(...C.hip) : VM_POS[kind][0], new V3(0, -(dotY * Math.cos(a) - dotZ * Math.sin(a)), -0.27)];
   // 第三人稱：同一個「槍口對齊」的換算（60-bots 的 BOT_GUNS），手的握點跟著第一人稱的手
   const K = 0.72, bm = BOT_GUNS[kind].muzzle.clone(), mz = new V3(...C.oldMz);
-  const mapP = (x, y, z) => [bm.x + (x - mz.x) * K, bm.y + (y - mz.y) * K, bm.z + (z - mz.z) * K];
+  const mapP = (x, y, z) => [bm.x + (x - mz.x) * K, bm.y + (y - mz.y) * K, bm.z + (z - mz.z) * K + (C.botDz || 0)];
   const oldGeo = BOT_GUNS[kind].geo, ng = gaBotGeo(tp.body, mapP);
   BOT_GUNS[kind].geo = ng; BOT_GUNS[kind].muzzle = new V3(...mapP(muzzle.x, muzzle.y, muzzle.z));
-  HAND_T[kind] = [mapP(...C.right), mapP(...C.left)];
+  HAND_T[kind] = [mapP(...C.right), mapP(...(C.botLeft || C.left))];
   for (const b of bots) if (b.gunM && b.gunM.geometry === oldGeo) { b.gunM.geometry = ng; b.fl.position.copy(BOT_GUNS[kind].muzzle); }
   // 地上：貼圖版（置中）
   const dg = tp.body.geo.clone(); dg.scale(GA_S * K, GA_S * K, GA_S * K); dg.computeBoundingBox(); const c = new V3(); dg.boundingBox.getCenter(c); dg.translate(-c.x, -c.y, -c.z);   // 跟原本地上的槍一樣大（1.08 倍真實尺寸）

@@ -621,7 +621,7 @@ try { const raw = localStorage.getItem('strike.settings'); if (raw) Object.assig
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* iPhone 不支援震動 */ } }
 function saveSettings() { try { localStorage.setItem('strike.settings', JSON.stringify(S)); } catch (e) { /* 存不了也照玩 */ } }
 // 畫質：渲染解析度上限（設計筆記：預設 1.5 倍，省電 1 倍）
-const BUILD = '20261210-0147';   // 建置時換成日期時間
+const BUILD = '20261210-0323';   // 建置時換成日期時間
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
 // 自動：手機從「標準」開始、電腦從「清晰」開始，太卡就自動往下降（見 90-main 的 autoQuality）
 
@@ -8896,13 +8896,27 @@ function armPreviewPrep() {
 function openArmory() { ARM.menuWas = !$('menu').hidden; $('menu').hidden = true; ARM.open = true; ARM.prevGun = gun; ARM.gun = 'rifle'; setViewmodel('rifle'); applyCosmetics(); armPreviewPrep(); renderArmory(); $('armory').hidden = false; }
 function closeArmory() { ARM.open = false; armPreviewPrep(); $('armory').hidden = true; if (ARM.menuWas) $('menu').hidden = false; gunRig.position.set(0, 0, 0); gunRig.rotation.set(0, 0, 0); syncMenuLevel(); }
 // 預覽：槍放在畫面左半邊，慢慢轉；拖曳可以自己轉
+// 軍械庫鏡頭距離：照這把槍（不含手臂）的長度自動調，長槍整把放得進畫面
+const _armC = new V3();
+function armFit(g) {
+  if (g.userData.armFit) return g.userData.armFit;
+  const box = new THREE.Box3(), b = new THREE.Box3();
+  for (const m of g.children) {
+    if (!m.isMesh || m.material === VM_MATS.cloth || m === g.userData.leftArm || !m.geometry) continue;
+    m.geometry.computeBoundingBox(); b.copy(m.geometry.boundingBox).translate(m.position); box.union(b);
+  }
+  const L = box.isEmpty() ? 1 : box.max.z - box.min.z;
+  g.userData.armC = box.isEmpty() ? new V3() : box.getCenter(new V3());   // 轉的中心放在槍的中間（長槍才不會跑出畫面）
+  return (g.userData.armFit = Math.max(0.55, L * 0.95 + 0.25));
+}
 function updateArmoryPreview(dt) {
   if (!ARM.open) return;
   ARM.t = (ARM.t || 0) + dt;
   if (!ARM.drag && ARM.auto) ARM.yaw = 1.57 + Math.sin(ARM.t * 0.5) * 0.55;   // 左右擺著看（掛飾、貼紙在左側）
   const asp = vmCam.aspect || 1.8;
-  const small = ARM.gun === 'pistol' || ARM.gun === 'deagle', dz = small ? -0.55 : ARM.gun === 'sniper' ? -1.25 : -1.05;
-  gunRig.position.set(dz * 0.4 * Math.min(1.6, asp / 1.8), small ? 0.08 : 0.06, dz); gunRig.rotation.set(ARM.pitch, ARM.yaw, 0);
+  const small = ARM.gun === 'pistol' || ARM.gun === 'deagle', dz = -armFit(gun);
+  gunRig.position.set(dz * 0.42 * Math.min(1.6, asp / 1.8), small ? 0.08 : 0.06, dz); gunRig.rotation.set(ARM.pitch, ARM.yaw, 0);
+  if (gun.userData.armC) gunRig.position.sub(_armC.copy(gun.userData.armC).applyEuler(gunRig.rotation));
   updateCharm(dt);
 }
 (function armoryInput() {
@@ -8925,7 +8939,9 @@ const GUNASSET = { state: 'idle', ms: 0, bytes: 0, tris: { fp: 0, tp: 0 }, mat: 
 const GA_GUNS = {
   rifle: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.045, -0.47], muzzle: 0.565, sight: [0.0675, 0.1325], oldMz: [0, 0.018, -0.88] },
   carbine: { right: [0.012, -0.112, 0.03], left: [-0.004, -0.072, -0.385], muzzle: 0.458, sight: [0.0625, 0.1150], oldMz: [0, 0.02, -0.72] },   // 嵐式：左手握斜握把、全像瞄具
-  sniper: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.069, -0.554], muzzle: 0.878, sight: [0.068, -0.060], oldMz: [0, 0.022, -0.99], hip: [0.215, -0.235, -0.57] },   // 鷲式：瞄點是目鏡（開鏡後換成瞄準鏡畫面）
+  sniper: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.069, -0.554], muzzle: 0.878, sight: [0.068, -0.060], oldMz: [0, 0.022, -0.99], hip: [0.215, -0.235, -0.57],
+    botDz: 0.045, botLeft: [-0.005, -0.069, -0.40] },   // 機器人：整把往後 4.5 cm 讓槍托抵肩、左手握近一點（手臂彎著）
+  smg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.050, -0.336], muzzle: 0.360, sight: [0.0475, 0.0890], oldMz: [0, 0.022, -0.48] },   // 蜂式：小紅點、護木前端擋手   // 鷲式：瞄點是目鏡（開鏡後換成瞄準鏡畫面）
 };
 const GA_S = 1.5, GA_T = new V3(0, 0.018, 0.046);   // 手上的槍：真實尺寸 → 手上座標（放大、平移）
 // ---------- 極簡 GLB 讀取（只讀我們自己匯出的格式：三角形、POSITION／NORMAL／TEXCOORD_0／TANGENT、索引、JPEG/PNG 貼圖）----------
@@ -9063,10 +9079,10 @@ function gaInstall(kind, fp, tp) {
   VM_POS[kind] = [C.hip ? new V3(...C.hip) : VM_POS[kind][0], new V3(0, -(dotY * Math.cos(a) - dotZ * Math.sin(a)), -0.27)];
   // 第三人稱：同一個「槍口對齊」的換算（60-bots 的 BOT_GUNS），手的握點跟著第一人稱的手
   const K = 0.72, bm = BOT_GUNS[kind].muzzle.clone(), mz = new V3(...C.oldMz);
-  const mapP = (x, y, z) => [bm.x + (x - mz.x) * K, bm.y + (y - mz.y) * K, bm.z + (z - mz.z) * K];
+  const mapP = (x, y, z) => [bm.x + (x - mz.x) * K, bm.y + (y - mz.y) * K, bm.z + (z - mz.z) * K + (C.botDz || 0)];
   const oldGeo = BOT_GUNS[kind].geo, ng = gaBotGeo(tp.body, mapP);
   BOT_GUNS[kind].geo = ng; BOT_GUNS[kind].muzzle = new V3(...mapP(muzzle.x, muzzle.y, muzzle.z));
-  HAND_T[kind] = [mapP(...C.right), mapP(...C.left)];
+  HAND_T[kind] = [mapP(...C.right), mapP(...(C.botLeft || C.left))];
   for (const b of bots) if (b.gunM && b.gunM.geometry === oldGeo) { b.gunM.geometry = ng; b.fl.position.copy(BOT_GUNS[kind].muzzle); }
   // 地上：貼圖版（置中）
   const dg = tp.body.geo.clone(); dg.scale(GA_S * K, GA_S * K, GA_S * K); dg.computeBoundingBox(); const c = new V3(); dg.boundingBox.getCenter(c); dg.translate(-c.x, -c.y, -c.z);   // 跟原本地上的槍一樣大（1.08 倍真實尺寸）

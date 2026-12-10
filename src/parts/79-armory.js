@@ -327,13 +327,27 @@ function armPreviewPrep() {
 function openArmory() { ARM.menuWas = !$('menu').hidden; $('menu').hidden = true; ARM.open = true; ARM.prevGun = gun; ARM.gun = 'rifle'; setViewmodel('rifle'); applyCosmetics(); armPreviewPrep(); renderArmory(); $('armory').hidden = false; }
 function closeArmory() { ARM.open = false; armPreviewPrep(); $('armory').hidden = true; if (ARM.menuWas) $('menu').hidden = false; gunRig.position.set(0, 0, 0); gunRig.rotation.set(0, 0, 0); syncMenuLevel(); }
 // 預覽：槍放在畫面左半邊，慢慢轉；拖曳可以自己轉
+// 軍械庫鏡頭距離：照這把槍（不含手臂）的長度自動調，長槍整把放得進畫面
+const _armC = new V3();
+function armFit(g) {
+  if (g.userData.armFit) return g.userData.armFit;
+  const box = new THREE.Box3(), b = new THREE.Box3();
+  for (const m of g.children) {
+    if (!m.isMesh || m.material === VM_MATS.cloth || m === g.userData.leftArm || !m.geometry) continue;
+    m.geometry.computeBoundingBox(); b.copy(m.geometry.boundingBox).translate(m.position); box.union(b);
+  }
+  const L = box.isEmpty() ? 1 : box.max.z - box.min.z;
+  g.userData.armC = box.isEmpty() ? new V3() : box.getCenter(new V3());   // 轉的中心放在槍的中間（長槍才不會跑出畫面）
+  return (g.userData.armFit = Math.max(0.55, L * 0.95 + 0.25));
+}
 function updateArmoryPreview(dt) {
   if (!ARM.open) return;
   ARM.t = (ARM.t || 0) + dt;
   if (!ARM.drag && ARM.auto) ARM.yaw = 1.57 + Math.sin(ARM.t * 0.5) * 0.55;   // 左右擺著看（掛飾、貼紙在左側）
   const asp = vmCam.aspect || 1.8;
-  const small = ARM.gun === 'pistol' || ARM.gun === 'deagle', dz = small ? -0.55 : ARM.gun === 'sniper' ? -1.25 : -1.05;
-  gunRig.position.set(dz * 0.4 * Math.min(1.6, asp / 1.8), small ? 0.08 : 0.06, dz); gunRig.rotation.set(ARM.pitch, ARM.yaw, 0);
+  const small = ARM.gun === 'pistol' || ARM.gun === 'deagle', dz = -armFit(gun);
+  gunRig.position.set(dz * 0.42 * Math.min(1.6, asp / 1.8), small ? 0.08 : 0.06, dz); gunRig.rotation.set(ARM.pitch, ARM.yaw, 0);
+  if (gun.userData.armC) gunRig.position.sub(_armC.copy(gun.userData.armC).applyEuler(gunRig.rotation));
   updateCharm(dt);
 }
 (function armoryInput() {
