@@ -23,20 +23,36 @@ def local(x, y, z):
 
 
 def build_slide():
-    half = [(0.0125, SZB), (SW, SZB + 0.0025), (SW, 0.0170), (0.0120, SZT), (0.0080, SZT + 0.0008)]
+    """rounded top with a flat sight rib, radiused edges, tapered front, front + rear cocking serrations, ejection
+    port with extractor, side windows over the barrel ports (ports visible from the side / 3-4 views)."""
+    half = [(0.0128, SZB), (SW, SZB + 0.0030), (SW, 0.0150), (0.0128, 0.0205), (0.0080, SZT), (0.0040, SZT + 0.0008)]
     P = half + [(-x, z) for x, z in half[::-1]]
-    body = S.prism(S.fillet(P, [0.0006, 0.0008, 0.003, 0.002, 0.002] * 2, 5), 'xz', 0.0, SL, r=0.0010)
+    body = S.prism(S.fillet(P, [0.0008, 0.0010, 0.004, 0.006, 0.003, 0.0006] * 2, 6), 'xz', 0.0, SL, r=0.0016)
+    taper = lambda x, y, z: np.abs(x) - (SW - np.clip((y - (SL - 0.030)) / 0.030, 0, 1) * 0.0025)        # front 30 mm narrows 2.5 mm
+    body = S.SI(0.0008, body, taper)
+    nose = lambda x, y, z: (y - SL) + np.maximum(z - 0.010, 0.0) * 0.6                                   # chamfered top front
+    body = S.SI(0.0012, body, nose)
+    rib = S.boxr(-0.0040, 0.0040, 0.020, SL - 0.004, SZT - 0.002, SZT + 0.0016, r=0.0006)               # flat sight rib
     rs = S.boxr(-0.0095, 0.0095, 0.0050, 0.0200, SZT - 0.002, 0.0345, r=0.0015)
-    f = S.SU(0.0020, body, rs)
+    f = S.SU(0.0016, body, rib, rs)
     cuts = [S.boxr(-0.0018, 0.0018, 0.0, 0.03, SIGHT_Z, 0.05),
             S.cyl((0, 0.01, 0), (0, SL + 0.01, 0), 0.0098),
             S.boxr(-0.0120, 0.0120, -0.01, SL + 0.01, -0.03, SZB + 0.0060),
-            S.boxr(-0.0098, 0.0098, 0.0950, SL + 0.01, 0.0, 0.05, r=0.0030),                  # open top over the ported barrel
-            S.prism(S.fillet([(0.0480, 0.0020), (0.0880, 0.0020), (0.0880, 0.0300), (0.0480, 0.0300)], 0.0020, 4), 'yz', 0.0010, 0.03)]
-    for k in range(6):                                                                     # rear scallop serrations
-        yc = 0.010 + 0.0052 * k
-        for sx in (-1, 1): cuts.append(S.cyl((sx * 0.0190, yc, -0.006), (sx * 0.0190, yc, 0.020), 0.0055))
+            S.boxr(-0.0050, 0.0050, 0.1050, SL - 0.012, SZT - 0.004, 0.05, r=0.0020),                    # top window over the ports
+            S.prism(S.fillet([(0.0480, 0.0010), (0.0880, 0.0010), (0.0880, 0.0200), (0.0480, 0.0200)], 0.0025, 5), 'yz', 0.0010, 0.03)]   # ejection port
+    for sx in (-1, 1):                                                                                 # side windows over the ports
+        cuts.append(S.prism(S.fillet([(0.1120, 0.0000), (0.1600, 0.0000), (0.1600, 0.0120), (0.1120, 0.0120)], 0.0030, 5), 'yz',
+                            sx * 0.010 if sx > 0 else -0.03, 0.03 if sx > 0 else -0.010))
+    for y0, n in ((0.010, 6), (0.088, 4)):                                                             # deep cocking serrations
+        for k in range(n):
+            yc = y0 + 0.0048 * k
+            for sx in (-1, 1): cuts.append(S.xform(S.boxr(sx * SW - 0.0012, sx * SW + 0.0012, -0.0011, 0.0011, -0.006, 0.019), S.rot_x(-10) @
+                                                   np.array([[1, 0, 0, 0], [0, 1, 0, -yc], [0, 0, 1, 0], [0, 0, 0, 1.0]])))
     return S.SD(0.0005, f, *cuts)
+
+
+def build_extractor():
+    return S.boxr(0.0136, 0.0150, 0.0060, 0.0460, 0.0110, 0.0150, r=0.0006)
 
 
 def build_barrel():
@@ -45,15 +61,27 @@ def build_barrel():
     shroud = S.boxr(-0.0040, 0.0040, BY1 - 0.020, BY1, 0.0050, 0.0120, r=0.0015)
     f = S.SU(0.0012, b, shroud, fs)
     cuts = [S.cyl((0, 0.0, 0), (0, BY1 + 0.01, 0), 0.0055)]
-    for k in range(3): cuts.append(S.boxr(-0.0032, 0.0032, 0.120 + 0.016 * k, 0.130 + 0.016 * k, 0.002, 0.02, r=0.0025))
+    for k in range(3):                                                                     # top ports + angled side ports
+        y0 = 0.118 + 0.014 * k
+        cuts.append(S.boxr(-0.0032, 0.0032, y0, y0 + 0.008, 0.002, 0.02, r=0.0025))
+        for sx in (-1, 1): cuts.append(S.xform(S.boxr(-0.02, 0.02, -0.0035, 0.0035, -0.0024, 0.0024, r=0.0018),
+                                                S.rot_y(sx * 40) @ np.array([[1, 0, 0, 0], [0, 1, 0, -(y0 + 0.004)], [0, 0, 1, -0.0055], [0, 0, 0, 1.0]])))
     return S.SD(0.0004, f, *cuts)
+
+
+def screws(bm):
+    for sx in (-1, 1):
+        for w in (0.020, 0.090):
+            p = GRIP_TOP + GRIP_AX * w + GRIP_FWD * (-0.003)
+            ML.lathe(bm, [(0.0, 0.0), (0.0024, 0.0), (0.0024, sx * 0.0010), (0.0016, sx * 0.0016), (0.0, sx * 0.0017)], 20, axis='X',
+                     axis_pt=(sx * (ghw(w) + 0.0004), p[1], p[2]))
 
 
 FRAME_P = S.fillet([(-0.0060, SZB), (0.1700, SZB), (0.1700, -0.0250), (0.1620, -0.0280), (0.1000, -0.0280), (0.1020, -0.0520),
                     (0.0960, -0.0590), (0.0580, -0.0590), (0.0440, -0.0420), (0.0300, -0.0280), (-0.0060, -0.0280)],
                    [0, 0, 0.002, 0.003, 0.003, 0.005, 0.008, 0.008, 0.006, 0.004, 0.003], 6)
-GUARD_H = S.fillet([(0.0930, -0.0300), (0.0940, -0.0510), (0.0900, -0.0550), (0.0600, -0.0550), (0.0500, -0.0430), (0.0500, -0.0300)],
-                   [0, 0.004, 0.005, 0.008, 0.005, 0], 6)
+GUARD_H = S.fillet([(0.0930, -0.0300), (0.0940, -0.0510), (0.0890, -0.0555), (0.0610, -0.0555), (0.0500, -0.0440), (0.0500, -0.0300)],
+                   [0, 0.007, 0.008, 0.012, 0.008, 0], 8)
 GP = S.fillet([(0.0170, -0.0060), (0.0175, 0.1000), (0.0195, 0.1080), (-0.0250, 0.1080), (-0.0240, 0.1000), (-0.0250, 0.0300), (-0.0220, -0.0060)],
               [0.002, 0.01, 0.003, 0.003, 0.01, 0.02, 0.002], 8)
 
@@ -75,7 +103,11 @@ def build_frame():
             S.boxr(-0.0120, 0.0120, -0.01, 0.18, SZB - 0.002, SZB + 0.0005),
             S.boxr(-0.0035, 0.0035, 0.0520, 0.0640, -0.0340, -0.0240),
             S.boxr(-0.03, 0.03, 0.1480, 0.1532, -0.0300, -0.0250),
-            S.boxr(-0.0050, 0.0050, -0.0120, 0.0020, -0.0030, 0.03)]                          # hammer slot
+            S.boxr(-0.0050, 0.0050, -0.0120, 0.0020, -0.0030, 0.03),                          # hammer slot
+            S.cyl((-0.03, 0.0455, -0.0395), (0.03, 0.0455, -0.0395), 0.0050)]                     # trigger-guard undercut
+    for sx in (-1, 1):                                                                     # frame rail grooves + dust-cover taper flats
+        cuts.append(S.boxr(sx * 0.0128 - 0.0006, sx * 0.0128 + 0.0006, 0.105, 0.172, -0.0225, -0.0210))
+        cuts.append(lambda x, y, z, sx=sx: S.extrude(S.rrect2d(y, z, 0.160, -0.0190, 0.014, 0.010, 0.002), sx * x - 0.0128 - 0.004 + np.clip(y - 0.146, 0, 1) * 0.12, 0.004))
     for sx in (-1, 1):                                                                     # panel seats on the grip
         def seat(x, y, z, sx=sx):
             lx, u, w = local(x, y, z)
@@ -133,6 +165,8 @@ def build_mag():
 
 PARTS = {
     'G_Slide': dict(f=build_slide, mat='stainless', bmin=(-0.0165, -0.002, -0.0125), bmax=(0.0165, SL + 0.002, 0.0360), h=0.00013, tris=240000, bolt=True),
+    'G_Extractor': dict(f=build_extractor, mat='stainless', bmin=(0.0125, 0.004, 0.009), bmax=(0.0160, 0.048, 0.0165), h=0.00006, tris=10000, bolt=True),
+    'G_GripScrews': dict(mesh=screws, mat='steelBlk'),
     'G_Barrel': dict(f=build_barrel, mat='steelP', bmin=(-0.0105, 0.010, -0.0105), bmax=(0.0105, BY1 + 0.002, 0.0320), h=0.00011, tris=120000),
     'G_Lower': dict(f=build_frame, mat='anod', bmin=(-0.0165, -0.0380, -0.1450), bmax=(0.0165, 0.1720, -0.0080), h=0.00019, tris=320000),
     'G_GripPanels': dict(f=build_panels, mat='g10', bmin=(-0.0160, -0.0400, -0.1350), bmax=(0.0160, 0.0400, -0.0150), h=0.00010, tris=120000),
