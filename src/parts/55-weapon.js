@@ -415,7 +415,14 @@ function updateViewmodel(dt, lookDX, lookDY) {
   // 換彈：槍往下歪、彈匣拔出再插回去
   const mag = gun.userData.mag, la = gun.userData.leftArm, my = gun.userData.magY;
   mag.position.y = my; mag.visible = true; la.position.set(0, 0, 0);
-  gunRig.rotation.x += k * 0.05;
+  gunRig.rotation.x += k * (gun.userData.adsTilt ?? 0.05);
+  // 手槍滑套（烘焙模型）：開槍後 0.03 秒退到底、0.07 秒回來；打空就停在後面，換彈插好彈匣才放回去
+  const slide = gun.userData.slide;
+  if (slide) {
+    const t = W.since; let b = t < 0.03 ? t / 0.03 : t < 0.1 ? 1 - (t - 0.03) / 0.07 : 0;
+    if (W.ammo === 0 && !(W.reloadT > 0 && 1 - W.reloadT / W.reloadDur > 0.72)) b = 1;
+    slide.position.z = b * slide.userData.travel;
+  }
   // 栓動槍（烘焙模型有獨立的拉機柄）：每發之後 0.6 秒 抬起→拉後→推回→壓下
   const bolt = gun.userData.bolt;
   if (bolt) {

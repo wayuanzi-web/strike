@@ -11,6 +11,9 @@ const GA_GUNS = {
   carbine: { right: [0.012, -0.112, 0.03], left: [-0.004, -0.072, -0.385], muzzle: 0.458, sight: [0.0625, 0.1150], oldMz: [0, 0.02, -0.72] },   // 嵐式：左手握斜握把、全像瞄具
   sniper: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.069, -0.554], muzzle: 0.878, sight: [0.068, -0.060], oldMz: [0, 0.022, -0.99], hip: [0.215, -0.235, -0.57],
     botDz: 0.045, botLeft: [-0.005, -0.069, -0.40] },   // 機器人：整把往後 4.5 cm 讓槍托抵肩、左手握近一點（手臂彎著）
+  // 手槍：真實尺寸 ×1.35、握把對到原本的右手；開鏡不往上抬（機械瞄具：準星對進照門）；滑套每發後座、打空停在後面
+  pistol: { S: 1.35, T: [0, 0.0033, 0.0366], right: [0.015, -0.075, 0.015], left: [-0.02, -0.08, 0.0], muzzle: 0.186, sight: [0.0265, 0.171],
+    oldMz: [0, 0.035, -0.21], hip: [0.12, -0.115, -0.5], adsZ: -0.36, adsTilt: 0, slide: 0.030 },
   smg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.050, -0.336], muzzle: 0.360, sight: [0.0475, 0.0890], oldMz: [0, 0.022, -0.48] },   // 蜂式：小紅點、護木前端擋手   // 鷲式：瞄點是目鏡（開鏡後換成瞄準鏡畫面）
 };
 const GA_S = 1.5, GA_T = new V3(0, 0.018, 0.046);   // 手上的槍：真實尺寸 → 手上座標（放大、平移）
@@ -74,7 +77,8 @@ async function gaLoadGLB(url) {
 }
 const gaTris = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
 // 真實尺寸 → 手上座標
-function gaToVM(g) { g.scale(GA_S, GA_S, GA_S); g.translate(GA_T.x, GA_T.y, GA_T.z); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
+let GA_CS = GA_S, GA_CT = GA_T;   // 目前在換的那把槍的縮放、位移（手槍另外設）
+function gaToVM(g) { g.scale(GA_CS, GA_CS, GA_CS); g.translate(GA_CT.x, GA_CT.y, GA_CT.z); g.computeBoundingSphere(); g.computeBoundingBox(); return g; }
 // 手上的槍的材質：貼圖 PBR ＋ 塗裝（花紋畫在貼圖上、純色塗裝乘在底色上；ORM 的金屬值分開機匣與塑膠件）
 const GA_U = { uTP: { value: new THREE.Color(1, 1, 1) }, uTM: { value: new THREE.Color(1, 1, 1) }, uTK: { value: 0 } };
 function gaVmMat(d) {
@@ -117,7 +121,7 @@ function gaBotGeo(tp, mapP) {
   const src = tp.geo.index ? tp.geo.toNonIndexed() : tp.geo, pa = src.attributes.position.array, na = src.attributes.normal.array, ua = src.attributes.uv.array;
   const sb = gaSample(tp.mat.base.image), so = gaSample(tp.mat.orm.image), P = [], N = [], C = [], RM = [];
   for (let i = 0, k = 0; i < pa.length; i += 3, k += 2) {
-    const q = mapP(pa[i] * GA_S + GA_T.x, pa[i + 1] * GA_S + GA_T.y, pa[i + 2] * GA_S + GA_T.z); P.push(q[0], q[1], q[2]); N.push(na[i], na[i + 1], na[i + 2]);
+    const q = mapP(pa[i] * GA_CS + GA_CT.x, pa[i + 1] * GA_CS + GA_CT.y, pa[i + 2] * GA_CS + GA_CT.z); P.push(q[0], q[1], q[2]); N.push(na[i], na[i + 1], na[i + 2]);
     const c = sb(ua[k], ua[k + 1]), o = so(ua[k], ua[k + 1]), lin = (x) => Math.pow(x, 2.2) * 1.25;   // 跟人物的槍一樣稍微調亮（遠看才看得到形狀）
     C.push(lin(c[0]), lin(c[1]), lin(c[2])); RM.push(Math.max(0.3, o[1]), o[2]);
   }
@@ -127,17 +131,18 @@ function gaBotGeo(tp, mapP) {
 const GA_DROP_MAT = {};
 // ---------- 換上 ----------
 function gaInstall(kind, fp, tp) {
-  const C = GA_GUNS[kind];
+  const C = GA_GUNS[kind]; GA_CS = C.S || GA_S; GA_CT = C.T ? new V3(...C.T) : GA_T;
   // 第一人稱
-  const old = VMODELS[kind], muzzle = new V3(0, GA_T.y, GA_T.z - C.muzzle * GA_S);
+  const old = VMODELS[kind], muzzle = new V3(0, GA_CT.y, GA_CT.z - C.muzzle * GA_CS);
   const right = vmRightArm(...C.right), left = vmLeftArm(...C.left);
   const g = vmAssemble([], [], right, left, [partBox(0.001, 0.001, 0.001, 0, 0, 0, '#000')], new V3(0, 0, 0), muzzle);
   const mat = gaVmMat(fp.body.mat); GUNASSET.mats.push(mat); if (kind === 'rifle') GUNASSET.mat = mat;
   const body = new THREE.Mesh(gaToVM(fp.body.geo), mat); body.userData.gunBody = true; body.onBeforeRender = gaTintSync; body.name = 'gaBody'; g.add(body);
   const mag = g.userData.mag; mag.geometry.dispose(); mag.geometry = gaToVM(fp.mag.geo); mag.material = mat; mag.position.set(0, 0, 0); g.userData.magY = 0;
   if (fp.bolt) {   // 拉機柄（栓動）：繞槍膛軸轉、往後拉，55-weapon 的 vmBoltCycle 每發之後動一次
-    const bg = gaToVM(fp.bolt.geo); bg.translate(0, -GA_T.y, 0);
-    const bo = new THREE.Mesh(bg, mat); bo.position.set(0, GA_T.y, 0); bo.userData.gunBody = true; g.add(bo); g.userData.bolt = bo; }
+    const bg = gaToVM(fp.bolt.geo); bg.translate(0, -GA_CT.y, 0);
+    const bo = new THREE.Mesh(bg, mat); bo.position.set(0, GA_CT.y, 0); bo.userData.gunBody = true; g.add(bo);
+    if (C.slide) { g.userData.slide = bo; bo.userData.travel = C.slide * GA_CS; } else g.userData.bolt = bo; }   // 手槍：滑套
   if (fp.lens) { const lm = new THREE.MeshStandardMaterial({ color: 0x0b1316, metalness: 0.1, roughness: 0.03, envMap: VM_ENV, envMapIntensity: 1.6, transparent: true, opacity: 0.14, depthWrite: false });
     const l = new THREE.Mesh(gaToVM(fp.lens.geo), lm); l.renderOrder = 2; g.add(l); }
   if (fp.dot) g.add(new THREE.Mesh(gaToVM(fp.dot.geo), new THREE.MeshBasicMaterial({ color: 0xff2a14, toneMapped: false, side: THREE.DoubleSide })));
@@ -145,8 +150,8 @@ function gaInstall(kind, fp, tp) {
   VMODELS[kind] = g; gunRig.remove(old);
   if (gun === old) { gun = g; g.visible = true; g.add(flash); flash.position.copy(muzzle); }
   // 開鏡：瞄點（紅點／全像環）對到畫面中心（開鏡時槍會往上抬 0.05 弧度，一起算進去）
-  const dotY = GA_T.y + C.sight[0] * GA_S, dotZ = GA_T.z - C.sight[1] * GA_S, a = 0.05;
-  VM_POS[kind] = [C.hip ? new V3(...C.hip) : VM_POS[kind][0], new V3(0, -(dotY * Math.cos(a) - dotZ * Math.sin(a)), -0.27)];
+  const a = C.adsTilt ?? 0.05, dotY = GA_CT.y + C.sight[0] * GA_CS, dotZ = GA_CT.z - C.sight[1] * GA_CS; g.userData.adsTilt = a;
+  VM_POS[kind] = [C.hip ? new V3(...C.hip) : VM_POS[kind][0], new V3(0, -(dotY * Math.cos(a) - dotZ * Math.sin(a)), C.adsZ || -0.27)];
   // 第三人稱：同一個「槍口對齊」的換算（60-bots 的 BOT_GUNS），手的握點跟著第一人稱的手
   const K = 0.72, bm = BOT_GUNS[kind].muzzle.clone(), mz = new V3(...C.oldMz);
   const mapP = (x, y, z) => [bm.x + (x - mz.x) * K, bm.y + (y - mz.y) * K, bm.z + (z - mz.z) * K + (C.botDz || 0)];
@@ -155,7 +160,7 @@ function gaInstall(kind, fp, tp) {
   HAND_T[kind] = [mapP(...C.right), mapP(...(C.botLeft || C.left))];
   for (const b of bots) if (b.gunM && b.gunM.geometry === oldGeo) { b.gunM.geometry = ng; b.fl.position.copy(BOT_GUNS[kind].muzzle); }
   // 地上：貼圖版（置中）
-  const dg = tp.body.geo.clone(); dg.scale(GA_S * K, GA_S * K, GA_S * K); dg.computeBoundingBox(); const c = new V3(); dg.boundingBox.getCenter(c); dg.translate(-c.x, -c.y, -c.z);   // 跟原本地上的槍一樣大（1.08 倍真實尺寸）
+  const dg = tp.body.geo.clone(); dg.scale(GA_CS * K, GA_CS * K, GA_CS * K); dg.computeBoundingBox(); const c = new V3(); dg.boundingBox.getCenter(c); dg.translate(-c.x, -c.y, -c.z);   // 跟原本地上的槍一樣大（1.08 倍真實尺寸）
   _dropGeo[kind] = dg;
   GA_DROP_MAT[kind] = new THREE.MeshLambertMaterial({ map: tp.body.mat.base, color: 0xffffff });
   for (const d of DROPS) if (d.def && d.def.id === kind) { d.mesh.geometry = dg; d.mesh.material.dispose(); d.mesh.material = gaDropMat(kind); }
