@@ -621,7 +621,7 @@ try { const raw = localStorage.getItem('strike.settings'); if (raw) Object.assig
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* iPhone 不支援震動 */ } }
 function saveSettings() { try { localStorage.setItem('strike.settings', JSON.stringify(S)); } catch (e) { /* 存不了也照玩 */ } }
 // 畫質：渲染解析度上限（設計筆記：預設 1.5 倍，省電 1 倍）
-const BUILD = '20261213-1904';   // 建置時換成日期時間
+const BUILD = '20261213-1924';   // 建置時換成日期時間
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
 // 自動：手機從「標準」開始、電腦從「清晰」開始，太卡就自動往下降（見 90-main 的 autoQuality）
 
@@ -8950,9 +8950,9 @@ const GA_GUNS = {
     botDz: 0.045, botLeft: [-0.005, -0.069, -0.40] },   // 機器人：整把往後 4.5 cm 讓槍托抵肩、左手握近一點（手臂彎著）
   // 手槍：真實尺寸 ×1.35、握把對到原本的右手；開鏡不往上抬（機械瞄具：準星對進照門）；滑套每發後座、打空停在後面
   pistol: { S: 1.35, T: [0, 0.0033, 0.0366], right: [0.015, -0.075, 0.015], left: [-0.02, -0.08, 0.0], muzzle: 0.186, sight: [0.0265, 0.171],
-    oldMz: [0, 0.035, -0.21], hip: [0.12, -0.115, -0.5], adsZ: -0.36, adsTilt: 0, slide: 0.030 },
+    oldMz: [0, 0.035, -0.21], hip: [0.115, -0.108, -0.45], adsZ: -0.36, adsTilt: 0, slide: 0.030, bright: 1.45 },
   deagle: { S: 1.35, T: [0, 0.0155, 0.0285], right: [0.015, -0.075, 0.015], left: [-0.02, -0.08, 0.0], muzzle: 0.200, sight: [0.0310, 0.190],
-    oldMz: [0, 0.042, -0.25], hip: [0.12, -0.125, -0.5], adsZ: -0.36, adsTilt: 0, slide: 0.038 },
+    oldMz: [0, 0.042, -0.25], hip: [0.115, -0.116, -0.45], adsZ: -0.36, adsTilt: 0, slide: 0.038, bright: 1.3 },
   smg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.050, -0.336], muzzle: 0.360, sight: [0.0475, 0.0890], oldMz: [0, 0.022, -0.48] },   // 蜂式：小紅點、護木前端擋手   // 鷲式：瞄點是目鏡（開鏡後換成瞄準鏡畫面）
 };
 const GA_S = 1.5, GA_T = new V3(0, 0.018, 0.046);   // 手上的槍：真實尺寸 → 手上座標（放大、平移）
@@ -9042,7 +9042,7 @@ function gaVmMat(d) {
 // 每格（40-scene 的明暗）：手上的槍跟著走進陰影變暗；塗裝的顏色
 function gaVmLight(f) {
   if (!GUNASSET.mats.length) return;
-  for (const m of GUNASSET.mats) m.color.setScalar(f); gaTintSync();
+  for (const m of GUNASSET.mats) m.color.setScalar(f * (m.userData.bright || 1)); gaTintSync();
 }
 function gaTintSync() {
   if (PAT_U.uPat.value > 0.5) { GA_U.uTP.value.setRGB(1, 1, 1); GA_U.uTM.value.setRGB(1, 1, 1); }
@@ -9075,7 +9075,7 @@ function gaInstall(kind, fp, tp) {
   const old = VMODELS[kind], muzzle = new V3(0, GA_CT.y, GA_CT.z - C.muzzle * GA_CS);
   const right = vmRightArm(...C.right), left = vmLeftArm(...C.left);
   const g = vmAssemble([], [], right, left, [partBox(0.001, 0.001, 0.001, 0, 0, 0, '#000')], new V3(0, 0, 0), muzzle);
-  const mat = gaVmMat(fp.body.mat); GUNASSET.mats.push(mat); if (kind === 'rifle') GUNASSET.mat = mat;
+  const mat = gaVmMat(fp.body.mat); mat.userData.bright = C.bright || 1; GUNASSET.mats.push(mat);   // 手槍離鏡頭近、在畫面下緣偏暗：亮一點 if (kind === 'rifle') GUNASSET.mat = mat;
   const body = new THREE.Mesh(gaToVM(fp.body.geo), mat); body.userData.gunBody = true; body.onBeforeRender = gaTintSync; body.name = 'gaBody'; g.add(body);
   const mag = g.userData.mag; mag.geometry.dispose(); mag.geometry = gaToVM(fp.mag.geo); mag.material = mat; mag.position.set(0, 0, 0); g.userData.magY = 0;
   if (fp.bolt) {   // 拉機柄（栓動）：繞槍膛軸轉、往後拉，55-weapon 的 vmBoltCycle 每發之後動一次

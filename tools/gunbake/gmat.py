@@ -172,7 +172,7 @@ def engrave(t, marks):
 
 # ---------------------------------------------------------------------------------------------- metals
 def anodized(name, base=(0.026, 0.026, 0.029), rough=0.40, wear=1.0, rub=1.0, marks=None, soot=None, fp=0.0, mill=0.0,
-             metal=0.25, hue_noise=0.0, use=0.0, lint=0.0, calm=None, fan=False, scr_tone=0.115, nick_k=1.0, fan_y=0.0790):
+             metal=0.25, hue_noise=0.0, use=0.0, lint=0.0, calm=None, fan=False, scr_tone=0.115, nick_k=1.0, fan_y=0.0790, brush=0.0):
     """type III black hard-anodised aluminium. use>0 adds service-rifle use wear on the side flats: gear-rub scratch
     fields running along the receiver, sparse deeper bright nicks, low-frequency tone/roughness drift; lint>0 adds
     fibrous lint/dust in recesses."""
@@ -245,6 +245,11 @@ def anodized(name, base=(0.026, 0.026, 0.029), rough=0.40, wear=1.0, rub=1.0, ma
     if nick is not None: met = t.mix(nick, met, 1.0, 'FLOAT')
     t.l(met, bs.inputs['Metallic'])
     r = t.mr(mr_, 0.0, 1.0, rough - 0.07, rough + 0.07)
+    if brush > 0:   # stainless: brushed lengthwise (fine lines along Y), polished flats vs bead-blasted radii
+        bl = t.noise(1.0, 3.0, 0.6, vec=t.mapping((1400.0, 6.0, 1400.0)))
+        r = t.math('ADD', r, t.mul(t.math('SUBTRACT', bl, 0.5), 0.22 * brush, False))
+        rnd = t.math('MAXIMUM', t.curv(180.0, 700.0), t.curv(-180.0, -700.0))
+        r = t.mix(rnd, t.math('SUBTRACT', r, 0.08 * brush), rough + 0.18 * brush, 'FLOAT')
     if lowf is not None: r = t.math('ADD', r, t.mr(lowf, 0.3, 0.7, -0.06, 0.06))
     r = t.mix(t.mul(t.mr(scr, 0.25, 0.8), 0.6), r, rough - 0.12, 'FLOAT')
     if gs is not None:

@@ -56,6 +56,9 @@ async def main():
             else:
                 await ev(SHOT, 'hip'); await page.screenshot(path=f'{OUT}/ga_{TAG}_hip.png')
                 await ev(SHOT, 'ads'); await page.screenshot(path=f'{OUT}/ga_{TAG}_ads.png')
+                if GUN in ('pistol', 'deagle'):   # 滑套打空停在後面
+                    await ev("() => { const s = window.__strike; s.player.ads = false; s.W.ammo = 0; s.W.since = 2; for (let i = 0; i < 40; i++) s.step(1/60); s.render(); }")
+                    await page.screenshot(path=f'{OUT}/ga_{TAG}_lock.png')
                 if GUN == 'sniper':   # 拉機柄動畫：開槍後 0.4 秒（抬起、拉到底）；開鏡過渡中（還看得到槍）
                     await ev("() => { const s = window.__strike; s.player.ads = false; for (let i = 0; i < 60; i++) s.step(1/60); s.W.since = 0.40; s.step(1/60); s.render(); }")
                     await page.screenshot(path=f'{OUT}/ga_{TAG}_cycle.png')

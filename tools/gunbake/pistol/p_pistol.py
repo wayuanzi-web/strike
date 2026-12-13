@@ -90,7 +90,9 @@ def build_frame():
     def panels(x, y, z):                                                                    # 0.4 mm recessed stipple panels
         lx, u, w = local(x, y, z)
         return np.maximum(S.rrect2d(u, w, -0.0025, 0.0560, 0.0165, 0.0380, 0.004), (ghw(w) - 0.0004) - np.abs(lx))
-    cuts = [S.prism(GUARD_H, 'yz', -0.03, 0.03), mw, panels,
+    def thumb(x, y, z):                                                                     # recessed stippled thumb rests above the guard
+        return np.maximum(S.rrect2d(y, z, 0.0760, -0.0185, 0.0150, 0.0040, 0.0025), 0.0114 - np.abs(x))
+    cuts = [S.prism(GUARD_H, 'yz', -0.03, 0.03), mw, panels, thumb,
             S.boxr(-0.0105, 0.0105, -0.01, 0.19, SZB - 0.002, SZB + 0.0005),
             S.boxr(-0.0035, 0.0035, 0.0500, 0.0620, -0.0300, -0.0200)]                       # trigger slot
     for yc in (0.1500, 0.1660):                                                             # rail cross-slots
@@ -104,7 +106,8 @@ def frame_attr(V):
     side = (S.rrect2d(u, w, -0.0025, 0.0560, 0.0165, 0.0380, 0.004) < 0.0002) & (np.abs(x) > ghw(w) - 0.0014)
     front = (u > 0.0185) & (w > 0.035) & (w < 0.098)
     back = (u < -0.0235) & (w > 0.030) & (w < 0.098)
-    return {'stip': (side | front | back).astype(np.float32)}
+    thumb = (S.rrect2d(V[:, 1], V[:, 2], 0.0760, -0.0185, 0.0150, 0.0040, 0.0025) < 0.0002) & (np.abs(V[:, 0]) > 0.0105)
+    return {'stip': (side | front | back | thumb).astype(np.float32)}
 
 
 def build_controls():
@@ -115,6 +118,8 @@ def build_controls():
     pins = S.U(*[S.cyl((-0.0122, y, z), (0.0122, y, z), 0.0013, r=0.0002) for y, z in ((0.0560, -0.0160), (0.0320, -0.0180))])
     f = S.U(S.SU(0.0008, stop, stop_k), take, rel, pins)
     cuts = [S.boxr(-0.03, -0.0132, 0.0400, 0.0470, z - 0.0003, z + 0.0003) for z in (-0.0290, -0.0310, -0.0330)]
+    cuts += [S.boxr(-0.03, -0.0133, 0.0580 + 0.0018 * i, 0.0586 + 0.0018 * i, -0.0170, -0.0100) for i in range(5)]   # slide-stop serrations
+    cuts += [S.boxr(-0.03, 0.03, 0.0870, 0.0876, -0.0180, -0.0125)]                                                    # takedown lever ridge
     return S.SD(0.0002, f, *cuts)
 
 
