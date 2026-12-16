@@ -462,7 +462,15 @@ function updateViewmodel(dt, lookDX, lookDY) {
     gunRig.rotation.y += w * lerp(0.9, 0.25, b2); gunRig.rotation.z += w * lerp(0.35, -0.55, b2); gunRig.rotation.x += w * 0.12 * Math.sin(p * 9);
   }
   // 霰彈槍：開槍後拉一下泵動護木
-  if (W.pumpT > 0 && WP.pellets > 1) { const t = Math.sin((1 - W.pumpT / 0.55) * Math.PI); la.position.z = 0.09 * t; }
+  // 烘焙模型有獨立的護木（pump）：後座 0.07 秒後往後拉到底、停一下、再推回去，護木和左手一起動（真實行程 70 mm）
+  const pump = gun.userData.pump;
+  if (W.pumpT > 0 && WP.pellets > 1) {
+    const q = 1 - W.pumpT / 0.55, e = (x) => x * x * (3 - 2 * x);
+    const t = pump ? (q < 0.12 ? 0 : q < 0.42 ? e((q - 0.12) / 0.3) : q < 0.52 ? 1 : q < 0.88 ? e(1 - (q - 0.52) / 0.36) : 0) : Math.sin(q * Math.PI);
+    la.position.z = (pump ? pump.userData.travel : 0.09) * t;
+    if (pump) gunRig.rotation.z += 0.025 * Math.sin(q * Math.PI);
+  }
+  if (pump) pump.position.z = W.pumpT > 0 && WP.pellets > 1 ? la.position.z : 0;
   // 投擲物：往後拉、再往前甩出去
   if (W.isNade && W.throwT > 0) {
     const p = 1 - W.throwT / 0.42;

@@ -64,6 +64,10 @@ async def main():
                     await page.screenshot(path=f'{OUT}/ga_{TAG}_cycle.png')
                     await ev("() => { const s = window.__strike; s.W.since = 9; s.player.ads = true; for (let i = 0; i < 3; i++) s.step(1/60); s.render(); }")
                     await page.screenshot(path=f'{OUT}/ga_{TAG}_adsT.png')
+                if GUN == 'shotgun':   # 泵動：開槍後護木拉到底（q≈0.47）
+                    await ev("() => { const s = window.__strike; s.player.ads = false; for (let i = 0; i < 60; i++) s.step(1/60); s.W.pumpT = 0.55 * 0.53 + 1/60; s.step(1/60); s.render(); return s.getGun().userData.pump ? s.getGun().userData.pump.position.z : -1; }")
+                    await page.screenshot(path=f'{OUT}/ga_{TAG}_pump.png')
+                    print('PUMP z', await ev("() => window.__strike.getGun().userData.pump ? window.__strike.getGun().userData.pump.position.z : -1"))
                 await botshot(page, f'{OUT}/ga_{TAG}_bot3m.png')
                 # 地上的槍：放在空地上，鏡頭在 1.5 m 外往下看（只畫場景）
                 url = await ev("""() => { const s = window.__strike; for (const b of s.bots) { b.alive = false; b.g.visible = false; }

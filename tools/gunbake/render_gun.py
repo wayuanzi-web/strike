@@ -88,6 +88,18 @@ if '--viewset' in A and opt('--viewset', '') == 'pistol':
         'rear':    (-80, 6, (0.0, 0.000, 0.012), 0.08, 100, 0.66),
         'lock':    (30, 12, (0.0, 0.070, -0.030), 0.26, 100, 0.66),
     })
+if '--viewset' in A and opt('--viewset', '') == 'shotgun':
+    VIEWS.update({
+        'right':   (0, 2, (0, 0.17, -0.050), 1.05, 100, 0.50),
+        'left':    (180, 3, (0, 0.17, -0.050), 1.05, 100, 0.50),
+        'q34f':    (36, 12, (0, 0.19, -0.050), 1.00, 95, 0.56),
+        'recv':    (24, 10, (0.0, 0.090, -0.015), 0.24, 100, 0.66),
+        'saddle':  (-150, 8, (0.0, 0.100, -0.012), 0.20, 100, 0.66),
+        'forend':  (30, -6, (0.0, 0.390, -0.025), 0.26, 100, 0.66),
+        'muzzle':  (35, 12, (0.0, 0.620, -0.010), 0.14, 100, 0.66),
+        'stock':   (-35, 12, (0.0, -0.160, -0.050), 0.32, 100, 0.66),
+        'sights':  (-95, 6, (0.0, 0.050, 0.035), 0.08, 100, 0.66),
+    })
 FLOOR_Z = float(opt('--floorz', -0.200))
 
 
@@ -179,6 +191,9 @@ def main(view, out):
         Mf = Matrix.Translation(hp) @ Matrix.Rotation(math.radians(-float(opt('--foldang', 178))), 4, 'Z') @ Matrix.Translation(-hp)
         for o in col.objects:
             if o.get('fold'): o.matrix_world = Mf @ o.matrix_world
+    if '--pump' in A:   # shotgun: forend (bolt-tagged) racked back
+        for o in col.objects:
+            if o.get('bolt'): o.matrix_world = Matrix.Translation((0, -0.070, 0)) @ o.matrix_world
     if '--slideback' in A or view == 'lock':   # pistol slide locked back (bolt-tagged parts slide 30 mm rearward)
         for o in col.objects:
             if o.get('bolt'): o.matrix_world = Matrix.Translation((0, -float(opt('--travel', 0.030)), 0)) @ o.matrix_world

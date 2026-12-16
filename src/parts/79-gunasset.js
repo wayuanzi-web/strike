@@ -17,6 +17,9 @@ const GA_GUNS = {
   deagle: { S: 1.35, T: [0, 0.0155, 0.0285], right: [0.015, -0.075, 0.015], left: [-0.02, -0.08, 0.0], muzzle: 0.200, sight: [0.0310, 0.190],
     oldMz: [0, 0.042, -0.25], hip: [0.115, -0.116, -0.45], adsZ: -0.36, adsTilt: 0, slide: 0.038, bright: 1.3 },
   smg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.050, -0.336], muzzle: 0.360, sight: [0.0475, 0.0890], oldMz: [0, 0.022, -0.48] },   // 蜂式：小紅點、護木前端擋手   // 鷲式：瞄點是目鏡（開鏡後換成瞄準鏡畫面）
+  // 犀式霰彈槍：左手握泵動護木（獨立節點 pump，每發之後往後拉 70 mm 再推回）；開鏡對準鬼環照門（準星頂端同高）
+  shotgun: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.086, -0.548], muzzle: 0.650, sight: [0.0400, 0.0250], oldMz: [0, 0.032, -0.86], pump: 0.070,
+    hip: [0.19, -0.182, -0.45], bright: 1.15, botDz: 0.04, botLeft: [-0.005, -0.086, -0.43] },   // 機器人：槍托抵肩、左手握近一點
 };
 const GA_S = 1.5, GA_T = new V3(0, 0.018, 0.046);   // 手上的槍：真實尺寸 → 手上座標（放大、平移）
 // ---------- 極簡 GLB 讀取（只讀我們自己匯出的格式：三角形、POSITION／NORMAL／TEXCOORD_0／TANGENT、索引、JPEG/PNG 貼圖）----------
@@ -144,7 +147,9 @@ function gaInstall(kind, fp, tp) {
   if (fp.bolt) {   // 拉機柄（栓動）：繞槍膛軸轉、往後拉，55-weapon 的 vmBoltCycle 每發之後動一次
     const bg = gaToVM(fp.bolt.geo); bg.translate(0, -GA_CT.y, 0);
     const bo = new THREE.Mesh(bg, mat); bo.position.set(0, GA_CT.y, 0); bo.userData.gunBody = true; g.add(bo);
-    if (C.slide) { g.userData.slide = bo; bo.userData.travel = C.slide * GA_CS; } else g.userData.bolt = bo; }   // 手槍：滑套
+    if (C.slide) { g.userData.slide = bo; bo.userData.travel = C.slide * GA_CS; }   // 手槍：滑套
+    else if (C.pump) { g.userData.pump = bo; bo.userData.travel = C.pump * GA_CS; }   // 霰彈槍：泵動護木
+    else g.userData.bolt = bo; }
   if (fp.lens) { const lm = new THREE.MeshStandardMaterial({ color: 0x0b1316, metalness: 0.1, roughness: 0.03, envMap: VM_ENV, envMapIntensity: 1.6, transparent: true, opacity: 0.14, depthWrite: false });
     const l = new THREE.Mesh(gaToVM(fp.lens.geo), lm); l.renderOrder = 2; g.add(l); }
   if (fp.dot) g.add(new THREE.Mesh(gaToVM(fp.dot.geo), new THREE.MeshBasicMaterial({ color: 0xff2a14, toneMapped: false, side: THREE.DoubleSide })));

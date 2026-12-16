@@ -27,16 +27,19 @@ SKIP = {'G_Rifling', 'G_LensRear', 'G_LensFront', 'G_Dot'}                    # 
 LOW_IMPORT = {'G_Slide': 2.2, 'G_GripPanels': 1.4, 'G_BCG': 0.5, 'G_Bolt': 3.0, 'G_Magazine': 1.6, 'G_OpticInner': 0.2, 'G_BoreDark': 0.2, 'G_CoverSpring': 0.3, 'G_HingeRod': 0.3, 'G_HingeClip': 0.2,
               'G_MagPrimers': 0.3, 'G_MagFollower': 0.3, 'G_Washer': 0.4, 'G_StockQDInserts': 0.4, 'G_HGQDInserts': 0.5,
               'G_Upper': 1.6, 'G_Lower': 1.6, 'G_Handguard': 1.4, 'G_OpticBody': 1.4, 'G_Mount': 1.2, 'G_Muzzle': 1.3, 'G_Magazine': 1.3,
-              'G_Grip': 1.2, 'G_Stock': 1.2, 'G_OpticCaps': 1.1}
+              'G_Grip': 1.2, 'G_Stock': 1.2, 'G_OpticCaps': 1.1,
+              'G_Forend': 1.6, 'G_Saddle': 1.3, 'G_SaddleHulls': 1.2, 'G_SaddleHullsG': 1.2, 'G_Ghost': 1.3, 'G_ActionBars': 0.3, 'G_SaddleScrews': 0.3}
 TP_SKIP = {'G_PlateScrews', 'G_Controls', 'G_ChassisScrews', 'G_RailBase', 'G_Spacers', 'G_BipodFeet', 'G_StockHW', 'G_OpticButtons', 'G_BoltRelR', 'G_OpRod', 'G_CoverSpring', 'G_HingeRod', 'G_HingeClip', 'G_MagPrimers', 'G_MagFollower', 'G_MagCases', 'G_MagBullets', 'G_Washer',
-           'G_StockQDInserts', 'G_HGQDInserts', 'G_HGScrews', 'G_MountHW', 'G_OpticInner', 'G_Pins', 'G_MagRelease', 'G_BoltCatch', 'G_StockPins'}
+           'G_StockQDInserts', 'G_HGQDInserts', 'G_HGScrews', 'G_MountHW', 'G_OpticInner', 'G_Pins', 'G_MagRelease', 'G_BoltCatch', 'G_StockPins', 'G_SaddleScrews', 'G_ActionBars'}
 UV_W = {'G_Slide': 2.0, 'G_GripPanels': 2.0, 'G_OpticPlate': 1.3, 'G_PlateScrews': 0.3, 'G_Controls': 0.8,
         'G_Chassis': 2.0, 'G_Receiver': 2.0, 'G_Bolt': 1.6, 'G_Rail': 1.0, 'G_RailBase': 0.6, 'G_Barrel': 1.3, 'G_Bipod': 1.0, 'G_Spacers': 0.6, 'G_ChassisScrews': 0.4, 'G_BipodFeet': 0.6,
         'G_AFG': 2.0, 'G_StockBlock': 1.3, 'G_StockLeaf': 1.0, 'G_Cheek': 1.3, 'G_OpRod': 0.3, 'G_StockHW': 0.5, 'G_BoltRelR': 0.5, 'G_OpticButtons': 1.0,
         'G_Upper': 2.0, 'G_Lower': 2.0, 'G_Handguard': 2.0, 'G_Magazine': 2.0, 'G_Grip': 2.0, 'G_OpticBody': 2.0, 'G_OpticCaps': 2.0, 'G_Mount': 2.0,
         'G_Stock': 1.3, 'G_Muzzle': 1.3, 'G_ChargingHandle': 1.3, 'G_BUISRear': 1.3, 'G_BUISFront': 1.3, 'G_DustCover': 1.3, 'G_FAKnob': 1.3,
         'G_BCG': 0.3, 'G_OpticInner': 0.3, 'G_BoreDark': 0.3, 'G_MagFollower': 0.3, 'G_MagPrimers': 0.3, 'G_CoverSpring': 0.3, 'G_HingeRod': 0.3,
-        'G_HingeClip': 0.3, 'G_Washer': 0.3, 'G_StockQDInserts': 0.3, 'G_HGQDInserts': 0.3, 'G_StockPins': 0.3, 'G_Pins': 0.5, 'G_GasTube': 0.5, 'G_BarrelNut': 0.6}
+        'G_HingeClip': 0.3, 'G_Washer': 0.3, 'G_StockQDInserts': 0.3, 'G_HGQDInserts': 0.3, 'G_StockPins': 0.3, 'G_Pins': 0.5, 'G_GasTube': 0.5, 'G_BarrelNut': 0.6,
+        'G_Forend': 2.0, 'G_Saddle': 1.5, 'G_SaddleHulls': 1.4, 'G_SaddleHullsG': 1.4, 'G_SaddleHeads': 1.2, 'G_Ghost': 1.4, 'G_TubeCap': 1.0, 'G_MagTube': 1.0,
+        'G_ActionBars': 0.3, 'G_SaddleScrews': 0.3}
 OPTIC = {'G_OpticBody', 'G_OpticCaps', 'G_Mount'}
 MAG = {'G_Magazine', 'G_MagCases', 'G_MagBullets', 'G_MagPrimers', 'G_MagFollower'}
 

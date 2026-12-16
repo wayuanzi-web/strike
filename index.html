@@ -621,7 +621,7 @@ try { const raw = localStorage.getItem('strike.settings'); if (raw) Object.assig
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* iPhone 不支援震動 */ } }
 function saveSettings() { try { localStorage.setItem('strike.settings', JSON.stringify(S)); } catch (e) { /* 存不了也照玩 */ } }
 // 畫質：渲染解析度上限（設計筆記：預設 1.5 倍，省電 1 倍）
-const BUILD = '20261213-1924';   // 建置時換成日期時間
+const BUILD = '20261216-0809';   // 建置時換成日期時間
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
 // 自動：手機從「標準」開始、電腦從「清晰」開始，太卡就自動往下降（見 90-main 的 autoQuality）
 
@@ -3931,7 +3931,15 @@ function updateViewmodel(dt, lookDX, lookDY) {
     gunRig.rotation.y += w * lerp(0.9, 0.25, b2); gunRig.rotation.z += w * lerp(0.35, -0.55, b2); gunRig.rotation.x += w * 0.12 * Math.sin(p * 9);
   }
   // 霰彈槍：開槍後拉一下泵動護木
-  if (W.pumpT > 0 && WP.pellets > 1) { const t = Math.sin((1 - W.pumpT / 0.55) * Math.PI); la.position.z = 0.09 * t; }
+  // 烘焙模型有獨立的護木（pump）：後座 0.07 秒後往後拉到底、停一下、再推回去，護木和左手一起動（真實行程 70 mm）
+  const pump = gun.userData.pump;
+  if (W.pumpT > 0 && WP.pellets > 1) {
+    const q = 1 - W.pumpT / 0.55, e = (x) => x * x * (3 - 2 * x);
+    const t = pump ? (q < 0.12 ? 0 : q < 0.42 ? e((q - 0.12) / 0.3) : q < 0.52 ? 1 : q < 0.88 ? e(1 - (q - 0.52) / 0.36) : 0) : Math.sin(q * Math.PI);
+    la.position.z = (pump ? pump.userData.travel : 0.09) * t;
+    if (pump) gunRig.rotation.z += 0.025 * Math.sin(q * Math.PI);
+  }
+  if (pump) pump.position.z = W.pumpT > 0 && WP.pellets > 1 ? la.position.z : 0;
   // 投擲物：往後拉、再往前甩出去
   if (W.isNade && W.throwT > 0) {
     const p = 1 - W.throwT / 0.42;
@@ -8954,6 +8962,9 @@ const GA_GUNS = {
   deagle: { S: 1.35, T: [0, 0.0155, 0.0285], right: [0.015, -0.075, 0.015], left: [-0.02, -0.08, 0.0], muzzle: 0.200, sight: [0.0310, 0.190],
     oldMz: [0, 0.042, -0.25], hip: [0.115, -0.116, -0.45], adsZ: -0.36, adsTilt: 0, slide: 0.038, bright: 1.3 },
   smg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.050, -0.336], muzzle: 0.360, sight: [0.0475, 0.0890], oldMz: [0, 0.022, -0.48] },   // 蜂式：小紅點、護木前端擋手   // 鷲式：瞄點是目鏡（開鏡後換成瞄準鏡畫面）
+  // 犀式霰彈槍：左手握泵動護木（獨立節點 pump，每發之後往後拉 70 mm 再推回）；開鏡對準鬼環照門（準星頂端同高）
+  shotgun: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.086, -0.548], muzzle: 0.650, sight: [0.0400, 0.0250], oldMz: [0, 0.032, -0.86], pump: 0.070,
+    hip: [0.19, -0.182, -0.45], bright: 1.15, botDz: 0.04, botLeft: [-0.005, -0.086, -0.43] },   // 機器人：槍托抵肩、左手握近一點
 };
 const GA_S = 1.5, GA_T = new V3(0, 0.018, 0.046);   // 手上的槍：真實尺寸 → 手上座標（放大、平移）
 // ---------- 極簡 GLB 讀取（只讀我們自己匯出的格式：三角形、POSITION／NORMAL／TEXCOORD_0／TANGENT、索引、JPEG/PNG 貼圖）----------
@@ -9081,7 +9092,9 @@ function gaInstall(kind, fp, tp) {
   if (fp.bolt) {   // 拉機柄（栓動）：繞槍膛軸轉、往後拉，55-weapon 的 vmBoltCycle 每發之後動一次
     const bg = gaToVM(fp.bolt.geo); bg.translate(0, -GA_CT.y, 0);
     const bo = new THREE.Mesh(bg, mat); bo.position.set(0, GA_CT.y, 0); bo.userData.gunBody = true; g.add(bo);
-    if (C.slide) { g.userData.slide = bo; bo.userData.travel = C.slide * GA_CS; } else g.userData.bolt = bo; }   // 手槍：滑套
+    if (C.slide) { g.userData.slide = bo; bo.userData.travel = C.slide * GA_CS; }   // 手槍：滑套
+    else if (C.pump) { g.userData.pump = bo; bo.userData.travel = C.pump * GA_CS; }   // 霰彈槍：泵動護木
+    else g.userData.bolt = bo; }
   if (fp.lens) { const lm = new THREE.MeshStandardMaterial({ color: 0x0b1316, metalness: 0.1, roughness: 0.03, envMap: VM_ENV, envMapIntensity: 1.6, transparent: true, opacity: 0.14, depthWrite: false });
     const l = new THREE.Mesh(gaToVM(fp.lens.geo), lm); l.renderOrder = 2; g.add(l); }
   if (fp.dot) g.add(new THREE.Mesh(gaToVM(fp.dot.geo), new THREE.MeshBasicMaterial({ color: 0xff2a14, toneMapped: false, side: THREE.DoubleSide })));
