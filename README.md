@@ -39,4 +39,6 @@ python3 m11.py; python3 m11lb.py; node lb-test.mjs           # 好友 1 對 1（
 python3 m2sim.py 3 ghost market                               # 整場模擬（攻守勝率）
 ```
 槍的美術模型（步槍「曙七」、嵐式卡賓槍、鷲式狙擊槍、蜂式衝鋒槍、隼式手槍、雷式重手槍、犀式霰彈槍——泵動護木是獨立節點，每發之後往後拉 70 mm 再推回）：Blender 做真實尺寸的母模，烘成兩個 LOD 放在 `assets/guns/`（`rifle_fp.glb` 第一人稱約 2.2 萬三角形、2048 WebP 貼圖、1.3 MB；`rifle_tp.glb` 機器人手上與地上約 3,100 三角形、512 貼圖、0.19 MB；頂點量化），由 `src/parts/79-gunasset.js` 讀（自帶極簡 GLB 讀取器、不用另外載函式庫）；讀不到（例如 Artifact 單頁版）就用原本程式畫的槍。烘焙流程在 `tools/gunbake/`（`game_export.py`：減面、UV、從母模烘底色／法線／ORM、匯出 GLB；`glb_repack.py`：貼圖轉 WebP、遊戲距離調暗磨損、頂點量化）。測試：`python3 test/gun_asset.py`（大小、載入、繪製次數、截圖）、`python3 test/gun_armory.py`（塗裝、貼紙）。
+
+第一人稱的手臂（`assets/guns/arms.glb`，0.46 MB）：MakeHuman（CC0）的前臂＋手，做成戰術手套（手背尼龍、掌心合成皮、指節橡膠護片、手指接縫與縫線、魔鬼氈腕帶）和 OCP 色系迷彩袖子（皺褶、捲起來的袖口），約 6 千三角形、1024 WebP 貼圖、17 根骨頭蒙皮；只存右手，左手在遊戲裡鏡射。每把槍在 `79-gunasset.js` 的 `GA_HANDS` 擺姿勢（手腕位置、手的方向、手肘方向、五指各三節的彎曲），右手食指平常貼著機匣、開槍時扣扳機；手榴彈也換成同一雙手。載不到就用原本程式畫的手。製作流程在 `tools/armbake/`（`arm_extract.py` 取 MakeHuman 前臂與手 → `arm_blend.py` 手套與袖子的形狀、UV、AO → `arm_paint.py` 程式畫貼圖 → `arm_glb.py` 寫 GLB；`arm_hero.py` 特寫算圖）。擺姿勢檢查：`python3 test/arm_view.py TAG GUN [hip|ads]`。
 原始碼在 `src/parts/`，依檔名順序串成一個 HTML。Three.js r160（MIT，授權在 `three-LICENSE.txt`）：Artifact 版從 jsDelivr 載入，Pages 版放在 repo 裡、離線也能玩。地圖、武器名稱與美術都是原創，貼圖與音效全部用程式產生。

@@ -416,6 +416,7 @@ function updateViewmodel(dt, lookDX, lookDY) {
   const mag = gun.userData.mag, la = gun.userData.leftArm, my = gun.userData.magY;
   mag.position.y = my; mag.visible = true; la.position.set(0, 0, 0);
   gunRig.rotation.x += k * (gun.userData.adsTilt ?? 0.05);
+  gaArmUpdate(gun, dt, W.since < 0.2 && !W.reloadT);   // 烘焙的手：開槍時食指扣扳機
   // 手槍滑套（烘焙模型）：開槍後 0.03 秒退到底、0.07 秒回來；打空就停在後面，換彈插好彈匣才放回去
   const slide = gun.userData.slide;
   if (slide) {

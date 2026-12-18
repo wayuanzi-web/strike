@@ -321,7 +321,7 @@ function renderArmory() {
 }
 function armPreviewPrep() {
   // 只看槍：手臂、手套先藏起來
-  for (const g of Object.values(VMODELS)) { for (const m of g.children) if (m.material === VM_MATS.cloth) m.visible = !ARM.open; g.userData.leftArm.visible = !ARM.open; }
+  for (const g of Object.values(VMODELS)) { for (const m of g.children) if (m.material === VM_MATS.cloth) m.visible = !ARM.open; g.userData.leftArm.visible = !ARM.open; if (g.userData.armR) g.userData.armR.parent.visible = !ARM.open; }
   CHARM.reset = true;
 }
 function openArmory() { ARM.menuWas = !$('menu').hidden; $('menu').hidden = true; ARM.open = true; ARM.prevGun = gun; ARM.gun = 'rifle'; setViewmodel('rifle'); applyCosmetics(); armPreviewPrep(); renderArmory(); $('armory').hidden = false; }

@@ -21,6 +21,20 @@ const GA_GUNS = {
   shotgun: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.086, -0.548], muzzle: 0.650, sight: [0.0400, 0.0250], oldMz: [0, 0.032, -0.86], pump: 0.070,
     hip: [0.19, -0.182, -0.45], bright: 1.15, botDz: 0.04, botLeft: [-0.005, -0.086, -0.43] },   // 機器人：槍托抵肩、左手握近一點
 };
+// 手的姿勢（烘焙手臂用）：長槍共用的右手（AR 式握把：食指平放在機匣側面、開槍時扣扳機，拇指從左邊包過來）、各自的左手（從下面托住護木）
+const GA_RH = { w: [0.030, -0.076, 0.070], f: [0, -0.30, -0.95], n: [1, 0, 0], e: [0.3, -0.1, 0.95],   // 指根在握把右前角，三指橫過前面、包到左邊
+  c: [[-10, 40, 35, -20], [8, 12, 8, 0], [55, 80, 45, 0], [58, 82, 45, 0], [60, 85, 45, 0]], ct: [28, 55, 25] };
+const GA_LH = (z, y = 0) => ({ w: [-0.09, -0.037 + y, z], f: [1, 0, 0], n: [0, -1, 0], e: [-0.35, -0.55, 0.75],
+  c: [[20, 10, 10, 10], [55, 60, 35, 0], [55, 60, 35, 0], [55, 60, 35, 0], [55, 60, 35, 0]] });
+// 手槍：右手握把（拇指往前貼著槍身左側）；左手 cup-and-wrap（手掌貼握把左側、四指包住右手手指、拇指往前）
+const GA_PRH = (gy, gz) => ({ w: [0.030, gy + 0.0104, gz + 0.0773], f: [0, -0.30, -0.95], n: [1, 0, 0], e: [0.3, -0.85, 0.45],
+  c: [[-25, 15, 10, -30], [6, 10, 6, 0], [55, 80, 45, 0], [58, 82, 45, 0], [60, 85, 45, 0]], ct: [26, 50, 22] });
+const GA_PLH = (gy, gz) => ({ w: [-0.046, gy + 0.047, gz + 0.025], f: [0.2, -0.85, -0.45], n: [-0.9, -0.2, 0.35], e: [-0.35, -0.85, 0.4],
+  c: [[-10, 10, 10, -10], [60, 70, 40, 0], [62, 70, 40, 0], [64, 70, 40, 0], [66, 70, 40, 0]] });
+const GA_HANDS = { rifle: { r: GA_RH, l: GA_LH(-0.33) }, carbine: { r: GA_RH, l: GA_LH(-0.283, -0.02) }, sniper: { r: GA_RH, l: GA_LH(-0.40, -0.03) },
+  smg: { r: GA_RH, l: GA_LH(-0.255, -0.02) }, shotgun: { r: GA_RH, l: GA_LH(-0.3825, -0.028) },
+  pistol: { r: GA_PRH(-0.058, -0.0156), l: GA_PLH(-0.058, -0.0156) }, deagle: { r: GA_PRH(-0.0668, -0.0101), l: GA_PLH(-0.0668, -0.0101) } };
+for (const k in GA_HANDS) GA_GUNS[k].hands = GA_HANDS[k];
 const GA_S = 1.5, GA_T = new V3(0, 0.018, 0.046);   // 手上的槍：真實尺寸 → 手上座標（放大、平移）
 // ---------- 極簡 GLB 讀取（只讀我們自己匯出的格式：三角形、POSITION／NORMAL／TEXCOORD_0／TANGENT、索引、JPEG/PNG 貼圖）----------
 async function gaLoadGLB(url) {
@@ -72,12 +86,14 @@ async function gaLoadGLB(url) {
     if (at.NORMAL !== undefined) g.setAttribute('normal', new THREE.BufferAttribute(acc(at.NORMAL), 3));
     if (at.TEXCOORD_0 !== undefined) g.setAttribute('uv', new THREE.BufferAttribute(acc(at.TEXCOORD_0), 2));
     if (at.TANGENT !== undefined) g.setAttribute('tangent', new THREE.BufferAttribute(acc(at.TANGENT), 4));
+    if (at.JOINTS_0 !== undefined) { g.setAttribute('skinIndex', new THREE.BufferAttribute(accRaw(at.JOINTS_0), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(acc(at.WEIGHTS_0), 4)); }   // 手臂：蒙皮
     if (pr.indices !== undefined) g.setIndex(new THREE.BufferAttribute(acc(pr.indices), 1));
     const md = json.materials ? json.materials[pr.material] || {} : {}, pb = md.pbrMetallicRoughness || {};
     out[nd.name] = { geo: g, mat: { base: tex(pb.baseColorTexture, true), orm: tex(pb.metallicRoughnessTexture, false), nrm: tex(md.normalTexture, false),
       ao: tex(md.occlusionTexture, false), color: pb.baseColorFactor || [1, 1, 1, 1], rough: pb.roughnessFactor ?? 1, metal: pb.metallicFactor ?? 1,
       emissive: md.emissiveFactor || [0, 0, 0], alpha: md.alphaMode === 'BLEND', tangents: at.TANGENT !== undefined } };
   }
+  out.__extras = json.extras || {};
   return out;
 }
 const gaTris = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
@@ -108,7 +124,7 @@ function gaVmMat(d) {
 // 每格（40-scene 的明暗）：手上的槍跟著走進陰影變暗；塗裝的顏色
 function gaVmLight(f) {
   if (!GUNASSET.mats.length) return;
-  for (const m of GUNASSET.mats) m.color.setScalar(f * (m.userData.bright || 1)); gaTintSync();
+  for (const m of GUNASSET.mats) m.color.setScalar(f * (m.userData.bright || 1)); if (GA_ARM) GA_ARM.mat.color.setScalar(f * GA_ARM.mat.userData.bright); gaTintSync();
 }
 function gaTintSync() {
   if (PAT_U.uPat.value > 0.5) { GA_U.uTP.value.setRGB(1, 1, 1); GA_U.uTM.value.setRGB(1, 1, 1); }
@@ -134,13 +150,94 @@ function gaBotGeo(tp, mapP) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aRM', new THREE.Float32BufferAttribute(RM, 2)); g.computeBoundingSphere(); return g;
 }
 const GA_DROP_MAT = {};
+// ---------- 第一人稱手臂：烘焙的戰術手套＋迷彩袖子（MakeHuman 的前臂與手，17 根骨頭：前臂、手掌、五指各三節）----------
+// assets/guns/arms.glb 只有右手；左手在這裡鏡射。每把槍在 GA_GUNS[kind].hands 擺：手腕位置 w、手指方向 f（手腕→指根）、手背法線 n、
+// 手肘方向 e（手腕→手肘）、五指彎曲 c[拇、食、中、無名、小] = [第一節, 第二節, 第三節, 張開／拇指內收]（度）；右手食指開槍時換成 ct。
+// 座標：槍的真實尺寸 GLB 座標（x 右、y 上、-z 槍口），跟槍一起縮放（GA_CS）、平移（GA_CT）。
+let GA_ARM = null;
+function armPrep(d) {
+  const a = d.arm, sk = d.__extras && d.__extras.arm;
+  if (!a || !sk || !a.geo.attributes.skinIndex) throw new Error('arms: no skin');
+  const geoR = a.geo, geoL = geoR.clone();
+  for (const k of ['position', 'normal']) { const arr = geoL.attributes[k].array; for (let i = 0; i < arr.length; i += 3) arr[i] = -arr[i]; }
+  const ix = geoL.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; }
+  for (const g of [geoR, geoL]) { g.computeBoundingSphere(); }
+  const md = a.mat, m = new THREE.MeshStandardMaterial({ map: md.base, normalMap: md.nrm, roughnessMap: md.orm, metalnessMap: md.orm, aoMap: md.orm, aoMapIntensity: 1,
+    roughness: 1, metalness: 1, envMap: VM_ENV, envMapIntensity: 0.4 });
+  m.normalScale.set(1, -1); m.userData.bright = 1;
+  GA_ARM = { geoR, geoL, mat: m, sk, tris: gaTris(geoR) };
+}
+const _aq = new THREE.Quaternion(), _aq2 = new THREE.Quaternion(), _av = new V3(), _am = new THREE.Matrix4();
+function armBuild(side, P) {
+  const A = GA_ARM, sk = A.sk, L = side === 'l';
+  const heads = sk.head.map((h) => new V3(L ? -h[0] : h[0], h[1], h[2]));
+  const ax = (v) => new V3(v[0], L ? -v[1] : v[1], L ? -v[2] : v[2]);   // 鏡射後的轉軸（偽向量）
+  const bones = sk.bones.map((n) => { const b = new THREE.Bone(); b.name = n; return b; });
+  bones.forEach((b, i) => { const p = sk.parent[i]; if (p >= 0) { bones[p].add(b); b.position.copy(heads[i]).sub(heads[p]); } else b.position.copy(heads[i]); });
+  const mesh = new THREE.SkinnedMesh(L ? A.geoL : A.geoR, A.mat);
+  mesh.add(bones[0]);
+  mesh.bind(new THREE.Skeleton(bones, heads.map((h) => new THREE.Matrix4().makeTranslation(-h.x, -h.y, -h.z))), new THREE.Matrix4());
+  mesh.frustumCulled = false; mesh.userData.arm = { bones, heads, ax1: sk.ax1.map(ax), ax2: sk.ax2.map(ax), side, P, trig: 0 };
+  armPose(mesh); return mesh;
+}
+function armFingers(u, f, c) {
+  for (let k = 0; k < 3; k++) {
+    const i = 2 + f * 3 + k, b = u.bones[i];
+    b.quaternion.setFromAxisAngle(u.ax1[i], (c[k] || 0) * Math.PI / 180);
+    if (k === 0 && c[3]) b.quaternion.premultiply(_aq2.setFromAxisAngle(u.ax2[i], c[3] * Math.PI / 180));
+  }
+}
+function armPose(mesh) {
+  const u = mesh.userData.arm, P = u.P, B = u.bones;
+  const f = new V3(...P.f).normalize(), n = new V3(...P.n); n.addScaledVector(f, -n.dot(f)).normalize();
+  const z = f.clone().negate(), x = new V3().crossVectors(n, z);
+  const Qh = new THREE.Quaternion().setFromRotationMatrix(_am.makeBasis(x, n, z));
+  const zf = new V3(0, 0, 1).applyQuaternion(Qh), e = new V3(...P.e).normalize();
+  const Qf = new THREE.Quaternion().setFromUnitVectors(zf, e).multiply(Qh);
+  // 手腕扭太多會把手套擠壞：前臂只跟到 e 的一部分（P.ek，預設全部）
+  if (P.ek !== undefined) Qf.slerp(Qh, 1 - P.ek);
+  B[0].quaternion.copy(Qf); B[0].position.copy(u.heads[0]).sub(u.heads[1]).applyQuaternion(Qf).add(new V3(...P.w));
+  B[1].quaternion.copy(Qf).invert().multiply(Qh);
+  for (let fi = 0; fi < 5; fi++) armFingers(u, fi, fi === 1 && P.ct && u.trig > 0 ? P.c[1].map((v, k) => v + ((P.ct[k] ?? v) - v) * u.trig) : P.c[fi]);
+}
+// 每格：右手食指——開槍時扣扳機、平常伸直放在機匣側面
+function gaArmUpdate(g, dt, fire) {
+  const r = g.userData.armR; if (!r) return;
+  const u = r.userData.arm; if (!u.P.ct) return;
+  const t = u.trig + ((fire ? 1 : 0) - u.trig) * Math.min(1, dt * 22);
+  if (Math.abs(t - u.trig) > 0.002) { u.trig = t; armFingers(u, 1, u.P.c[1].map((v, k) => v + ((u.P.ct[k] ?? v) - v) * t)); }
+}
+// 投擲物（程式畫的手榴彈，手上座標 ×1.5）：右手托住彈體、左手放在旁邊；換掉方塊手套
+const GA_NADE_HANDS = { r: { w: [0.10, -0.036, 0.0], f: [-1, 0, 0], n: [0, -1, 0], e: [0.5, -0.5, 0.7],   // 掌心朝上托住、四指從左邊包上來
+    c: [[10, 30, 25, 20], [55, 65, 40, 0], [58, 68, 40, 0], [60, 70, 42, 0], [62, 72, 44, 0]] },
+  l: { w: [-0.085, -0.045, 0.03], f: [0.35, 0.15, -1], n: [-0.8, 0.4, 0], e: [-0.4, -0.6, 0.7],
+    c: [[10, 15, 10, 0], [25, 30, 20, 0], [28, 32, 20, 0], [30, 35, 22, 0], [32, 38, 24, 0]] } };
+function gaNadeArms() {
+  const cs = GA_CS, ct = GA_CT; GA_CS = 1.5; GA_CT = new V3(0, 0, 0);
+  for (const k of ['he', 'flash', 'smoke', 'molotov']) {
+    const g = VMODELS[k]; if (!g || g.userData.armR) continue;
+    for (const m of g.children) if (m.material === VM_MATS.cloth && m !== g.userData.leftArm) { g.remove(m); m.geometry.dispose(); break; }
+    const la0 = g.userData.leftArm; g.remove(la0); la0.geometry.dispose();
+    const rm = armBuild('r', GA_NADE_HANDS.r), lm = armBuild('l', GA_NADE_HANDS.l), la = new THREE.Group();
+    g.add(armGroup(rm)); la.add(armGroup(lm)); g.add(la); g.userData.leftArm = la; g.userData.armR = rm; g.userData.armL = lm;
+  }
+  GA_CS = cs; GA_CT = ct;
+}
+window.__armDbg = { GA_GUNS, armPose: (m) => armPose(m) };   // 測試用（擺姿勢檢查）
+function armGroup(mesh) { const o = new THREE.Group(); o.scale.setScalar(GA_CS); o.position.copy(GA_CT); o.add(mesh); return o; }
 // ---------- 換上 ----------
 function gaInstall(kind, fp, tp) {
   const C = GA_GUNS[kind]; GA_CS = C.S || GA_S; GA_CT = C.T ? new V3(...C.T) : GA_T;
   // 第一人稱
   const old = VMODELS[kind], muzzle = new V3(0, GA_CT.y, GA_CT.z - C.muzzle * GA_CS);
-  const right = vmRightArm(...C.right), left = vmLeftArm(...C.left);
+  const arms = !!(GA_ARM && C.hands);   // 烘焙的手臂載到了：不用程式畫的方塊手套
+  const right = arms ? [] : vmRightArm(...C.right), left = arms ? [] : vmLeftArm(...C.left);
   const g = vmAssemble([], [], right, left, [partBox(0.001, 0.001, 0.001, 0, 0, 0, '#000')], new V3(0, 0, 0), muzzle);
+  if (arms) {
+    const la0 = g.userData.leftArm; g.remove(la0); la0.geometry.dispose();
+    const rm = armBuild('r', C.hands.r), lm = armBuild('l', C.hands.l), la = new THREE.Group();
+    g.add(armGroup(rm)); la.add(armGroup(lm)); g.add(la); g.userData.leftArm = la; g.userData.armR = rm; g.userData.armL = lm;
+  }
   const mat = gaVmMat(fp.body.mat); mat.userData.bright = C.bright || 1; GUNASSET.mats.push(mat);   // 手槍離鏡頭近、在畫面下緣偏暗：亮一點 if (kind === 'rifle') GUNASSET.mat = mat;
   const body = new THREE.Mesh(gaToVM(fp.body.geo), mat); body.userData.gunBody = true; body.onBeforeRender = gaTintSync; body.name = 'gaBody'; g.add(body);
   const mag = g.userData.mag; mag.geometry.dispose(); mag.geometry = gaToVM(fp.mag.geo); mag.material = mat; mag.position.set(0, 0, 0); g.userData.magY = 0;
@@ -181,8 +278,11 @@ async function gaStart() {
   if (GUNASSET.state !== 'idle' || typeof fetch === 'undefined' || location.protocol === 'about:') return;
   GUNASSET.state = 'loading'; const t0 = performance.now();
   // 每把槍各自載、各自換；有一把失敗就只有那把留著程式畫的版本
+  // 手臂先載（每把槍裝的時候要用）；失敗就用程式畫的手
+  const armsP = (window.__ARMS_OFF ? Promise.reject(new Error('off')) : gaLoadGLB('assets/guns/arms.glb')).then(armPrep).then(gaNadeArms).catch((e) => { GUNASSET.err += (GUNASSET.err ? '; ' : '') + 'arms: ' + String(e && e.message || e); });
   const one = async (kind) => {
     try {
+      await armsP;
       const [fp, tp] = await Promise.all([gaLoadGLB(`assets/guns/${kind}_fp.glb`), gaLoadGLB(`assets/guns/${kind}_tp.glb`)]);
       if (!fp.body || !fp.mag || !tp.body) throw new Error(kind + ': missing nodes');
       gaInstall(kind, fp, tp); return true;

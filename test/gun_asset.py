@@ -56,6 +56,10 @@ async def main():
             else:
                 await ev(SHOT, 'hip'); await page.screenshot(path=f'{OUT}/ga_{TAG}_hip.png')
                 await ev(SHOT, 'ads'); await page.screenshot(path=f'{OUT}/ga_{TAG}_ads.png')
+                # 換彈中間（左手拿著彈匣往上插）
+                await ev("() => { const s = window.__strike; s.player.ads = false; for (let i = 0; i < 30; i++) s.step(1/60); s.W.ammo = 1; s.startReload(); const n = Math.round(s.W.reloadDur * 0.5 * 60); for (let i = 0; i < n; i++) s.step(1/60); s.render(); }")
+                await page.screenshot(path=f'{OUT}/ga_{TAG}_reload.png')
+                await ev("() => { const s = window.__strike; for (let i = 0; i < 300; i++) s.step(1/60); }")
                 if GUN in ('pistol', 'deagle'):   # 滑套打空停在後面
                     await ev("() => { const s = window.__strike; s.player.ads = false; s.W.ammo = 0; s.W.since = 2; for (let i = 0; i < 40; i++) s.step(1/60); s.render(); }")
                     await page.screenshot(path=f'{OUT}/ga_{TAG}_lock.png')
@@ -78,4 +82,4 @@ async def main():
                 open(f'{OUT}/ga_{TAG}_drop.png', 'wb').write(base64.b64decode(url.split(',')[1])); print('DROP', await ev("() => window.__dropInfo"))
             print('ERR', [e for e in errors if '404' not in e][:6]); await browser.close()
     json.dump(out, open(f'{OUT}/ga_{TAG}_perf.json', 'w'), ensure_ascii=False, indent=1)
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
