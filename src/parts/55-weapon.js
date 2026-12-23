@@ -31,7 +31,7 @@ const WEAPONS = {
   assault: { id: 'assault', vm: 'assault', slot: 'primary', name: '虎賁突擊步槍', short: '突擊步槍', price: 2700, reward: 300,
     dmg: 40, rate: 0.12, mag: 30, reserve: 90, reload: 2.6, deploy: 0.65, range: 160, armorPen: 0.8, falloff: 0.985,
     base: 0.32, move: 6.4, air: 8.5, land: 1.8, bloomAdd: 0.6, bloomMax: 4.8, crouch: 0.75, ads: 0.45, adsFov: 52, recoilK: 1.32, speed: 0.98,
-    kick: 2.9, vkick: 13.5, snd: { rate: 0.9, vol: 0.98 }, bot: { rate: 0.13, burst: null, err: 1.08, pause: null, pref: [6, 38] } },
+    kick: 2.9, vkick: 13.5, snd: { rate: 0.9, vol: 0.98 }, bot: { rate: 0.122, burst: null, err: 1, pause: null, pref: [6, 40] } },
   // 輕機槍（地圖撿的，不能買）：100 發彈鏈、走得慢、舉得慢；連射一陣子後座會穩下來，蹲著（架腳架）穩很多
   // pickup：只在地圖的武器點出現；belt：彈鏈供彈（換彈是開蓋、換彈箱、鋪彈鏈、關蓋）；settle：[第幾發開始穩, 第幾發穩定, 穩定後的後座倍率]
   lmg: { id: 'lmg', vm: 'lmg', slot: 'primary', name: '磐式輕機槍', short: '輕機槍', price: 5200, reward: 300, pickup: true, belt: true,

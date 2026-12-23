@@ -16,6 +16,10 @@ def wood(name, dark=(0.036, 0.0130, 0.0056), mid=(0.108, 0.0385, 0.0142), light=
         for i, (p, s) in enumerate(zip(P, (sx, sy, sz))): t.l(t.mul(p, s, False), cb.inputs[i])
         return cb.outputs[0]
     wob = m('ADD', t.mul(m('SUBTRACT', t.noise(1.0, 3.0, 0.5, vec(18, 7, 18)), 0.5), 0.0016, False), t.mul(m('SUBTRACT', t.noise(1.0, 2.0, 0.5, vec(70, 18, 70)), 0.5), 0.0003, False))
+    # flat sides cut the veneers at a very shallow angle: the ply boundary runs out in long feathered flames along the grain, never a straight step
+    tc = t.n('ShaderNodeTexCoord'); sn = t.n('ShaderNodeSeparateXYZ'); t.l(tc.outputs['Normal'], sn.inputs[0]); face = t.mr(m('ABSOLUTE', sn.outputs[0]), 0.90, 0.985)
+    flame = m('ADD', t.mul(m('SUBTRACT', t.noise(1.0, 3.0, 0.55, vec(18, 7, 120)), 0.5), 0.0042, False), t.mul(m('SUBTRACT', t.noise(1.0, 2.0, 0.6, vec(18, 30, 900)), 0.5), 0.0013, False))
+    wob = m('ADD', wob, t.mul(face, flame, False))
     li = m('DIVIDE', m('ADD', m('ADD', P[0], wob), 0.05), lam); fl = m('FLOOR', li); fr = m('FRACT', li)
     glue = t.mr(m('ABSOLUTE', m('SUBTRACT', fr, 0.5)), 0.40, 0.475)                                 # thin dark glue line between veneers
     wn = t.n('ShaderNodeTexWhiteNoise', noise_dimensions='1D'); t.l(fl, wn.inputs['W']); vn = wn.outputs['Value']            # each veneer its own tone
@@ -30,7 +34,8 @@ def wood(name, dark=(0.036, 0.0130, 0.0056), mid=(0.108, 0.0385, 0.0142), light=
     tone = m('ADD', m('ADD', t.mul(ring, 0.30, False), t.mul(fib, 0.62, False)), t.mul(m('SUBTRACT', vn, 0.5), 0.34, False))
     tone = m('ADD', tone, t.mul(m('SUBTRACT', t.noise(9.0, 3.0, 0.5), 0.5), 0.45, False))
     col = t.mix(t.mr(tone, 0.10, 0.48), dark, mid); col = t.mix(t.mr(tone, 0.48, 0.95), col, light)
-    col = t.mix(t.mul(pore, 0.55), col, dark); col = t.mix(t.mul(glue, 0.85), col, tuple(c * 0.55 for c in dark))
+    col = t.mix(t.mul(pore, 0.55), col, dark); glue = t.mul(glue, m('SUBTRACT', 1.0, t.mul(face, 0.72)));
+    col = t.mix(t.mul(glue, 0.85), col, tuple(c * 0.55 for c in dark))
     # wear
     edge = t.mul(t.mul(t.curv(180.0, 900.0), t.mr(t.noise(55.0, 6.0, 0.65), 0.40, 0.62)), 1.25 * wear)
     rub = t.mul(t.mr(t.noise(9.0, 4.0, 0.55), 0.60, 0.74), t.mul(t.mr(t.tex(G.SCR, (7.0, 3.0, 7.0), blend=0.3), 0.20, 0.7), 0.55 * wear))
