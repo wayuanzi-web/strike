@@ -33,7 +33,7 @@ const WEAPONS = {
     dmg: 33, rate: 0.08, mag: 100, reserve: 200, reload: 5.5, deploy: 1.15, range: 160, armorPen: 0.75, falloff: 0.975,
     base: 1.5, move: 7.0, air: 10, land: 2.2, bloomAdd: 0.3, bloomMax: 3.4, crouch: 0.5, ads: 0.3, adsFov: 44, adsRate: 3.6, recoilK: 1.05, settle: [9, 22, 0.5], crouchRecoil: 0.45, autoBurst: 12, speed: 0.8,
     kick: 1.7, vkick: 7.5, snd: { rate: 0.88, vol: 0.98 }, reloadSfx: [[0.08, 'magout', 0.8], [0.24, 'magout', 1], [0.56, 'magin', 1], [0.7, 'clink', 0.5], [0.76, 'clink', 0.6], [0.9, 'magin', 0.9]],
-    bot: { rate: 0.09, burst: [7, 14], err: 1.12, pause: [0.35, 0.7], pref: [8, 38], suppress: true } },
+    bot: { rate: 0.09, burst: [7, 13], err: 1.6, pause: [0.5, 0.95], pref: [8, 38], suppress: true } },
   // 重手槍：一發很痛、爆頭戴頭盔也一發倒，射速慢、跳得兇
   deagle: { id: 'deagle', vm: 'deagle', slot: 'secondary', name: '雷式重手槍', short: '重手槍', price: 700, reward: 300,
     dmg: 63, rate: 0.3, semi: true, mag: 7, reserve: 35, reload: 2.2, deploy: 0.55, range: 140, armorPen: 0.93, falloff: 0.81,
