@@ -3,7 +3,7 @@ python3 reload_view.py TAG [槍,槍...] [fp|left|both]  → out/rv_<tag>.png（�
 import asyncio, base64, io, json, sys
 from harness import *
 from PIL import Image
-TAG = sys.argv[1] if len(sys.argv) > 1 else 'a'; GUNS = (sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else 'rifle,carbine,bullpup,smg,assault,sniper,shotgun,pistol,deagle').split(','); MODE = sys.argv[3] if len(sys.argv) > 3 else 'fp'
+TAG = sys.argv[1] if len(sys.argv) > 1 else 'a'; GUNS = (sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] else 'rifle,carbine,bullpup,smg,assault,dmr,sniper,shotgun,pistol,deagle').split(','); MODE = sys.argv[3] if len(sys.argv) > 3 else 'fp'
 Q = [0.095, 0.17, 0.42, 0.53, 0.87] if len(sys.argv) < 5 else [float(x) for x in sys.argv[4].split(',')]
 JS = """([gun, q, view]) => { const s = window.__strike, T = s.THREE, step = (n) => { for (let i = 0; i < n; i++) s.step(1/60); };
   if (s.getWP().id !== gun) { s.giveWeapon(s.WEAPONS[gun], true); } s.W.reloadT = 0; s.player.ads = false; s.W.deployT = 0; s.W.since = 9; step(20); s.W.ammo = 0; s.W.reserve = 60; s.startReload(); s.W.reloadT = s.W.reloadDur * (1 - q) + 1/60; s.vm().rig.visible = true; step(1);

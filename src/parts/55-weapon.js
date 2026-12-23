@@ -530,6 +530,7 @@ function updateViewmodel(dt, lookDX, lookDY) {
   } else gun.visible = true;
   // 狙擊鏡：開鏡時看不到槍（畫瞄準鏡）
   if (WP.scope && !W.isNade && player.adsT > 0.85) gun.visible = false;
+  gaScopeUpdate(gun, k);   // 朱雀：開鏡時看得寬的目鏡（79-gunasset）
   flash.visible = W.flashT > 0;
   if (flash.visible) { flash.material.depthTest = !!gun.userData.flashZ && player.adsT > 0.3; flash.rotation.z = Math.random() * 6.28; const s = rand(0.8, 1.3) * lerp(1, 0.4, player.adsT); flash.scale.set(s, s, 1); }
   updateShells(dt);

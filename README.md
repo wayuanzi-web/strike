@@ -48,7 +48,9 @@ python3 m2sim.py 3 ghost market                               # 整場模擬（�
 
 玄武無托步槍（`bullpup_fp.glb`、`bullpup_tp.glb`，商店 $3000）：守方的另一把步槍——彈匣在握把後面、全長短；第一發最準、邊走邊打最穩、舉槍開鏡最快，但換彈最慢、遠距離傷害掉最多。灰藍上殼＋黑下殼的塑膠材質在 `tools/gunbake/bullpup/gmat_b.py` 的 `shell()`；彈匣窗裡是真的一排子彈模型。左前方的拉機柄平常不動（`GA_GUNS` 的 `still`），打光換彈才由左手拉。內建瞄具的鏡筒長，開鏡用 `adsSq` 前後壓短才看得寬；`flashZ` 讓槍口火光在開鏡時被槍身擋住。
 
-拉槍機的手（打光換彈）：左手從左後上方握住、手肘在下面，槍往左轉（`rack.rig`，每把可以各自寫），滑套和機匣都看得到。換彈匣時的鏡頭角度也可以用 `GA_GRAB` 的 `frame` 每把各自寫。測試 `python3 test/bullpup.py`；調姿勢 `test/pose.py`；每格時間前後比較 `test/frame_ab.py`。
+朱雀精確射手步槍（`dmr_fp.glb`、`dmr_tp.glb`，商店 $3900）：半自動（最快 0.26 秒一發，自動開火也一樣）、沒護甲身體兩發、戴頭盔爆頭再遠一發；開鏡站定極準，腰射和跑動很散。開鏡直接從槍上的瞄準鏡看出去、放大 2.8 倍：`GA_GUNS` 的 `scopeView` 在目鏡口放一片只寫深度的圓片，鏡筒內壁不畫，看得清楚的圓才夠大（佔畫面高約 44%），再套一圈平滑的圓環、鏡外壓暗。機器人每隊最多一把（狙擊型的買不起狙擊槍時五成、其他人半成）。測試 `python3 test/dmr.py`。
+
+拉槍機的手（打光換彈）：左手從左後上方握住、手肘在下面，槍往左轉（`rack.rig`，每把可以各自寫）；虎賁、朱雀的拉機柄在右邊，由右手從槍的另一側勾（`GA_RACK_R`），滑套和機匣都看得到。換彈匣時的鏡頭角度也可以用 `GA_GRAB` 的 `frame` 每把各自寫。測試 `python3 test/bullpup.py`；調姿勢 `test/pose.py`；每格時間前後比較 `test/frame_ab.py`。
 
 換彈抓彈匣（所有有彈匣的槍共用，`79-gunasset` 的 `GA_GRAB`、`vmMagHands`）：抓的位置從模型的彈匣自己算，左手和彈匣用同一個剛體變換所以手指不會滑；`side` 從左側握、`under` 從底下托、`rack` 是打光後拉槍機（左手，或 `hand: right` 右手）；彈匣轉著卸的槍在 `GA_GUNS` 寫 `rock`。槍的傾斜角度在 `GA_MAG_FRAME`。看全部槍的換彈：`python3 test/reload_view.py TAG`；測試 `python3 test/assault.py`。
 

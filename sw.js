@@ -1,9 +1,9 @@
 /* 破曉突擊的離線快取。每次建置會換 CACHE 名稱，舊快取在啟用時清掉。
    CORE：一定要有才算裝好；EXTRA：先順手抓（手臂、步槍、手槍），少一個也照樣裝好。
    其他槍的模型：用到時由 fetch 收進快取；遊戲載完後會傳 {t:'warm', list} 過來，把還缺的補齊（多半直接從瀏覽器快取拿）。 */
-const CACHE = 'strike-20261223155015';
+const CACHE = 'strike-20261223160124';
 const CORE = ['./', 'index.html', 'three.module.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
-const VER = {"arms": "155f207f", "assault_fp": "7674e72e", "assault_tp": "f3027e6a", "bullpup_fp": "385ad0c7", "bullpup_tp": "9a74c30e", "carbine_fp": "2d0e0c41", "carbine_tp": "9d889596", "deagle_fp": "7368654d", "deagle_tp": "40edf816", "dmr_fp": "29d618e2", "dmr_tp": "e07a68ec", "lmg_fp": "1e5dab25", "lmg_tp": "ad845f63", "pistol_fp": "8fa71668", "pistol_tp": "b0ec1119", "rifle_fp": "a1a411dd", "rifle_tp": "de1ccc65", "shotgun_fp": "5dbe32e3", "shotgun_tp": "ee8cf05a", "smg_fp": "89f52d44", "smg_tp": "1c738fcf", "sniper_fp": "2bceae5d", "sniper_tp": "3f64f709"}, gun = (k) => `assets/guns/${k}.glb?v=${VER[k]}`;   // 內容雜湊：沒改過的模型跨版本沿用，不重新下載
+const VER = {"arms": "155f207f", "assault_fp": "7674e72e", "assault_tp": "f3027e6a", "bullpup_fp": "385ad0c7", "bullpup_tp": "9a74c30e", "carbine_fp": "2d0e0c41", "carbine_tp": "9d889596", "deagle_fp": "7368654d", "deagle_tp": "40edf816", "dmr_fp": "6a895ce7", "dmr_tp": "367ed1cd", "lmg_fp": "1e5dab25", "lmg_tp": "ad845f63", "pistol_fp": "8fa71668", "pistol_tp": "b0ec1119", "rifle_fp": "a1a411dd", "rifle_tp": "de1ccc65", "shotgun_fp": "5dbe32e3", "shotgun_tp": "ee8cf05a", "smg_fp": "89f52d44", "smg_tp": "1c738fcf", "sniper_fp": "2bceae5d", "sniper_tp": "3f64f709"}, gun = (k) => `assets/guns/${k}.glb?v=${VER[k]}`;   // 內容雜湊：沒改過的模型跨版本沿用，不重新下載
 const EXTRA = ['arms', 'rifle_fp', 'pistol_fp', 'rifle_tp', 'pistol_tp'].map(gun);
 const addAny = (c, list) => Promise.all(list.map((u) => c.match(u).then((hit) => hit || caches.match(u).then((old) => (old ? c.put(u, old) : c.add(u)))).catch(() => null)));   // 一個失敗不影響其他
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE).then(() => addAny(c, EXTRA))).then(() => self.skipWaiting())); });

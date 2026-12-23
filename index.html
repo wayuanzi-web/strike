@@ -621,7 +621,7 @@ try { const raw = localStorage.getItem('strike.settings'); if (raw) Object.assig
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* iPhone 不支援震動 */ } }
 function saveSettings() { try { localStorage.setItem('strike.settings', JSON.stringify(S)); } catch (e) { /* 存不了也照玩 */ } }
 // 畫質：渲染解析度上限（設計筆記：預設 1.5 倍，省電 1 倍）
-const BUILD = '20261223-1550';   // 建置時換成日期時間
+const BUILD = '20261223-1601';   // 建置時換成日期時間
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
 // 自動：手機從「標準」開始、電腦從「清晰」開始，太卡就自動往下降（見 90-main 的 autoQuality）
 
@@ -4048,6 +4048,7 @@ function updateViewmodel(dt, lookDX, lookDY) {
   } else gun.visible = true;
   // 狙擊鏡：開鏡時看不到槍（畫瞄準鏡）
   if (WP.scope && !W.isNade && player.adsT > 0.85) gun.visible = false;
+  gaScopeUpdate(gun, k);   // 朱雀：開鏡時看得寬的目鏡（79-gunasset）
   flash.visible = W.flashT > 0;
   if (flash.visible) { flash.material.depthTest = !!gun.userData.flashZ && player.adsT > 0.3; flash.rotation.z = Math.random() * 6.28; const s = rand(0.8, 1.3) * lerp(1, 0.4, player.adsT); flash.scale.set(s, s, 1); }
   updateShells(dt);
@@ -9283,7 +9284,7 @@ const GA_GUNS = {
   // 玄武無托步槍：內建 1.5 倍瞄具（鏡筒長，開鏡時前後壓短才看得寬）；bolt 節點＝左前方的拉機柄，平常不動、打光換彈才拉（still）
   bullpup: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.110, -0.271], muzzle: 0.430, sight: [0.0790, 0.1440], oldMz: [0, 0.018, -0.604], adsZ: -0.20, adsSq: 0.2, dotCol: 0xffa02a, charge: 0.068, still: true, flashZ: true, bright: 1.5, botDz: -0.03 },
   // 朱雀射手步槍：開鏡直接看槍上的瞄準鏡（鏡筒前後壓短、畫面放大 2.8 倍，槍還看得到）；bolt 節點＝槍機＋右側拉機柄，每發在拋殼口裡動
-  dmr: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.050, -0.46], muzzle: 0.815, sight: [0.0660, 0.1450], oldMz: [0, 0.018, -1.1815], adsZ: -0.15, adsSq: 0.08, dotCol: 0xff5a30, charge: 0.062, flashZ: true, bright: 1.3, botLeft: [-0.005, -0.050, -0.40] },
+  dmr: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.050, -0.46], muzzle: 0.815, sight: [0.0660, 0.1450], oldMz: [0, 0.018, -1.1815], adsZ: -0.135, adsSq: 0.08, dotCol: 0xff5a30, scopeView: { y: -0.0560, z: 0.0660, clear: 0.0174, ring: 0.0217 }, charge: 0.062, flashZ: true, bright: 1.3, botLeft: [-0.005, -0.050, -0.40] },
   // 磐式輕機槍：bolt 之外的獨立節點——cover（上蓋，繞前面的鉸鏈掀開）、belt（一發子彈＋鏈節，沿 path 排成彈鏈，每發往前走一格、剩幾發就只剩幾節）
   lmg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.082, -0.46], muzzle: 0.705, sight: [0.0718, 0.0600], oldMz: [0, 0.018, -1.01],
     hip: [0.19, -0.205, -0.47], adsZ: -0.25, bright: 1.45, botDz: 0.05, botLeft: [-0.005, -0.082, -0.40], cover: { y: 0.2400, z: 0.0205, open: 1.2 },
@@ -9542,6 +9543,34 @@ function gaNadeArms() {
 }
 window.__armDbg = { GA_MAG_FRAME, GA_GRAB, GA_GUNS, GA_BELT_FRAME, GA_LMG_POSE, armPose: (m) => armPose(m) };   // 測試用（擺姿勢檢查）
 function armGroup(mesh) { const o = new THREE.Group(); o.scale.setScalar(GA_CS); o.position.copy(GA_CT); o.add(mesh); return o; }
+// ---------- 看得寬的瞄準鏡（朱雀） ----------
+// 真的鏡筒從後面看只剩中間一小圈。開鏡時在目鏡口放一片「只寫深度」的圓片：後面的鏡筒內壁、機匣全部不畫，直接看到外面的世界，
+// 看得到的圓就跟目鏡一樣大；目鏡口再套一圈 72 段的圓環（模型的圓環看得出稜角），圓內邊緣和鏡外的世界稍微壓暗。一般槍不用這些
+const GA_SHADE = { m: null };
+function gaRing(r0, r1, n, c0, c1) {   // 平面圓環，內外圈各自的透明度（頂點色 rgba）
+  const P = [], K = [], I = []; for (let i = 0; i <= n; i++) { const a = i / n * 6.28319, c = Math.cos(a), s = Math.sin(a); P.push(c * r0, s * r0, 0, c * r1, s * r1, 0); K.push(0, 0, 0, c0, 0, 0, 0, c1); if (i < n) { const k = i * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 4)); g.setIndex(I); return g;
+}
+function gaScopeView(g, V) {
+  const c = new V3(0, GA_CT.y + V.z * GA_CS, GA_CT.z - V.y * GA_CS), R = V.clear * GA_CS, O = V.ring * GA_CS, grp = new THREE.Group(); grp.position.copy(c); g.add(grp);
+  const pts = [[R, -0.010], [R, 0.0006], [R + (O - R) * 0.18, 0.0022], [O - (O - R) * 0.25, 0.0022], [O, 0.0002], [O, -0.016]].map((q) => new THREE.Vector2(q[0], q[1]));
+  const rg = new THREE.LatheGeometry(pts, 72); rg.rotateX(Math.PI / 2);
+  const ring = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.52, metalness: 0.25, envMap: VM_ENV, envMapIntensity: 1.0, side: THREE.DoubleSide })); grp.add(ring);
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(R * 1.01, 72), new THREE.MeshBasicMaterial({ colorWrite: false })); hole.renderOrder = -10; hole.position.z = 0.0004; hole.visible = false; grp.add(hole);
+  const mk = (geo, op) => new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: op, depthWrite: false, toneMapped: false }));
+  const vig = mk(gaRing(R * 0.80, R * 1.01, 72, 0, 0.75), 1); vig.position.z = 0.0008; vig.renderOrder = 3; vig.visible = false; grp.add(vig);
+  if (!GA_SHADE.m) { GA_SHADE.m = mk(gaRing(1, 40, 72, 1, 1), 0); GA_SHADE.m.frustumCulled = false; GA_SHADE.m.visible = false; vmScene.add(GA_SHADE.m); }
+  return { grp, hole, vig, O };
+}
+const _svP = new V3();
+function gaScopeUpdate(g, k) {   // k：開鏡 0–1
+  const V = g.userData.scopeView, on = !!V && k > 0.7 && g.visible, m = GA_SHADE.m;
+  if (V) { V.hole.visible = V.vig.visible = on; V.vig.material.opacity = clamp((k - 0.7) / 0.3, 0, 1); const d = g.userData.dotM; if (d) { d.material.depthTest = !on; d.renderOrder = on ? 4 : 0; } }
+  if (!m) return; m.visible = on;
+  if (on) {   // 鏡外壓暗：放在很遠的平面，被槍擋住的地方不會蓋到
+    gunRig.updateMatrixWorld(true); V.grp.getWorldPosition(_svP); const D = 4, s = D / Math.max(0.02, -_svP.z); m.position.set(_svP.x * s, _svP.y * s, -D); m.scale.setScalar(V.O * 0.93 * s); m.material.opacity = 0.42 * V.vig.material.opacity;
+  }
+}
 // ---------- 換上：第一人稱、第三人稱各自裝（第一人稱要用到才載） ----------
 function gaInstallFP(kind, fp) {
   const C = GA_GUNS[kind]; GA_CS = C.S || GA_S; GA_CT = C.T ? new V3(...C.T) : GA_T;
@@ -9575,7 +9604,8 @@ function gaInstallFP(kind, fp) {
     g.userData.belt = { im, pts, len, L: len[len.length - 1] - B.end * GA_CS, pitch: B.pitch * GA_CS, z: GA_CT.z - B.y * GA_CS, n: B.n, key: '' }; gaBeltSet(g.userData.belt, B.n, 0, 1); }
   if (fp.lens) { const lm = new THREE.MeshStandardMaterial({ color: 0x0b1316, metalness: 0.1, roughness: 0.03, envMap: VM_ENV, envMapIntensity: 1.6, transparent: true, opacity: 0.14, depthWrite: false });
     const l = new THREE.Mesh(gaToVM(fp.lens.geo), lm); l.renderOrder = 2; g.add(l); }
-  if (fp.dot) g.add(new THREE.Mesh(gaToVM(fp.dot.geo), new THREE.MeshBasicMaterial({ color: C.dotCol || 0xff2a14, toneMapped: !!C.dotCol, side: THREE.DoubleSide })));
+  if (fp.dot) { const dm = new THREE.Mesh(gaToVM(fp.dot.geo), new THREE.MeshBasicMaterial({ color: C.dotCol || 0xff2a14, toneMapped: !!C.dotCol, side: THREE.DoubleSide })); g.add(dm); g.userData.dotM = dm; }
+  if (C.scopeView) g.userData.scopeView = gaScopeView(g, C.scopeView);
   g.userData.ga = true; const tris = gaTris(fp.body.geo) + gaTris(fp.mag.geo) + (fp.bolt ? gaTris(fp.bolt.geo) : 0) + (fp.cover ? gaTris(fp.cover.geo) : 0) + (fp.belt ? gaTris(fp.belt.geo) * C.belt.n : 0) + (fp.lens ? gaTris(fp.lens.geo) : 0) + (fp.dot ? gaTris(fp.dot.geo) : 0);
   VMODELS[kind] = g; gunRig.remove(old);
   if (gun === old) { gun = g; g.visible = true; g.add(flash); flash.position.copy(muzzle); }
@@ -9695,7 +9725,7 @@ function gaDropMat(kind) { const m = GA_DROP_MAT[kind].clone(); m.color.setRGB(2
 // ---------- 載入：要用到才載（9 把槍全部先載要 9 MB 以上） ----------
 // 順序：手臂＋手上這把 → 手槍、全部第三人稱（小，機器人和地上要用）→ 其他第一人稱等閒下來一把一把載。
 // gaNeed(kind)：現在就要這把的第一人稱（換槍、買槍、武器點放了這把、軍械庫看這把都會叫）；載不到 15 秒後再叫才會重試，期間用程式畫的版本
-const GA_VER = {"arms": "155f207f", "assault_fp": "7674e72e", "assault_tp": "f3027e6a", "bullpup_fp": "385ad0c7", "bullpup_tp": "9a74c30e", "carbine_fp": "2d0e0c41", "carbine_tp": "9d889596", "deagle_fp": "7368654d", "deagle_tp": "40edf816", "dmr_fp": "29d618e2", "dmr_tp": "e07a68ec", "lmg_fp": "1e5dab25", "lmg_tp": "ad845f63", "pistol_fp": "8fa71668", "pistol_tp": "b0ec1119", "rifle_fp": "a1a411dd", "rifle_tp": "de1ccc65", "shotgun_fp": "5dbe32e3", "shotgun_tp": "ee8cf05a", "smg_fp": "89f52d44", "smg_tp": "1c738fcf", "sniper_fp": "2bceae5d", "sniper_tp": "3f64f709"}, gaUrl = (n) => `assets/guns/${n}.glb${GA_VER[n] ? '?v=' + GA_VER[n] : ''}`;   // 建置時填入每個檔的內容雜湊
+const GA_VER = {"arms": "155f207f", "assault_fp": "7674e72e", "assault_tp": "f3027e6a", "bullpup_fp": "385ad0c7", "bullpup_tp": "9a74c30e", "carbine_fp": "2d0e0c41", "carbine_tp": "9d889596", "deagle_fp": "7368654d", "deagle_tp": "40edf816", "dmr_fp": "6a895ce7", "dmr_tp": "367ed1cd", "lmg_fp": "1e5dab25", "lmg_tp": "ad845f63", "pistol_fp": "8fa71668", "pistol_tp": "b0ec1119", "rifle_fp": "a1a411dd", "rifle_tp": "de1ccc65", "shotgun_fp": "5dbe32e3", "shotgun_tp": "ee8cf05a", "smg_fp": "89f52d44", "smg_tp": "1c738fcf", "sniper_fp": "2bceae5d", "sniper_tp": "3f64f709"}, gaUrl = (n) => `assets/guns/${n}.glb${GA_VER[n] ? '?v=' + GA_VER[n] : ''}`;   // 建置時填入每個檔的內容雜湊
 const GA_ST = {}; let gaArms = null, gaQuick = 0;
 function gaLoadPart(kind, part) {
   if (!GA_GUNS[kind] || window.__GA_OFF || GUNASSET.state === 'idle') return Promise.resolve(false);
