@@ -234,6 +234,9 @@ def mesh_sdf(f, bmin, bmax, h, block=32, verbose=True, name=''):
         xs = bmin[0] + np.arange(i0, i1 + 1) * h
         ys = bmin[1] + np.arange(j0, j1 + 1) * h
         zs = bmin[2] + np.arange(k0, k1 + 1) * h
+        cx, cy, cz = xs[::8], ys[::8], zs[::8]                  # cheap look first: a 5x5x5 sample tells most empty blocks apart
+        co = f(cx[:, None, None], cy[None, :, None], cz[None, None, :])
+        if np.abs(co).min() > 4 * h * math.sqrt(3) * 1.35 + 2.0 * h + 0.0012: continue
         vol = f(xs[:, None, None], ys[None, :, None], zs[None, None, :])
         vol = np.broadcast_to(vol, (len(xs), len(ys), len(zs))).astype(F32)
         if vol.min() > 0 or vol.max() < 0: continue
