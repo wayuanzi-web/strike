@@ -115,6 +115,20 @@ if '--viewset' in A and opt('--viewset', '') == 'assault':
         'mag':     (30, 6, (0.0, 0.000, -0.135), 0.30, 100, 0.56),
         'sights':  (-93, 4.5, (0.0, 0.200, 0.040), 0.09, 100, 0.56),
     })
+if '--viewset' in A and opt('--viewset', '') == 'bullpup':
+    VIEWS.update({
+        'right':   (0, 2, (0, 0.065, -0.040), 0.84, 100, 0.56),
+        'left':    (180, 2, (0, 0.065, -0.040), 0.84, 100, 0.56),
+        'q34f':    (36, 14, (0, 0.060, -0.035), 0.78, 95, 0.56),
+        'q34l':    (146, 18, (0, 0.060, -0.035), 0.78, 95, 0.56),
+        'port':    (-28, 14, (0.0, -0.130, 0.000), 0.26, 100, 0.56),
+        'optic':   (-140, 20, (0.0, 0.060, 0.060), 0.28, 100, 0.56),
+        'handle':  (152, 16, (0.0, 0.190, 0.000), 0.26, 100, 0.56),
+        'front':   (34, 12, (0.0, 0.330, 0.000), 0.30, 100, 0.56),
+        'grip':    (24, 8, (0.0, 0.060, -0.080), 0.30, 100, 0.56),
+        'mag':     (30, 6, (0.0, 0.000, -0.135), 0.30, 100, 0.56),
+        'sights':  (-90, 0, (0.0, 0.050, 0.079), 0.075, 100, 0.56),
+    })
 if '--viewset' in A and opt('--viewset', '') == 'lmg':
     VIEWS.update({
         'right':   (0, 2, (0, 0.205, -0.050), 1.10, 100, 0.56),
@@ -234,7 +248,7 @@ def main(view, out):
         Mb = Matrix.Translation((0, -0.080, 0)) @ Matrix.Rotation(math.radians(-60), 4, 'Y')
         for o in col.objects:
             if o.get('bolt'): o.matrix_world = Mb @ o.matrix_world
-    REST = view in ('right', 'q34f') and '--float' not in A and opt('--viewset', '') not in ('lmg', 'assault')
+    REST = view in ('right', 'q34f') and '--float' not in A and opt('--viewset', '') not in ('lmg', 'assault', 'bullpup')
     if REST:     # rest the rifle on a matte surface: magazine floorplate + stock toe both touching the floor
         import numpy as np
         root = [o for o in col.objects if o.get('rifle_root')][0]
