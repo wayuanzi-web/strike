@@ -32,6 +32,11 @@ const WEAPONS = {
     dmg: 40, rate: 0.12, mag: 30, reserve: 90, reload: 2.6, deploy: 0.65, range: 160, armorPen: 0.8, falloff: 0.985,
     base: 0.32, move: 6.4, air: 8.5, land: 1.8, bloomAdd: 0.6, bloomMax: 4.8, crouch: 0.75, ads: 0.45, adsFov: 52, recoilK: 1.32, speed: 0.98,
     kick: 2.9, vkick: 13.5, snd: { rate: 0.9, vol: 0.98 }, bot: { rate: 0.122, burst: null, err: 1, pause: null, pref: [6, 40] } },
+  // 無托步槍：守方愛用——第一發最準、邊走邊打也穩、舉槍開鏡都快、小；彈匣在握把後面，換彈慢；遠了傷害掉得快
+  bullpup: { id: 'bullpup', vm: 'bullpup', slot: 'primary', name: '玄武無托步槍', short: '無托步槍', price: 3000, reward: 300,
+    dmg: 34, rate: 0.092, mag: 30, reserve: 90, reload: 2.85, deploy: 0.42, range: 160, armorPen: 0.73, falloff: 0.962,
+    base: 0.16, move: 3.3, air: 6.5, land: 1.3, bloomAdd: 0.46, bloomMax: 3.9, crouch: 0.75, ads: 0.36, adsFov: 44, adsRate: 9, recoilK: 0.92, speed: 1,
+    kick: 1.9, vkick: 9.5, snd: { rate: 1.07, vol: 0.86 }, bot: { rate: 0.103, burst: null, err: 0.95, pause: null, pref: [5, 32] } },
   // 輕機槍（地圖撿的，不能買）：100 發彈鏈、走得慢、舉得慢；連射一陣子後座會穩下來，蹲著（架腳架）穩很多
   // pickup：只在地圖的武器點出現；belt：彈鏈供彈（換彈是開蓋、換彈箱、鋪彈鏈、關蓋）；settle：[第幾發開始穩, 第幾發穩定, 穩定後的後座倍率]
   lmg: { id: 'lmg', vm: 'lmg', slot: 'primary', name: '磐式輕機槍', short: '輕機槍', price: 5200, reward: 300, pickup: true, belt: true,
@@ -397,7 +402,7 @@ const VM_POS = {
   sniper: [new V3(0.2, -0.21, -0.46), new V3(0, -0.11, -0.2)], pistol: [new V3(0.12, -0.13, -0.5), new V3(0, -0.085, -0.44)],
   he: [new V3(0.17, -0.13, -0.44), new V3(0.17, -0.13, -0.44)],
 };
-VM_POS.flash = VM_POS.smoke = VM_POS.molotov = VM_POS.he; VM_POS.carbine = VM_POS.assault = VM_POS.rifle; VM_POS.lmg = [new V3(0.2, -0.215, -0.46), new V3(0, -0.12, -0.3)]; VM_POS.deagle = VM_POS.pistol;
+VM_POS.flash = VM_POS.smoke = VM_POS.molotov = VM_POS.he; VM_POS.carbine = VM_POS.assault = VM_POS.bullpup = VM_POS.rifle; VM_POS.lmg = [new V3(0.2, -0.215, -0.46), new V3(0, -0.12, -0.3)]; VM_POS.deagle = VM_POS.pistol;
 function viewmodelLand(v) { VM.landV -= Math.min(0.5, v * 0.04); }
 function updateViewmodel(dt, lookDX, lookDY) {
   VM_HI.value = S.quality === 'eco' ? 0 : 1;
@@ -467,7 +472,7 @@ function updateViewmodel(dt, lookDX, lookDY) {
   }
   // 拉機柄跟著槍機走的槍（突擊步槍）：每發往後、彈回來；打光換彈時由右手拉（vmMagHands）
   const chg = gun.userData.charge;
-  if (chg) { const t = W.since; chg.position.z = (t < 0.028 ? t / 0.028 : t < 0.085 ? 1 - (t - 0.028) / 0.057 : 0) * chg.userData.travel; }
+  if (chg && !chg.userData.still) { const t = W.since; chg.position.z = (t < 0.028 ? t / 0.028 : t < 0.085 ? 1 - (t - 0.028) / 0.057 : 0) * chg.userData.travel; }
   if (WP.belt) vmBelt(gun, dt);   // 彈鏈供彈：彈鏈一發一發往前走、換彈開蓋（79-gunasset）
   if (W.reloadT > 0 && !WP.belt) {
     // 分段：0–0.12 槍歪過來、0.12–0.32 退彈匣（左手抓著往下拉）、0.32–0.45 手去拿新的、

@@ -5,7 +5,7 @@ const ECON = { start: 800, max: 16000, win: 3250, winBomb: 3500, loss: [1400, 19
 // 可以買的東西（armor：防彈衣 650；防彈衣＋頭盔 1000，已有防彈衣只要 350；kit：拆彈器只有守方能買）
 const SHOP = [
   { id: 'smg', cat: '主武器', w: WEAPONS.smg }, { id: 'shotgun', cat: '主武器', w: WEAPONS.shotgun },
-  { id: 'rifle', cat: '主武器', w: WEAPONS.rifle }, { id: 'assault', cat: '主武器', w: WEAPONS.assault }, { id: 'carbine', cat: '主武器', w: WEAPONS.carbine }, { id: 'sniper', cat: '主武器', w: WEAPONS.sniper },
+  { id: 'rifle', cat: '主武器', w: WEAPONS.rifle }, { id: 'assault', cat: '主武器', w: WEAPONS.assault }, { id: 'carbine', cat: '主武器', w: WEAPONS.carbine }, { id: 'bullpup', cat: '主武器', w: WEAPONS.bullpup }, { id: 'sniper', cat: '主武器', w: WEAPONS.sniper },
   { id: 'deagle', cat: '手槍', w: WEAPONS.deagle },
   { id: 'vest', cat: '裝備', name: '防彈衣', price: 650 }, { id: 'helm', cat: '裝備', name: '防彈衣＋頭盔', price: 1000 },
   { id: 'kit', cat: '裝備', name: '拆彈器', price: 400, def: true },

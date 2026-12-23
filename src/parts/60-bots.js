@@ -30,12 +30,13 @@ const BOT_GUNS = (function () {
   out.carbine = mk([partBox(0.055, 0.085, 0.38, 0.16, 1.37, -0.36, G), partBox(0.032, 0.032, 0.22, 0.16, 1.39, -0.64, G), partBox(0.04, 0.14, 0.05, 0.16, 1.27, -0.38, G, 0.15), partBox(0.045, 0.07, 0.2, 0.16, 1.36, -0.07, '#2a2e33'), partBox(0.03, 0.04, 0.1, 0.16, 1.44, -0.34, '#2c3036')], -0.76);
   out.deagle = mk([partBox(0.05, 0.075, 0.24, 0.06, 1.37, -0.52, '#5c6066'), partBox(0.042, 0.11, 0.05, 0.06, 1.29, -0.44, G, 0.2)], -0.65);
   out.assault = mk([partBox(0.06, 0.09, 0.4, 0.16, 1.37, -0.38, G), partBox(0.032, 0.032, 0.32, 0.16, 1.39, -0.72, G), partBox(0.05, 0.06, 0.18, 0.16, 1.375, -0.62, '#5a3018'), partBox(0.04, 0.18, 0.06, 0.16, 1.25, -0.42, G, 0.45), partBox(0.045, 0.09, 0.22, 0.16, 1.34, -0.07, '#5a3018')], -0.87);
+  out.bullpup = mk([partBox(0.06, 0.1, 0.5, 0.16, 1.37, -0.3, '#3a424c'), partBox(0.03, 0.03, 0.14, 0.16, 1.39, -0.6, G), partBox(0.04, 0.045, 0.2, 0.16, 1.47, -0.4, '#3a424c'), partBox(0.04, 0.15, 0.06, 0.16, 1.25, -0.22, G, 0.1), partBox(0.035, 0.1, 0.04, 0.16, 1.29, -0.52, G)], -0.68);
   out.lmg = mk([partBox(0.07, 0.1, 0.44, 0.16, 1.37, -0.38, G), partBox(0.03, 0.03, 0.34, 0.16, 1.39, -0.76, G), partBox(0.11, 0.13, 0.12, 0.16, 1.25, -0.4, '#4a4a30'), partBox(0.055, 0.1, 0.24, 0.16, 1.35, -0.06, W), partBox(0.05, 0.05, 0.1, 0.16, 1.47, -0.28, '#2c3036')], -0.93);
   out.pistol.muzzle.x = out.deagle.muzzle.x = 0.06;
   // 近看用的細緻版：直接拿第一人稱那把槍的零件（機匣、槍管、護木、握把、槍托、瞄具、彈匣），縮到真實尺寸、槍口對到原本的位置；
   // 手的握點也照那把槍的握把與護木位置算（59-human 的 HAND_T），所以右手會收回到握把、槍托抵肩
   const GRIP = { rifle: [[0.012, -0.085, 0.03], [-0.005, -0.045, -0.47]], smg: [[0.012, -0.085, 0.03], [-0.005, -0.1, -0.3]], sniper: [[0.012, -0.085, 0.03], [-0.005, -0.06, -0.4]], shotgun: [[0.012, -0.085, 0.03], [-0.005, -0.04, -0.5]],
-    carbine: [[0.012, -0.085, 0.03], [-0.005, -0.05, -0.38]], lmg: [[0.012, -0.085, 0.03], [-0.005, -0.075, -0.46]], assault: [[0.012, -0.085, 0.03], [-0.005, -0.05, -0.45]], pistol: [[0.015, -0.075, 0.015], [-0.02, -0.08, 0.0]], deagle: [[0.015, -0.075, 0.015], [-0.02, -0.08, 0.0]] };
+    carbine: [[0.012, -0.085, 0.03], [-0.005, -0.05, -0.38]], lmg: [[0.012, -0.085, 0.03], [-0.005, -0.075, -0.46]], assault: [[0.012, -0.085, 0.03], [-0.005, -0.05, -0.45]], bullpup: [[0.012, -0.085, 0.03], [-0.005, -0.09, -0.29]], pistol: [[0.015, -0.075, 0.015], [-0.02, -0.08, 0.0]], deagle: [[0.015, -0.075, 0.015], [-0.02, -0.08, 0.0]] };
   const K = 0.72, METAL = new THREE.Color('#2b2e33'), POLY = new THREE.Color('#34362f');
   for (const kind in GRIP) {
     const vm = typeof VMODELS !== 'undefined' && VMODELS[kind]; if (!vm || !vm.userData.muzzle) continue;
@@ -93,7 +94,7 @@ function makeBot(name, team) {
 function botSpawn(b, sx, sz, faceX = 0, faceZ = 0) {
   const p = b.phys.pos; p.set(sx, 0, sz); b.phys.vel.set(0, 0, 0); b.phys.h = STAND_H; b.phys.crouched = false;
   b.hp = 100; b.alive = true; b.state = 'patrol'; b.path = null; b.waitT = rand(0, 1); b.visible = false; b.target = null; b.lostT = 9;
-  b.deadT = 0; b.crouch = false; b.burst = 0; b.pauseT = 0; b.react = 0; b.coverUsed = 0; b.flinchT = 0; b.tagT = 0; b.holdT = 0;
+  b.deadT = 0; b.crouch = false; b.burst = 0; b.pauseT = 0; b.react = 0; b.coverUsed = 0; b.flinchT = 0; b.kbT = 0; b.tagT = 0; b.holdT = 0;
   b.blindT = 0; b.useT = 0; b.goalTag = null; b.holdObj = false; b.guard = null; b.objT = 0; b.reloadT = 0; b.mag = b.wpn.mag; b.nadeTry = 0; b.smoked = b.flashed = false;
   b.yaw = Math.atan2(-(faceX - sx), -(faceZ - sz)) + rand(-0.3, 0.3);
   if (game.mode !== 'match' && !b.dummy) { b.vest = b.helmet = true; b.armor = 100; }   // 對戰以外每次重生都是滿護甲

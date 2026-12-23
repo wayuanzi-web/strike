@@ -312,7 +312,7 @@ function botBuy(b, mode) {
     if (mode === 'full' && sniperOk && m() >= 5750 && (hasTrait(b, 'sniper') || (m() >= 7000 && Math.random() < 0.15))) { pay(4750); b.primary = WEAPONS.sniper; }
     else if ((mode === 'full' && m() >= 2700) || (mode === 'force' && m() >= 2700 + 650)) {
       // 守方六成拿卡賓槍（便宜一點、比較準），攻方拿步槍、四成五拿突擊步槍；錢只夠便宜的那把（2700）就拿便宜的
-      const poor = m() < 2900 + (mode === 'force' ? 650 : 0), w = poor ? (role === 'def' ? WEAPONS.carbine : WEAPONS.assault) : role === 'def' && !game.tune.noCarbine && Math.random() < 0.6 ? WEAPONS.carbine : role === 'atk' && !game.tune.noAssault && Math.random() < 0.45 ? WEAPONS.assault : WEAPONS.rifle; pay(w.price); b.primary = w;
+      const poor = m() < 2900 + (mode === 'force' ? 650 : 0), w = poor ? (role === 'def' ? WEAPONS.carbine : WEAPONS.assault) : role === 'def' && !game.tune.noBullpup && m() >= 3000 + (mode === 'force' ? 650 : 0) && Math.random() < 0.3 ? WEAPONS.bullpup : role === 'def' && !game.tune.noCarbine && Math.random() < 0.6 ? WEAPONS.carbine : role === 'atk' && !game.tune.noAssault && Math.random() < 0.45 ? WEAPONS.assault : WEAPONS.rifle; pay(w.price); b.primary = w;
     }
     else if (m() >= 1250) { const w = hasTrait(b, 'entry') || Math.random() < 0.3 ? WEAPONS.shotgun : WEAPONS.smg; if (m() >= w.price) { pay(w.price); b.primary = w; } }
     else if (mode === 'half' && !b.secondary && m() >= 700 && Math.random() < 0.6) { pay(700); b.secondary = WEAPONS.deagle; }

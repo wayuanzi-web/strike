@@ -22,6 +22,8 @@ const GA_GUNS = {
     hip: [0.19, -0.182, -0.45], bright: 1.15, botDz: 0.04, botLeft: [-0.005, -0.086, -0.43] },   // 機器人：槍托抵肩、左手握近一點
   // 虎賁突擊步槍：機械瞄具（方缺口照門＋罩框準星，開鏡不往上抬）；bolt 節點＝槍機＋右側拉機柄，每發跟著往後 75 mm；彈匣繞前卡榫往前轉著卸（rock）
   assault: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.048, -0.44], muzzle: 0.608, sight: [0.0465, 0.2000], oldMz: [0, 0.018, -0.92], adsZ: -0.23, adsSq: 0.27, adsTilt: 0, dotCol: 0xe6dfc0, charge: 0.075, rock: [0.165, -0.028, 0.62], bright: 1.15 },
+  // 玄武無托步槍：內建 1.5 倍瞄具（鏡筒長，開鏡時前後壓短才看得寬）；bolt 節點＝左前方的拉機柄，平常不動、打光換彈才拉（still）
+  bullpup: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.110, -0.271], muzzle: 0.430, sight: [0.0790, 0.1440], oldMz: [0, 0.018, -0.604], adsZ: -0.20, adsSq: 0.5, dotCol: 0xffa02a, charge: 0.068, still: true, bright: 1.25, botDz: -0.03 },
   // 磐式輕機槍：bolt 之外的獨立節點——cover（上蓋，繞前面的鉸鏈掀開）、belt（一發子彈＋鏈節，沿 path 排成彈鏈，每發往前走一格、剩幾發就只剩幾節）
   lmg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.082, -0.46], muzzle: 0.705, sight: [0.0718, 0.0600], oldMz: [0, 0.018, -1.01],
     hip: [0.19, -0.205, -0.47], adsZ: -0.25, bright: 1.45, botDz: 0.05, botLeft: [-0.005, -0.082, -0.40], cover: { y: 0.2400, z: 0.0205, open: 1.2 },
@@ -40,6 +42,7 @@ const GA_PLH = (gy, gz) => ({ w: [-0.046, gy + 0.047, gz + 0.025], f: [0.2, -0.8
 const GA_HANDS = { rifle: { r: GA_RH, l: GA_LH(-0.33) }, carbine: { r: GA_RH, l: GA_LH(-0.283, -0.02) }, sniper: { r: GA_RH, l: GA_LH(-0.40, -0.03) },
   smg: { r: GA_RH, l: GA_LH(-0.255, -0.02) }, shotgun: { r: GA_RH, l: GA_LH(-0.3825, -0.028) },
   assault: { r: GA_RH, l: GA_LH(-0.322, -0.018) },
+  bullpup: { r: GA_RH, l: { w: [-0.034, -0.070, -0.128], f: [0.10, -0.12, -0.98], n: [-0.99, 0.02, -0.10], e: [-0.42, -0.62, 0.66], c: [[-8, 32, 28, -14], [50, 74, 44, 0], [54, 78, 45, 0], [57, 80, 45, 0], [60, 82, 45, 0]] } },   // 左手握住前面的直握把
   lmg: { r: GA_RH, l: { w: [-0.094, -0.066, -0.338], f: [1, 0, 0], n: [0, -1, 0], e: [-0.35, -0.55, 0.75], c: [[20, 10, 10, 10], [48, 55, 35, 0], [48, 55, 35, 0], [48, 55, 35, 0], [48, 55, 35, 0]] } },
   pistol: { r: GA_PRH(-0.058, -0.0156), l: GA_PLH(-0.058, -0.0156) }, deagle: { r: GA_PRH(-0.0668, -0.0101), l: GA_PLH(-0.0668, -0.0101) } };
 for (const k in GA_HANDS) GA_GUNS[k].hands = GA_HANDS[k];
@@ -50,6 +53,7 @@ for (const k in GA_HANDS) GA_GUNS[k].hands = GA_HANDS[k];
 const GA_GRAB = {
   rifle: { kind: 'side', d: [0.012, 0], rack: { at: [-0.012, 0.022, 0.012], back: 0.06 } }, carbine: { kind: 'side', d: [0.012, 0], rack: { at: [-0.012, 0.022, 0.012], back: 0.06 } },
   smg: { kind: 'side', d: [0.03, 0], rack: { at: [-0.032, 0.006, -0.150], back: 0.055 } }, assault: { kind: 'side', d: [0.02, 0], rack: { hand: 'right', at: [0.040, 0.0085, -0.153] } },
+  bullpup: { kind: 'side', d: [0.02, 0], rack: { at: [-0.040, 0.019, -0.216], back: 0.068, chg: true } },
   sniper: { kind: 'under', d: [0, 0] }, shotgun: { kind: 'under', d: [0.004, 0.01] },
   pistol: { kind: 'under', d: [0, 0.012], rack: { at: [0, 0.020, -0.012], back: 0.03, over: true } }, deagle: { kind: 'under', d: [0, 0.012], rack: { at: [0, 0.025, -0.012], back: 0.038, over: true } },
 };
@@ -292,7 +296,7 @@ function gaInstallFP(kind, fp) {
     const bg = gaToVM(fp.bolt.geo); bg.translate(0, -GA_CT.y, 0);
     const bo = new THREE.Mesh(bg, mat); bo.position.set(0, GA_CT.y, 0); bo.userData.gunBody = true; g.add(bo);
     if (C.slide) { g.userData.slide = bo; bo.userData.travel = C.slide * GA_CS; }   // 手槍：滑套
-    else if (C.charge) { g.userData.charge = bo; bo.userData.travel = C.charge * GA_CS; }   // 跟著槍機走的拉機柄
+    else if (C.charge) { g.userData.charge = bo; bo.userData.travel = C.charge * GA_CS; bo.userData.still = !!C.still; }   // 跟著槍機走的拉機柄
     else if (C.pump) { g.userData.pump = bo; bo.userData.travel = C.pump * GA_CS; }   // 霰彈槍：泵動護木
     else g.userData.bolt = bo; }
   if (fp.cover) {   // 上蓋：繞前面的鉸鏈轉
@@ -378,7 +382,7 @@ function vmMagHands(g, p, q) {
     const bk = pull * (right ? U.charge.userData.travel : G.rack.back * U.armL.parent.scale.x);
     if (right) { armPoseMix(U.armR, U.armR.userData.arm.P, G.pull, ra); U.armR.position.z = bk / U.armR.parent.scale.x; U.charge.position.z = bk;
       gunRig.rotation.y += ra * 0.40; gunRig.rotation.z += ra * 0.30; gunRig.rotation.x += ra * 0.10; gunRig.position.x -= ra * 0.12; gunRig.position.y += ra * 0.06; gunRig.position.z -= ra * 0.05; gunRig.position.z += pull * 0.012; U.armRon = true; }
-    else { la.position.z = bk; if (U.slide) U.slide.position.z = pull * U.slide.userData.travel; gunRig.position.z += pull * 0.012; if (!G.rack.over) { gunRig.position.z -= ra * 0.12; gunRig.position.y -= ra * 0.01; gunRig.rotation.z -= ra * 0.22; } else { gunRig.rotation.z -= ra * 0.25; gunRig.position.z -= ra * 0.05; } }
+    else { la.position.z = bk; if (U.slide) U.slide.position.z = pull * U.slide.userData.travel; if (G.rack.chg && U.charge) U.charge.position.z = bk; gunRig.position.z += pull * 0.012; if (!G.rack.over) { gunRig.position.z -= ra * 0.12; gunRig.position.y -= ra * 0.01; gunRig.rotation.z -= ra * 0.22; } else { gunRig.rotation.z -= ra * 0.25; gunRig.position.z -= ra * 0.05; } }
   } else if (U.armRon) { armPose(U.armR); U.armR.position.z = 0; U.armRon = false; }
 }
 function vmMagRest(g) {

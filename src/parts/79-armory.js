@@ -297,7 +297,7 @@ function equipArmory(kind, id, slot = 0) {
 
 // ---------- 軍械庫畫面 ----------
 const ARM = { open: false, tab: 'skin', slot: 0, gun: 'rifle', yaw: 1.57, pitch: 0.12, drag: null, auto: true, prevGun: null };
-const ARM_GUNS = [['rifle', '步槍'], ['assault', '突擊步槍'], ['carbine', '卡賓槍'], ['smg', '衝鋒槍'], ['shotgun', '霰彈槍'], ['sniper', '狙擊槍'], ['lmg', '輕機槍'], ['deagle', '重手槍'], ['pistol', '手槍']];
+const ARM_GUNS = [['rifle', '步槍'], ['assault', '突擊步槍'], ['carbine', '卡賓槍'], ['bullpup', '無托步槍'], ['smg', '衝鋒槍'], ['shotgun', '霰彈槍'], ['sniper', '狙擊槍'], ['lmg', '輕機槍'], ['deagle', '重手槍'], ['pistol', '手槍']];
 function renderArmory() {
   const L = myLv();
   $('arTabs').innerHTML = [['skin', '塗裝'], ['charm', '掛飾'], ['stk', '貼紙']].map(([k, n]) => `<button class="btn${ARM.tab === k ? ' go' : ''}" data-tab="${k}">${n}</button>`).join('');
