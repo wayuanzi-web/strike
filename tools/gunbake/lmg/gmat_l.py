@@ -4,7 +4,7 @@ import gmat as G
 HERE = os.path.dirname(os.path.abspath(__file__))
 G.WEAR_R, G.WEAR_L, G.WEAR_B = (f'{HERE}/tex/wear_{k}.png' for k in 'RLB')
 G.WY0, G.WY1 = -0.02, 0.50
-GREY = (0.060, 0.066, 0.062)
+GREY = (0.044, 0.049, 0.046)
 
 
 def build_all():
@@ -16,10 +16,10 @@ def build_all():
                               band=(0.640, 0.668, 0.690, 0.710))
     M['steelBlk'] = G.oxide('G_Oxide')
     M['bolt'] = G.bolt('G_Bolt')
-    M['poly'] = G.polymer('G_Poly', base=GREY, rough=0.60, tex='p10', stip=0.6, stip_scale=700.0, wear=0.8, fp=0.6, scuff=0.8, dustc=(0.14, 0.135, 0.12), wear_k=1.6, scuff_lift=0.015)
-    M['olivepoly'] = G.polymer('G_OlivePoly', base=(0.050, 0.056, 0.028), rough=0.58, tex='p12', tex_scale=10.0, stip=0.0, wear=0.8, scuff=0.8, dustc=(0.15, 0.14, 0.10), wear_k=1.4, scuff_lift=0.015)
-    M['canvas'] = fabric('G_Canvas', (0.064, 0.070, 0.034), 1500.0)
-    M['webbing'] = fabric('G_Webbing', (0.040, 0.044, 0.023), 900.0)
+    M['poly'] = G.polymer('G_Poly', base=GREY, rough=0.62, tex='p10', stip=0.75, stip_scale=700.0, wear=0.8, fp=0.6, scuff=1.0, dustc=(0.12, 0.115, 0.10), wear_k=1.9, scuff_lift=0.022)
+    M['olivepoly'] = G.polymer('G_OlivePoly', base=(0.040, 0.044, 0.024), rough=0.58, tex='p12', tex_scale=10.0, stip=0.0, wear=0.8, scuff=0.8, dustc=(0.15, 0.14, 0.10), wear_k=1.4, scuff_lift=0.015)
+    M['canvas'] = fabric('G_Canvas', (0.046, 0.049, 0.027), 1500.0)
+    M['webbing'] = fabric('G_Webbing', (0.021, 0.023, 0.014), 900.0)
     M['rubber'] = G.rubber('G_Rubber')
     M['anodOptic'] = G.anodized('G_AnodOptic', base=(0.021, 0.021, 0.023), rough=0.48, wear=0.6, rub=0.5, metal=0.2)
     M['steelP2'] = M['steelP']
@@ -37,11 +37,11 @@ def fabric(name, base, thread):
     t = G.NT(name); bs = t.bs; P = t.sep(t.obj)
     w1 = t.math('SINE', t.mul(t.math('ADD', P[0], P[1]), thread * 2.0, False)); w2 = t.math('SINE', t.mul(P[2], thread * 2.0, False))
     wv = t.math('ADD', t.mul(t.math('MULTIPLY', w1, w2), 0.25, False), 0.5)
-    fade = t.mul(t.math('MAXIMUM', t.curv(120.0, 700.0), t.mr(t.noise(28.0, 5.0, 0.6), 0.55, 0.8)), 0.55)
+    fade = t.mul(t.math('MAXIMUM', t.curv(120.0, 700.0), t.mr(t.noise(28.0, 5.0, 0.6), 0.55, 0.8)), 0.38)
     dust = t.mul(t.math('MAXIMUM', t.curv(-120.0, -600.0), t.mr(t.noise(14.0, 5.0, 0.6), 0.5, 0.75)), 0.45)
-    col = t.mix(wv, tuple(c * 0.78 for c in base), tuple(c * 1.22 for c in base)); col = t.mix(fade, col, tuple(c * 1.75 for c in base)); col = t.mix(dust, col, (0.13, 0.115, 0.085))
+    col = t.mix(wv, tuple(c * 0.78 for c in base), tuple(c * 1.22 for c in base)); col = t.mix(fade, col, tuple(c * 1.5 for c in base)); col = t.mix(dust, col, (0.13, 0.115, 0.085))
     t.l(t.vary(col), bs.inputs['Base Color']); bs.inputs['Roughness'].default_value = 0.93
     t.l(t.bump(wv, 0.35, 0.00012), bs.inputs['Normal'])
-    try: bs.inputs['Sheen Weight'].default_value = 0.25
+    try: bs.inputs['Sheen Weight'].default_value = 0.04
     except KeyError: pass
     return t.m

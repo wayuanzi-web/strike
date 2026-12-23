@@ -57,6 +57,9 @@ def build_receiver():
             S.cyl((-0.03, 0.0600, -0.0370), (0.03, 0.0600, -0.0370), 0.0043)]
     cuts += mirror_cut(S.fillet([(0.0120, -0.0215), (0.0830, -0.0215), (0.0830, 0.0085), (0.0200, 0.0085), (0.0120, 0.0010)], 0.0035, 5), 0.0011)
     cuts.append(S.prism(S.fillet([(0.1080, -0.0180), (0.2260, -0.0180), (0.2260, 0.0050), (0.1080, 0.0050)], 0.0035, 5), 'yz', -0.05, -(RW - 0.0011)))
+    for sx in (-1, 1):                                                       # spot-weld dimples in the pressed panels
+        for y, z in [(0.0200 + 0.0140 * k, 0.0045) for k in range(5)] + [(0.0200 + 0.0140 * k, -0.0175) for k in range(5)] + ([(0.1150 + 0.0170 * k, -0.0145) for k in range(7)] if sx < 0 else []):
+            cuts.append(S.cyl((sx * (RW - 0.0016), y, z), (sx * 0.05, y, z), 0.0017, r=0.0004))
     for z in (0.0340,): cuts += [S.boxr(-0.0032, 0.0032, 0.004, 0.074, 0.0385, 0.05, r=0.0010)]
     return S.SD(0.0006, f, *cuts)
 
@@ -236,6 +239,12 @@ def build_handle():
     f = S.SU(0.0012, g, *[S.cyl((p0[0], y, p0[2]), (p0[0], y + 0.0040, p0[2]), 0.0099, r=0.0012) for y in np.arange(0.3220, 0.4010, 0.0085)])
     col = S.SU(0.0015, S.D(S.cyl((0, 0.2872, 0), (0, 0.2950, 0), 0.0162, r=0.0008), S.cyl((0, 0.28, 0), (0, 0.30, 0), 0.0126)), S.boxr(0.0085, 0.0165, 0.2872, 0.2950, 0.0030, 0.0120, r=0.0012))
     return f, col
+
+
+def front_hw(bm):                                                                                       # shield clamp screws + front sling loop
+    for y in (0.3000, 0.4680):
+        for sx in (-1, 1): ML.cyl(bm, (sx * 0.0195, y, -0.0040), (sx * 0.0242, y, -0.0040), 0.0026, 16)
+    ML.sweep_circle(bm, [(-0.0140, 0.5120, -0.0150), (-0.0215, 0.5120, -0.0160), (-0.0245, 0.5120, -0.0205), (-0.0245, 0.5120, -0.0300), (-0.0205, 0.5120, -0.0335), (-0.0110, 0.5120, -0.0310)], 0.0016, 10)
 
 
 def gas_tube(bm):
@@ -427,6 +436,7 @@ PARTS = {
     'G_HandleRod': dict(mesh=handle_rod, mat='steelBlk', sharp=60),
     'G_Handle': dict(f=lambda: _h, mat='poly', bmin=(0.0260, 0.3120, 0.0220), bmax=(0.0500, 0.4100, 0.0450), h=0.00022, tris=60000),
     'G_HandleCollar': dict(f=lambda: _c, mat='steelBlk', bmin=(-0.0180, 0.2855, -0.0180), bmax=(0.0185, 0.2965, 0.0180), h=0.00020, tris=24000),
+    'G_FrontHW': dict(mesh=front_hw, mat='steelBlk', sharp=50),
     'G_GasTube': dict(mesh=gas_tube, mat='steelP', bevel=0.0003),
     'G_GasBlock': dict(f=build_gasblock, mat='steelP', bmin=(-0.0175, 0.4960, -0.0385), bmax=(0.0175, 0.5420, 0.0440), h=0.00022, tris=90000),
     'G_Regulator': dict(f=build_regulator, mat='steelBlk', bmin=(-0.0120, 0.5385, -0.0430), bmax=(0.0120, 0.5535, -0.0125), h=0.00016, tris=30000),

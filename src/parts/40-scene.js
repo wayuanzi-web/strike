@@ -544,6 +544,18 @@ const VMODELS = {};
     VMODELS.deagle = vmAssemble(metal, poly, vmRightArm(0.015, -0.075, 0.015), vmLeftArm(-0.02, -0.08, -0.0),
       [partBox(0.028, 0.1, 0.034, 0, 0, 0, M)], new V3(0.022, -0.1, 0.01), new V3(0, 0.042, -0.25));
   }
+  // 輕機槍「磐」（簡單版：模型檔讀不到時用）：方機匣、上蓋、側邊彈鏈、彈藥袋、散熱罩、折起來的腳架
+  {
+    const belt = []; for (let k = 0; k < 6; k++) belt.push(partCyl(0.0075, 0.075, -0.056 + (k > 3 ? (k - 3) * 0.016 : 0), -0.045 + Math.min(k, 4) * 0.02, -0.17, '#c99a3e', 8));
+    const metal = [partRBar(0.064, 0.09, 0.4, 0, 0.0, -0.14, M, 0.012), partRBar(0.07, 0.03, 0.22, 0, 0.056, -0.2, M, 0.01), partBox(0.03, 0.014, 0.18, 0, 0.074, -0.2, D),
+      partCyl(0.031, 0.26, 0, 0.018, -0.53, M, 14), partCyl(0.016, 0.62, 0, 0.018, -0.7, D, 12), partCyl(0.02, 0.07, 0, 0.018, -0.975, M, 12), partCyl(0.013, 0.36, 0, -0.018, -0.56, D, 10),
+      partBox(0.014, 0.05, 0.03, 0, 0.05, -0.74, D), partBox(0.012, 0.012, 0.26, -0.024, -0.04, -0.82, D), partBox(0.012, 0.012, 0.26, 0.024, -0.04, -0.82, D),
+      partGuard(0.075, -0.056, 0.0, M), partRBar(0.06, 0.058, 0.12, 0, 0.126, -0.02, D, 0.01), partBox(0.03, 0.03, 0.08, 0, 0.09, -0.02, D), ...belt];
+    const poly = [partProfile([[0.04, -0.02], [0.0, -0.02], [0.035, -0.145], [0.078, -0.145]], 0.046, 0, P), partProfile([[0.06, 0.045], [0.06, -0.045], [0.42, -0.14], [0.46, -0.14], [0.46, 0.048], [0.2, 0.04]], 0.058, 0, P),
+      partRBar(0.07, 0.06, 0.2, 0, -0.03, -0.46, P2, 0.016), partCyl(0.014, 0.13, 0.058, 0.066, -0.5, P2, 10)];
+    VMODELS.lmg = vmAssemble(metal, poly, vmRightArm(0.012, -0.085, 0.03), vmLeftArm(-0.005, -0.075, -0.46),
+      [partRBar(0.12, 0.13, 0.14, 0, -0.03, 0, '#6d6e4a', 0.016), partBox(0.124, 0.03, 0.144, 0, 0.035, 0, '#55563a')], new V3(-0.01, -0.12, -0.175), new V3(0, 0.018, -1.01));
+  }
   // 投擲物：右手拿著（四種顏色）
   const nade = (body, band) => vmAssemble([partCyl(0.007, 0.03, 0.03, 0.06, 0.0, '#c8c2b0'), partBox(0.012, 0.05, 0.02, 0.025, 0.035, 0.02, D)],
     [partCyl(0.032, 0.1, 0, 0, 0, body, 10), partCyl(0.0335, 0.018, 0, 0, -0.02, band, 10)], vmRightArm(0.012, -0.075, 0.06), vmLeftArm(-0.04, -0.06, -0.1),
@@ -587,6 +599,7 @@ const flash = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), new THREE.Mesh
 flash.position.copy(gun.userData.muzzle); flash.visible = false; gun.add(flash);
 const flash2 = flash.clone(); flash2.rotation.y = Math.PI / 2; flash2.scale.set(0.7, 1.6, 1); flash.add(flash2);
 function setViewmodel(kind) {
+  if (window.GA_LAZY) gaNeed(kind);   // 模型還沒載：現在載（先看到程式畫的版本，載好自動換上）
   const g = VMODELS[kind] || VMODELS.rifle; if (g === gun) return;
   gun.visible = false; gun = g; gun.visible = true; gun.add(flash); flash.position.copy(gun.userData.muzzle);
 }

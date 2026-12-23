@@ -65,7 +65,7 @@ function startGame(mode = 'practice') {
   if (mode === 'rage') { startRage(); return; }
   game.mode = 'practice'; setupBots('practice'); gainReset();
   bots.filter((b) => b.active).forEach((b, i) => { const s = BOT_SPAWNS[i]; botSpawn(b, s[0], s[1]); });
-  spawnPlayer();
+  spawnPlayer(); setupPoints('practice');
   player.kills = player.deaths = player.heads = 0;
   enterPlay();
 }
@@ -225,13 +225,13 @@ function step(dt) {
       player.yaw += clamp(AIM.yawErr, -rate, rate); player.pitch += clamp(AIM.pitchErr, -rate * 0.6, rate * 0.6);
     }
   }
-  player.adsT = clamp(player.adsT + (player.ads && player.alive ? 1 : -1) * dt * 7, 0, 1);
+  player.adsT = clamp(player.adsT + (player.ads && player.alive ? 1 : -1) * dt * (W.isNade ? 7 : WP.adsRate || 7), 0, 1);
   updatePlayer(dt);
   const auto = !INPUT.fire && S.autoFire && INPUT.mode === 'touch' && AIM.onTarget && $('buy').hidden && game.mode !== 'range';   // 練槍場量的是你自己的反應，不自動開火
   updateWeapon(dt, (INPUT.fire || auto) && player.alive, auto, AIM.dist || 0);
   if (game.mode === 'match') updatePlan();
   if (!game.freezeBots) for (const b of bots) updateBot(b, dt);
-  updateNades(dt); updateDrops(dt); kcRecord();
+  updateNades(dt); updateDrops(dt); updatePoints(dt); kcRecord();
   if (game.mode !== 'match' && game.mode !== 'tutorial') updatePlayerUse(dt);   // 撿槍（對戰模式在 updateBomb 裡）
   updateTracers(dt); updatePuffs(dt); updateSparks(dt); updateDebris(dt); updateAmbient(dt); updateBlobShadows(); updateMuzzleLight(dt);
   // 攝影機：眼睛位置＋後座力（畫面只跟 45%，子彈落點靠準星的後座點顯示）＋每發小跳＋受擊抖動
@@ -284,5 +284,6 @@ requestAnimationFrame(frame);
 // 自動測試用的把手（只有測試頁會用到）
 window.__strike = { GUNASSET, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
   setView(yaw, pitch) { player.yaw = yaw; player.pitch = pitch; }, traceShot, rayWorld, findPath, damageBot, PART_MUL, mapMeshes, checkWinding, DECOR, ROUND, startMatch, aliveCount, setupBots, onUnitDied, spectateTarget,
+  SHOOT_TOKENS, PT, DROPS, setupPoints, spawnDrop, takeDrop, pickableDrop, playerDropGun, RAGE_ARSENAL, SHOP, gaNeed, gaNeedTP, recoilMul, currentSpread, BOT_GUNS, weaponDamage,
   INV, WEAPONS, NADES, BOMB, TUT, applyHand, giveOrder, teamEcoMode, stage2Of, TACTICS, PERF, perfReport, runBench, frameStats, STATS: () => STATS, renderStats, SITES, MAPS, switchMap, menuBackdrop, MAP_ORDER, getMap: () => MAP, TEAM_SPAWN, PLAYER_SPAWNS, BOT_SPAWNS, lineClear, nearestNode, buildNav, SMOKES, buyItem, autoBuy, equip, giveWeapon, throwNade, botThrow, plantBomb, giveBomb, endRound, siteAt, useAction, objectiveGoal, botArm, nadesLive, openLayoutEdit, closeLayoutEdit, ED, applyLayout, onGyro, HOLD, T, GYRO, askGyro, joyHome, lookBy, hitDamage, wearArmor, FIRES, DROPS, spawnDrop, playerDropGun, playerDropBomb, clearNades, dropGoalFor, nearDrop, MODE, startMode, endMode, rangeResult, zoneCount, dmRanking, inZone,
   levelOf, progEvent, unlock, ensureDaily, PROG, DAILY, ACH, SKINS, TEAMC, equipCosmetic, applyCosmetics, exportCode, parseCode, applyImport, KC, killcamActive, GAIN, VM_MATS, roundMvp, openProg, closeProg, today, saveStats, tutFinish, damagePlayer, backToMenu, NET, netHost, netJoin, netAccept, startDuel, netNade, lbRender, lbSubmit, lbUrl, lbAfterRange, LM, REV, indoorAmount, soundCue, CUE, applyPalette, PALETTES, hitFeedback, bakeRay, SUN_DIR, pal };

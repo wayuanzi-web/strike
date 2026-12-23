@@ -29,11 +29,12 @@ const BOT_GUNS = (function () {
   out.pistol = mk([partBox(0.04, 0.06, 0.18, 0.06, 1.37, -0.5, G), partBox(0.035, 0.1, 0.045, 0.06, 1.3, -0.44, G, 0.2)], -0.6);
   out.carbine = mk([partBox(0.055, 0.085, 0.38, 0.16, 1.37, -0.36, G), partBox(0.032, 0.032, 0.22, 0.16, 1.39, -0.64, G), partBox(0.04, 0.14, 0.05, 0.16, 1.27, -0.38, G, 0.15), partBox(0.045, 0.07, 0.2, 0.16, 1.36, -0.07, '#2a2e33'), partBox(0.03, 0.04, 0.1, 0.16, 1.44, -0.34, '#2c3036')], -0.76);
   out.deagle = mk([partBox(0.05, 0.075, 0.24, 0.06, 1.37, -0.52, '#5c6066'), partBox(0.042, 0.11, 0.05, 0.06, 1.29, -0.44, G, 0.2)], -0.65);
+  out.lmg = mk([partBox(0.07, 0.1, 0.44, 0.16, 1.37, -0.38, G), partBox(0.03, 0.03, 0.34, 0.16, 1.39, -0.76, G), partBox(0.11, 0.13, 0.12, 0.16, 1.25, -0.4, '#4a4a30'), partBox(0.055, 0.1, 0.24, 0.16, 1.35, -0.06, W), partBox(0.05, 0.05, 0.1, 0.16, 1.47, -0.28, '#2c3036')], -0.93);
   out.pistol.muzzle.x = out.deagle.muzzle.x = 0.06;
   // 近看用的細緻版：直接拿第一人稱那把槍的零件（機匣、槍管、護木、握把、槍托、瞄具、彈匣），縮到真實尺寸、槍口對到原本的位置；
   // 手的握點也照那把槍的握把與護木位置算（59-human 的 HAND_T），所以右手會收回到握把、槍托抵肩
   const GRIP = { rifle: [[0.012, -0.085, 0.03], [-0.005, -0.045, -0.47]], smg: [[0.012, -0.085, 0.03], [-0.005, -0.1, -0.3]], sniper: [[0.012, -0.085, 0.03], [-0.005, -0.06, -0.4]], shotgun: [[0.012, -0.085, 0.03], [-0.005, -0.04, -0.5]],
-    carbine: [[0.012, -0.085, 0.03], [-0.005, -0.05, -0.38]], pistol: [[0.015, -0.075, 0.015], [-0.02, -0.08, 0.0]], deagle: [[0.015, -0.075, 0.015], [-0.02, -0.08, 0.0]] };
+    carbine: [[0.012, -0.085, 0.03], [-0.005, -0.05, -0.38]], lmg: [[0.012, -0.085, 0.03], [-0.005, -0.075, -0.46]], pistol: [[0.015, -0.075, 0.015], [-0.02, -0.08, 0.0]], deagle: [[0.015, -0.075, 0.015], [-0.02, -0.08, 0.0]] };
   const K = 0.72, METAL = new THREE.Color('#2b2e33'), POLY = new THREE.Color('#34362f');
   for (const kind in GRIP) {
     const vm = typeof VMODELS !== 'undefined' && VMODELS[kind]; if (!vm || !vm.userData.muzzle) continue;
@@ -200,6 +201,8 @@ function setPath(b, x, z, y) {
 // 巡邏目的地：練習模式隨機；對戰時往敵方半場推進（A 隊往東、B 隊往西），偶爾往隊友回報的敵人位置去
 const TEAM_INTEL = { A: { t: -99, pos: new V3() }, B: { t: -99, pos: new V3() } };
 function pickPatrol(b) {
+  b.wantPt = null;
+  if (game.mode === 'dm' && Math.random() < 0.5) { const wp = wanderPoint(b, 14); if (wp) { setPath(b, wp.x, wp.z, wp.y); if (b.path && b.path.length) { b.wantPt = wp; return; } } }   // 死鬥：附近的武器點順手去拿
   if (game.mode === 'match') {
     const intel = TEAM_INTEL[b.team];
     if (game.t - intel.t < 8 && Math.random() < 0.6) { setPath(b, intel.pos.x + rand(-4, 4), intel.pos.z + rand(-4, 4)); if (b.path && b.path.length) { b.state = 'search'; b.searchT = 8; return; } }
@@ -246,7 +249,7 @@ const SHOOT_TOKENS = new Set();
 function inPlayerView(b) { const pp = player.body.pos; return Math.abs(angDiff(player.yaw, Math.atan2(-(b.phys.pos.x - pp.x), -(b.phys.pos.z - pp.z)))) < 75 * DEG; }
 function tokenScore(b) { return Math.hypot(b.phys.pos.x - player.body.pos.x, b.phys.pos.z - player.body.pos.z) + (inPlayerView(b) ? 0 : 20); }
 function wantToken(b, D) {
-  for (const o of SHOOT_TOKENS) if (!o.alive || o.state !== 'combat' || !o.visible || o.target !== player) SHOOT_TOKENS.delete(o);
+  for (const o of SHOOT_TOKENS) if (!o.alive || o.state !== 'combat' || !(o.visible || o.suppT > 0) || o.target !== player) SHOOT_TOKENS.delete(o);   // 壓制射擊的也佔一個名額
   if (SHOOT_TOKENS.has(b)) return true;
   if (SHOOT_TOKENS.size < D.maxShooters) { SHOOT_TOKENS.add(b); return true; }
   let worst = null; for (const o of SHOOT_TOKENS) if (!worst || tokenScore(o) > tokenScore(worst)) worst = o;
@@ -408,7 +411,7 @@ function updateBot(b, dt) {
   } else if (b.state === 'combat') {
     if (!b.visible) {
       b.lostT += dt;
-      if (b.lostT > 0.9 || !tg) {
+      if (b.lostT > (b.wpn.bot.suppress && tg && b.mag > 0 && canSuppress(b, dist) ? SUPPRESS_T : 0.9) || !tg) {
         if (tg && leashOK(b, b.lastSeen)) { b.state = 'search'; b.searchT = 7; setPath(b, b.lastSeen.x, b.lastSeen.z); }
         else { b.state = 'patrol'; b.path = null; b.goalTag = null; if (!tg) b.target = null; }
       }
@@ -419,19 +422,21 @@ function updateBot(b, dt) {
       const holding = game.mode === 'match' && b.team !== ROUND.atk && !BOMB.planted;   // 守方守點：少跑動、多蹲
       b.strafe = pick(holding ? [0, 0, -1, 1] : [-1, 1, -1, 1, 0]); b.strafeT = rand(0.35, 1.1);
       b.crouch = b.strafe === 0 && Math.random() < (holding ? 0.6 : 0.35);
+      if (b.wpn.bot.suppress && dist > 7) { if (Math.random() < 0.7) b.strafe = 0; b.crouch = b.strafe === 0 && Math.random() < 0.85; b.strafeT = rand(0.9, 2.0); }   // 輕機槍：少跑動、多半蹲下來架著打
     }
     const rx = Math.cos(b.yaw), rz = -Math.sin(b.yaw), fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw);
     const pref = b.wpn.bot.pref; let adv = 0; if (dist > Math.max(pref[1], 12)) adv = 0.7; else if (dist < pref[0]) adv = -0.6;
     if ((b.wpn.scope || hasTrait(b, 'sniper')) && b.visible) { b.strafe = 0; }
     if (hasTrait(b, 'entry') && adv === 0 && dist > 9 && leashOK(b, p)) adv = 0.35;
     if (adv > 0 && (!leashOK(b, p) || (game.mode === 'match' && b.team !== ROUND.atk && !BOMB.planted))) adv = 0;
-    if (!b.visible) adv = b.lostT > 1.5 ? 0.8 : 0;   // 對方剛躲起來：先守著掩體邊緣，過一會兒才追
+    if (b.suppT > 0) { b.suppT -= dt; b.strafe = 0; }
+    if (!b.visible) adv = b.lostT > 1.5 && !(b.suppT > 0) ? 0.8 : 0;   // 對方剛躲起來：先守著掩體邊緣，過一會兒才追
     const sv = b.crouch ? 0 : 3.3;
     _wish.set(rx * b.strafe * sv + fx * adv * 3.5, 0, rz * b.strafe * sv + fz * adv * 3.5);
     // 搶點：邊打邊往圈裡擠（圈外的人才會）
     if (game.mode === 'koth' && MODE.zone) { const zx = MODE.zone.x - p.x, zz = MODE.zone.z - p.z, zd = Math.hypot(zx, zz); if (zd > KOTH.r - 1.2) { _wish.x += zx / zd * 2.6; _wish.z += zz / zd * 2.6; } }
-    if (!b.visible && b.lostT > 0.3) b.crouch = false;
-    b.crouchWant = b.crouch && b.visible;
+    if (!b.visible && b.lostT > 0.3 && !(b.suppT > 0)) b.crouch = false;
+    b.crouchWant = b.crouch && (b.visible || b.suppT > 0);
     // 同隊有人在打這個目標、自己排不到（打你時的令牌）就有機會去包抄
     if (b.flankCheck !== undefined && (b.flankCheck -= dt) <= 0) {
       b.flankCheck = undefined;
@@ -456,6 +461,8 @@ function updateBot(b, dt) {
         }
       } else if (b.reloadT > 0) SHOOT_TOKENS.delete(b);
       // 對方躲起來一陣子、自己有手榴彈：丟過去
+    } else if (b.state === 'combat' && b.wpn.bot.suppress && !b.visible && b.lostT > 0.12 && b.lostT < SUPPRESS_T && canSuppress(b, dist) && (tg !== player || wantToken(b, D))) {
+      suppressFire(b, dt, D);   // 輕機槍：對方剛躲起來，往最後看到的位置繼續壓
     } else if (b.state === 'combat' && !b.visible && b.lostT > 0.8 && b.nades.he > 0 && dist > 6 && dist < 24 && game.t - (b.thrownAt || -9) > 4) {
       botThrow(b, 'he', b.lastSeen.x, b.lastSeen.y, b.lastSeen.z);
     } else SHOOT_TOKENS.delete(b);
@@ -598,6 +605,29 @@ function botLean(b, dt, sp) {
   const D = (b.leanVis ? 0 : 0.36) * b.leanA; b.leanX = Math.cos(b.yaw) * D; b.leanZ = -Math.sin(b.yaw) * D;
 }
 
+// ---------- 壓制射擊：目標躲起來後 SUPPRESS_T 秒內，往最後看到的位置掃 ----------
+// 只在「從眼睛到那個位置的路大致沒被擋住」時才打（不會對著眼前的牆一直打）；跟瞄準射擊用同一個 botRays，所以打你時的傷害倍率、手下留情、同時開火人數一樣算
+const SUPPRESS_T = 2.6, _sp = new V3(), _se = new V3();
+function canSuppress(b, dist) {
+  if (b.reloadT > 0 || b.mag <= 0 || dist < 4 || dist > 45 || b.blindT > 0.3) return false;
+  if ((b.suppCk || 0) > game.t) return b.suppOk;
+  b.suppCk = game.t + 0.25; botEye(b, _se); _sp.set(b.lastSeen.x, b.lastSeen.y + 1.0, b.lastSeen.z).sub(_se); const L = _sp.length();
+  const h = rayWorld(_se, _sp.divideScalar(L), L); return (b.suppOk = !h || h.t > L * 0.7);
+}
+function suppressFire(b, dt, D) {
+  b.suppT = 0.3; if (b.pauseT > 0) { b.pauseT -= dt; return; }
+  const bw = b.wpn.bot; if (b.burst <= 0) b.burst = Math.round(rand(bw.burst[0], bw.burst[1]) * 0.8);
+  b.fireCd -= dt; if (b.fireCd > 0) return;
+  const p = b.phys.pos, ls = b.lastSeen; if (Math.abs(angDiff(b.yaw, Math.atan2(-(ls.x - p.x), -(ls.z - p.z)))) > 0.15) return;
+  if (b.target === player && player.spawnT > 0) return;
+  botEye(b, _be); _bd.set(ls.x, ls.y + 1.0, ls.z).sub(_be).normalize();
+  const err = (D.base * 1.6 + 1.4) * bw.err * (b.phys.crouched ? 0.85 : 1.1) * (b.flinchT > 0 ? 2 : 1);   // 比看得到時散很多：是壓制，不是瞄準
+  botRays(b, D, Math.atan2(-_bd.x, -_bd.z) + gauss() * err * 0.7 * DEG, Math.asin(clamp(_bd.y, -1, 1)) + gauss() * err * 0.4 * DEG, false);
+  b.suppN = (b.suppN || 0) + 1; b.burst--; b.fireCd = bw.rate; b.mag--;
+  if (b.mag <= 0) { b.reloadT = b.wpn.reload; b.burst = 0; }
+  if (b.burst <= 0) b.pauseT = rand(bw.pause[0], bw.pause[1]);
+}
+
 // 機器人開槍：瞄準目標胸口，誤差 = （基本誤差 + 距離 × 係數 + 自己在動 + 目標在動 + 剛發現時手還不穩）× 武器準度
 function botShoot(b, tg, dist, D) {
   const pp = tg.body.pos, isP = tg === player, w = b.wpn, n = w.pellets || 1;
@@ -623,7 +653,7 @@ function botShoot(b, tg, dist, D) {
   _bd.subVectors(_pt, _be).normalize();
   const moving = Math.hypot(b.phys.vel.x, b.phys.vel.z) > 1 ? 1 : 0;
   let errDeg = D.base + dist * D.distK + moving * (w.scope ? 6 : 1.0) + (unitSpeed(tg) / RUN_SPEED) * D.pMoveK + b.settle * D.settleK + (b.phys.crouched ? -0.2 : 0) + (b.flinchT > 0 ? 3.5 : 0);
-  errDeg *= w.bot.err;
+  errDeg *= w.bot.err * (w.bot.suppress ? (b.phys.crouched ? 0.85 : moving ? 1.3 : 1.05) : 1);   // 輕機槍：蹲著架穩、走動時更飄
   if (b.blindT > 0) errDeg += 14;
   if (isP && D.mercy) {
     if (b.offT > 0) errDeg *= 1.6;
@@ -633,6 +663,11 @@ function botShoot(b, tg, dist, D) {
   if (forceMiss) errDeg = Math.min(errDeg, 1.2);
   const yaw0 = Math.atan2(-_bd.x, -_bd.z) + gauss() * errDeg * 0.5 * DEG;
   const pitch0 = Math.asin(clamp(_bd.y, -1, 1)) + gauss() * errDeg * 0.5 * DEG;
+  botRays(b, D, yaw0, pitch0, forceMiss);
+}
+// 射線、傷害、聲光：瞄準射擊和壓制射擊共用（難度的傷害倍率、手下留情都在這裡，兩種都算）
+function botRays(b, D, yaw0, pitch0, forceMiss) {
+  const w = b.wpn, n = w.pellets || 1;
   b.g.updateMatrixWorld();
   const mz = b.fl.getWorldPosition(_v3);
   const hits = new Map(); let lastEnd = null;

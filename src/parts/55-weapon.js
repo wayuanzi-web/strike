@@ -27,6 +27,13 @@ const WEAPONS = {
     dmg: 31, rate: 0.088, mag: 25, reserve: 75, reload: 2.2, deploy: 0.55, range: 160, armorPen: 0.7, falloff: 0.97,
     base: 0.2, move: 4.2, air: 7, land: 1.4, bloomAdd: 0.36, bloomMax: 3.4, crouch: 0.75, ads: 0.4, adsFov: 50, recoilK: 0.8, speed: 1.02,
     kick: 1.8, vkick: 9, snd: { rate: 1.14, vol: 0.82 }, bot: { rate: 0.095, burst: null, err: 0.92, pause: null, pref: [6, 36] } },
+  // 輕機槍（地圖撿的，不能買）：100 發彈鏈、走得慢、舉得慢；連射一陣子後座會穩下來，蹲著（架腳架）穩很多
+  // pickup：只在地圖的武器點出現；belt：彈鏈供彈（換彈是開蓋、換彈箱、鋪彈鏈、關蓋）；settle：[第幾發開始穩, 第幾發穩定, 穩定後的後座倍率]
+  lmg: { id: 'lmg', vm: 'lmg', slot: 'primary', name: '磐式輕機槍', short: '輕機槍', price: 5200, reward: 300, pickup: true, belt: true,
+    dmg: 33, rate: 0.08, mag: 100, reserve: 200, reload: 5.5, deploy: 1.15, range: 160, armorPen: 0.75, falloff: 0.975,
+    base: 1.5, move: 7.0, air: 10, land: 2.2, bloomAdd: 0.3, bloomMax: 3.4, crouch: 0.5, ads: 0.3, adsFov: 44, adsRate: 3.6, recoilK: 1.05, settle: [9, 22, 0.5], crouchRecoil: 0.45, autoBurst: 12, speed: 0.8,
+    kick: 1.7, vkick: 7.5, snd: { rate: 0.88, vol: 0.98 }, reloadSfx: [[0.08, 'magout', 0.8], [0.24, 'magout', 1], [0.56, 'magin', 1], [0.7, 'clink', 0.5], [0.76, 'clink', 0.6], [0.9, 'magin', 0.9]],
+    bot: { rate: 0.09, burst: [7, 14], err: 1.12, pause: [0.35, 0.7], pref: [8, 38], suppress: true } },
   // 重手槍：一發很痛、爆頭戴頭盔也一發倒，射速慢、跳得兇
   deagle: { id: 'deagle', vm: 'deagle', slot: 'secondary', name: '雷式重手槍', short: '重手槍', price: 700, reward: 300,
     dmg: 63, rate: 0.3, semi: true, mag: 7, reserve: 35, reload: 2.2, deploy: 0.55, range: 140, armorPen: 0.93, falloff: 0.81,
@@ -138,7 +145,7 @@ function patternAt(f) {
 // rp/ry：子彈的後座偏移（度）；畫面只跟 45%（VIEW_TRACK），準星可以畫到真正落點
 const VIEW_TRACK = 0.45;
 const W = { ammo: 30, reserve: 90, reloadT: 0, cd: 0, bloom: 0, idx: 0, since: 9, rp: 0, ry: 0, vp: 0, vpv: 0, land: 0, spread: 0.2,
-  kick: 0, kickV: 0, roll: 0, flashT: 0, emptyClick: 0, shots: 0, hits: 0, autoN: 0, autoPause: 0, deployT: 0, dragging: false, throwT: 0, isNade: false, pumpT: 0, inspectT: 0, reloadDur: 0, reloadEmpty: false };
+  kick: 0, kickV: 0, roll: 0, flashT: 0, emptyClick: 0, shots: 0, hits: 0, autoN: 0, autoPause: 0, deployT: 0, dragging: false, throwT: 0, isNade: false, pumpT: 0, pickT: 0, sfxI: 0, inspectT: 0, reloadDur: 0, reloadEmpty: false };
 // 重生：練習模式拿步槍＋手槍；對戰模式由回合決定裝備（keep：上回合活下來，裝備保留）
 function resetWeapon(keep) {
   W.reloadT = 0; W.cd = 0; W.bloom = 0; W.idx = 0; W.rp = 0; W.ry = 0; W.vp = 0; W.vpv = 0;
@@ -154,7 +161,7 @@ const reloading = () => W.reloadT > 0;
 function startReload() {
   if (W.isNade || W.reloadT > 0 || W.ammo >= WP.mag || W.reserve <= 0 || !player.alive) return;
   // 打光才換：多一段拉槍機，比較久（霰彈、狙擊本來就慢，只多一點）
-  W.reloadEmpty = W.ammo === 0 && (WP.pellets || 1) === 1; W.reloadDur = WP.reload * (W.reloadEmpty ? (WP.scope ? 1.12 : 1.22) : 1);
+  W.reloadEmpty = W.ammo === 0 && (WP.pellets || 1) === 1 && !WP.belt; W.sfxI = 0; W.reloadDur = WP.reload * (W.reloadEmpty ? (WP.scope ? 1.12 : 1.22) : 1);
   W.reloadT = W.reloadDur; player.ads = false; sfx('magout'); W.magIn = false; W.slap = false; W.bolt = false; W.inspectT = 0;
 }
 // 檢視武器：彈匣滿的時候按換彈（或 I 鍵），把槍轉過來看一看；開槍、開鏡、換槍會中斷
@@ -179,6 +186,13 @@ function aimDir(out, extraYaw = 0, extraPitch = 0) {
   const Y = player.yaw + W.ry * DEG + extraYaw, P = player.pitch + W.rp * DEG + extraPitch;
   return out.set(-Math.sin(Y) * Math.cos(P), Math.sin(P), -Math.cos(Y) * Math.cos(P));
 }
+// 這一刻的後座倍率：輕機槍連射幾發後穩下來（settle），蹲著再小很多（crouchRecoil，開鏡時等於架腳架再少一點）
+function recoilMul() {
+  let k = WP.recoilK;
+  if (WP.settle) k *= lerp(1, WP.settle[2], clamp((W.idx - WP.settle[0]) / (WP.settle[1] - WP.settle[0]), 0, 1));
+  if (WP.crouchRecoil && player.crouch && player.body.onGround) k *= WP.crouchRecoil * lerp(1, 0.8, player.adsT);
+  return k;
+}
 function decayTo0(v, dt) { const d = (Math.abs(v) * 8 + 18) * dt; return Math.abs(v) <= d ? 0 : v - Math.sign(v) * d; }
 
 // auto：自動開火觸發的（不是手按的），dist：準星上敵人的距離
@@ -201,8 +215,9 @@ function updateWeapon(dt, wantFire, auto, dist) {
   if (W.reloadT > 0) {
     W.reloadT -= dt;
     const rd = reloadDur(), rp = 1 - W.reloadT / rd, base = WP.reload / rd;   // base：插彈匣部分佔多少
-    if (!W.magIn && rp > 0.55 * base) { W.magIn = true; sfx('magin'); }
-    if (!W.slap && rp > 0.68 * base) { W.slap = true; sfx('magout', 0.45); W.kick += 0.25; }
+    if (WP.reloadSfx) { while (W.sfxI < WP.reloadSfx.length && rp > WP.reloadSfx[W.sfxI][0]) { const q = WP.reloadSfx[W.sfxI++]; sfx(q[1], q[2]); } }   // 自己有一套換彈聲音的槍（輕機槍）
+    else if (!W.magIn && rp > 0.55 * base) { W.magIn = true; sfx('magin'); }
+    if (!WP.reloadSfx && !W.slap && rp > 0.68 * base) { W.slap = true; sfx('magout', 0.45); W.kick += 0.25; }
     if (W.reloadEmpty && !W.bolt && rp > 0.86) { W.bolt = true; sfx('magin', 0.7); }
     if (W.reloadT <= 0) { W.reloadT = 0; const n = Math.min(WP.mag - W.ammo, W.reserve); W.ammo += n; W.reserve -= n; if (INPUT.adsQueued) { player.ads = true; INPUT.adsQueued = false; } }
   }
@@ -217,15 +232,15 @@ function updateWeapon(dt, wantFire, auto, dist) {
     } else if (W.cd <= 0) {
       // 半自動（手槍）：按住時每 0.2 秒一發
       shoot(); W.cd += WP.semi ? Math.max(WP.rate, auto ? WP.rate + 0.04 : 0.2) : WP.rate; if (W.cd < 0) W.cd = 0;
-      if (auto && dist > 8 && ++W.autoN >= (dist > 25 ? 3 : 4)) { W.autoN = 0; W.autoPause = dist > 25 ? 0.35 : 0.28; }
+      if (auto && dist > 8 && ++W.autoN >= (WP.autoBurst || (dist > 25 ? 3 : 4))) { W.autoN = 0; W.autoPause = dist > 25 ? 0.35 : 0.28; }
     }
   } else if (W.cd < 0) W.cd = 0;
   // 後座力：開火中往花紋走；停火後指數＋線性回正（CS 的回正方式）
   if (W.since < 0.11) {
     // 觸控很難邊打邊往下拉：手指沒在拖時自動補償一半的上飄
     const comp = INPUT.mode === 'touch' ? (W.dragging ? 0.75 : 0.5) : 1;
-    const t = patternAt(W.idx), k = 1 - Math.exp(-dt * 30);
-    W.rp += (t[0] * comp * WP.recoilK - W.rp) * k; W.ry += (t[1] * WP.recoilK - W.ry) * k;
+    const t = patternAt(W.idx), k = 1 - Math.exp(-dt * 30), rk = recoilMul();
+    W.rp += (t[0] * comp * rk - W.rp) * k; W.ry += (t[1] * rk - W.ry) * k;
   } else {
     W.rp = decayTo0(W.rp, dt); W.ry = decayTo0(W.ry, dt);
     W.idx = Math.max(0, W.idx - dt * 45);
@@ -368,6 +383,7 @@ function updateShells(dt) {
 }
 
 // ---------- 手上的槍動畫：走路晃、跑步下沉、轉向甩、開火後座、落地下沉、出槍、換彈 ----------
+const PICK_T = 0.55;   // 撿槍動作的長度
 const VM = { bobT: 0, swayX: 0, swayY: 0, swVX: 0, swVY: 0, landY: 0, landV: 0, latV: 0, fwdV: 0, sprint: 0, breath: 0 };
 const HIP = new V3(0.2, -0.205, -0.46), ADS = new V3(0, -0.078, -0.3);
 // 各武器拿的位置（腰射、開鏡）
@@ -376,7 +392,7 @@ const VM_POS = {
   sniper: [new V3(0.2, -0.21, -0.46), new V3(0, -0.11, -0.2)], pistol: [new V3(0.12, -0.13, -0.5), new V3(0, -0.085, -0.44)],
   he: [new V3(0.17, -0.13, -0.44), new V3(0.17, -0.13, -0.44)],
 };
-VM_POS.flash = VM_POS.smoke = VM_POS.molotov = VM_POS.he; VM_POS.carbine = VM_POS.rifle; VM_POS.deagle = VM_POS.pistol;
+VM_POS.flash = VM_POS.smoke = VM_POS.molotov = VM_POS.he; VM_POS.carbine = VM_POS.rifle; VM_POS.lmg = [new V3(0.2, -0.215, -0.46), new V3(0, -0.12, -0.3)]; VM_POS.deagle = VM_POS.pistol;
 function viewmodelLand(v) { VM.landV -= Math.min(0.5, v * 0.04); }
 function updateViewmodel(dt, lookDX, lookDY) {
   VM_HI.value = S.quality === 'eco' ? 0 : 1;
@@ -412,9 +428,15 @@ function updateViewmodel(dt, lookDX, lookDY) {
     W.roll + VM.latV * 0.06 * (1 - k * 0.8) + bs * 0.018 * bobA + sk * 0.3 - lnA * 0.32 * (1 - k * 0.5));
   // 出槍：從畫面下方抬起來
   if (W.deployT > 0) { const d = Math.min(1, W.deployT / 0.6); gunRig.position.y -= d * d * 0.25; gunRig.rotation.x -= d * d * 0.6; }
+  // 撿槍：左手往前下方伸過去抓，新的槍從下面翻上來
+  if (W.pickT > 0) {
+    W.pickT -= dt; const p = 1 - Math.max(0, W.pickT) / PICK_T, e = p * p * (3 - 2 * p);
+    gunRig.position.y -= (1 - e) * 0.2; gunRig.position.z -= Math.sin(p * Math.PI) * 0.05; gunRig.rotation.z += (1 - e) * 0.9; gunRig.rotation.x -= (1 - e) * 0.35;
+  }
   // 換彈：槍往下歪、彈匣拔出再插回去
   const mag = gun.userData.mag, la = gun.userData.leftArm, my = gun.userData.magY;
   mag.position.y = my; mag.visible = true; la.position.set(0, 0, 0);
+  if (W.pickT > 0) { const g = Math.sin(clamp((1 - W.pickT / PICK_T) / 0.7, 0, 1) * Math.PI); la.position.set(0.05 * g, -0.03 * g, -0.13 * g); }
   gunRig.rotation.x += k * (gun.userData.adsTilt ?? 0.05);
   gaArmUpdate(gun, dt, W.since < 0.2 && !W.reloadT);   // 烘焙的手：開槍時食指扣扳機
   // 手槍滑套（烘焙模型）：開槍後 0.03 秒退到底、0.07 秒回來；打空就停在後面，換彈插好彈匣才放回去
@@ -436,7 +458,8 @@ function updateViewmodel(dt, lookDX, lookDY) {
     }
     bolt.rotation.z = r * 1.05; bolt.position.z = b * 0.12;
   }
-  if (W.reloadT > 0) {
+  if (WP.belt) vmBelt(gun, dt);   // 彈鏈供彈：彈鏈一發一發往前走、換彈開蓋（79-gunasset）
+  if (W.reloadT > 0 && !WP.belt) {
     // 分段：0–0.12 槍歪過來、0.12–0.32 退彈匣（左手抓著往下拉）、0.32–0.45 手去拿新的、
     // 0.45–0.58 插進去、0.62–0.72 拍一下底部（槍震一下）、打光的話再 0.8–0.95 拉槍機（右邊往後扯）
     const rd = reloadDur(), q = 1 - W.reloadT / rd, base = WP.reload / rd, p = Math.min(1, q / base);

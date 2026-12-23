@@ -25,6 +25,11 @@ LBF = root.parent / 'server' / 'lb-url.txt'
 LB_URL = LBF.read_text(encoding='utf8').strip() if LBF.exists() else ''
 js = js.replace('__LB_URL__', LB_URL)
 
+# 模型檔的內容雜湊：網址帶 ?v=雜湊，內容沒變就一直用快取、變了才重新下載
+import hashlib, json
+GA_VER = {f.stem: hashlib.sha1(f.read_bytes()).hexdigest()[:8] for f in sorted((root.parent / 'assets' / 'guns').glob('*.glb'))}
+js = js.replace("'__GA_VER__'", json.dumps(GA_VER))
+
 web_path = root / 'webparts' / '90-web.js'
 web_js = web_path.read_text(encoding='utf8') if web_path.exists() else ''
 
@@ -90,7 +95,7 @@ if len(sys.argv) > 1:
     shutil.copy(root / 'vendor' / 'three.module.min.js', site / 'three.module.min.js')
     shutil.copy(root / 'vendor' / 'three-LICENSE.txt', site / 'three-LICENSE.txt')
     stamp = time.strftime('%Y%m%d%H%M%S')
-    sw = (root / 'webparts' / 'sw.js').read_text(encoding='utf8').replace('__CACHE__', 'strike-' + stamp)
+    sw = (root / 'webparts' / 'sw.js').read_text(encoding='utf8').replace('__CACHE__', 'strike-' + stamp).replace("'__GA_VER__'", json.dumps(GA_VER))
     (site / 'sw.js').write_text(sw, encoding='utf8')
     (site / 'manifest.webmanifest').write_text((root / 'webparts' / 'manifest.json').read_text(encoding='utf8'), encoding='utf8')
     (site / '.nojekyll').touch()

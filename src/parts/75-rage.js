@@ -47,14 +47,14 @@ function startRage() {
   setupBots('rage'); removeZone();
   for (const b of bots) if (b.active) { b.alive = false; b.g.visible = false; b.respawnT = Infinity; b.deadT = 9; b.rageKind = ''; b.name = b.baseName; }   // 全部先下場，由波次一個一個叫上來
   Object.assign(RAGE, { startWave, god: !!S.rageGod, wave: startWave - 1, left: 0, spawned: 0, total: 0, breakT: 2.5, lives: RAGE_LIVES, deadSeen: false, deathsSeen: 0, combo: 0, comboT: 0, best: 0, frenzy: 0, regenT: 0, nadeT: 0, kills: 0, overT: -1 });
-  spawnPlayer(); rageGear(true); RAGE.wIdx = 0;
+  spawnPlayer(); rageGear(true); RAGE.wIdx = 0; setupPoints('rage'); for (const k of RAGE_ARSENAL) gaNeed(k);
   W.shots = W.hits = 0;
   enterPlay();
   document.body.classList.add('mode');
   hudBanner('狂暴模式', (startWave > 1 ? `從第 ${startWave} 波繼續・` : '') + (RAGE.god ? '無敵・' : '') + '武器全免費、子彈無限、換槍鍵一按就換', 3, 'rage');
 }
 // 狂暴換槍：換槍鍵一按就換下一把，依序輪流；出槍很快（0.15 秒）
-const RAGE_ARSENAL = ['rifle', 'carbine', 'smg', 'shotgun', 'sniper', 'deagle'];
+const RAGE_ARSENAL = ['rifle', 'carbine', 'smg', 'shotgun', 'sniper', 'deagle', 'lmg'];
 function rageCycleWeapon(dir) {
   if (game.mode !== 'rage' || !player.alive) return;
   RAGE.wIdx = ((RAGE.wIdx || 0) + dir + RAGE_ARSENAL.length) % RAGE_ARSENAL.length;

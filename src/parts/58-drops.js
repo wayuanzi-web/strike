@@ -1,4 +1,4 @@
-/* ===== 58-drops：地上的槍——陣亡掉槍、自己丟槍、撿槍
+/* ===== 58-drops：地上的槍——陣亡掉槍、自己丟槍、撿槍；武器點架上的槍也是這裡的一筆（d.pt，見 58-pickups）
    對戰：每回合開始清掉；其他模式 20 秒後消失。地上最多 14 把（多了先清最舊的）。
    撿：走到槍旁邊，那一格是空的就自動撿；已經有了按「撿起」換（手上那把丟在原地）。 */
 const DROPS = [];
@@ -11,21 +11,42 @@ function dropGeo(def) {
   g.translate(-c.x, -c.y, -c.z);
   return (_dropGeo[def.id] = g);
 }
-function spawnDrop(def, ammo, reserve, x, y, z) {
+function spawnDrop(def, ammo, reserve, x, y, z, from) {   // from：從哪裡掉下來 {y 高度, vx, vz}（只影響動畫；位置一開始就是落點）
   if (game.tune.noDrops) return null;   // 平衡實驗用
   if (!def || def === WEAPONS.pistol) return null;     // 基本手槍不掉（地上太亂）
-  while (DROPS.length >= 14) removeDrop(DROPS[0]);
+  for (let k = 0; DROPS.length >= 14 && k < DROPS.length;) { if (DROPS[k].pt) k++; else removeDrop(DROPS[k]); }   // 武器點的槍不算在內
   // 掉在高處就放到最近的地面路點（機器人才拿得到）；不要卡進牆
   const n = nearestNode(x, z, y); if (n && Math.hypot(n.x - x, n.z - z) > 2.5) { x = n.x; z = n.z; y = n.y; }
   const mesh = new THREE.Mesh(dropGeo(def), DROP_MAT); mesh.material = mesh.material.clone(); mesh.material.color.setRGB(2.6, 2.5, 2.4);
   if (GA_DROP_MAT[def.id]) { mesh.material.dispose(); mesh.material = gaDropMat(def.id); }   // 烘焙的槍（79-gunasset）
   mesh.position.set(x, (y || 0) + 0.06, z); mesh.rotation.set(0, Math.random() * Math.PI * 2, Math.PI / 2);
-  scene.add(mesh);
+  scene.add(mesh); if (typeof gaNeedTP === 'function') gaNeedTP(def.id);
   const d = { def, ammo, reserve, pos: new V3(x, y || 0, z), mesh, t: 0 };
+  // 掉下來：從手的高度落下、彈一兩下、轉平，最後停在地上
+  const f = from || { y: 0.95, vx: rand(-0.5, 0.5), vz: rand(-0.5, 0.5) };
+  d.fall = { h: f.y, v: f.vy || 0.4, ox: -(f.vx || 0) * 0.45, oz: -(f.vz || 0) * 0.45, t: 0, n: 0, yaw: mesh.rotation.y, tilt: rand(-0.9, 0.9), spin: rand(-2.5, 2.5) };
+  d.surf = MAT_OF[surfaceAt({ x, y: (y || 0) + 0.05, z })] || 'concrete'; dropPose(d);
   DROPS.push(d); return d;
 }
-function removeDrop(d) { const i = DROPS.indexOf(d); if (i >= 0) DROPS.splice(i, 1); scene.remove(d.mesh); d.mesh.material.dispose(); }
-function clearDrops() { while (DROPS.length) removeDrop(DROPS[0]); }
+// 掉落動畫的這一格姿勢：高度、水平還差多少、側傾
+function dropPose(d) {
+  const f = d.fall, m = d.mesh; if (!f) return;
+  const k = Math.max(0, 1 - f.t / 0.5);   // 半秒內滑到落點
+  m.position.set(d.pos.x + f.ox * k, d.pos.y + 0.06 + Math.max(0, f.h), d.pos.z + f.oz * k);
+  m.rotation.set(f.tilt * Math.min(1, f.h * 1.6), f.yaw + f.spin * k * k * 0.5, Math.PI / 2 + f.tilt * 0.8 * Math.min(1, f.h * 1.6));
+}
+function dropFall(d, dt) {
+  const f = d.fall; f.t += dt; f.v -= 9.8 * dt; f.h += f.v * dt;
+  if (f.h <= 0) {
+    f.h = 0; const hit = -f.v;
+    if (hit > 0.5) dropSfx(d.pos, d.surf, clamp(hit / 4.5, 0.12, 1) * (d.def.speed < 0.9 ? 1 : 0.75), d.def.speed < 0.9);
+    if (++f.n >= 3 || hit < 0.9) f.v = 0; else f.v = hit * 0.3;
+    if (f.v === 0 && f.t > 0.5) { dropPose(d); d.fall = null; return; }
+  }
+  dropPose(d);
+}
+function removeDrop(d) { const i = DROPS.indexOf(d); if (i >= 0) DROPS.splice(i, 1); scene.remove(d.mesh); d.mesh.material.dispose(); if (d.pt) pointTaken(d); }
+function clearDrops() { clearPoints(); while (DROPS.length) removeDrop(DROPS[0]); }
 function nearDrop(pos, maxD = 1.3, filter = null) {
   let best = null, bd = maxD;
   for (const d of DROPS) {
@@ -53,7 +74,7 @@ function playerDropGun() {
   const slot = INV.cur, it = INV[slot]; if (!it || it.def === WEAPONS.pistol) { hudTip('基本手槍不能丟', 1); return false; }
   stashCur();
   const p = player.body.pos, fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
-  spawnDrop(it.def, it.ammo, it.reserve, p.x + fx * 1.4, p.y, p.z + fz * 1.4);
+  spawnDrop(it.def, it.ammo, it.reserve, p.x + fx * 1.4, p.y, p.z + fz * 1.4, { y: 1.05, vx: fx * 2.4, vz: fz * 2.4, vy: 0.9 });
   INV[slot] = slot === 'secondary' ? newItem(WEAPONS.pistol) : null;
   INV.cur = '__'; equip(slot === 'secondary' ? 'secondary' : bestSlot(), true);
   sfx('clink', 0.6); hudTip(`丟下${it.def.short}`, 0.8);
@@ -69,11 +90,14 @@ function takeDrop(u, d) {
   if (u === player) {
     stashCur();
     const slot = d.def.slot, old = INV[slot];
-    if (old && old.def !== WEAPONS.pistol) spawnDrop(old.def, old.ammo, old.reserve, d.pos.x, d.pos.y, d.pos.z);
+    if (old && old.def !== WEAPONS.pistol) spawnDrop(old.def, old.ammo, old.reserve, d.pos.x + (d.pt ? Math.sin(player.yaw) * 0.8 : 0), d.pos.y, d.pos.z + (d.pt ? Math.cos(player.yaw) * 0.8 : 0));   // 武器點：舊槍掉在架子旁邊
     INV[slot] = { def: d.def, ammo: d.ammo, reserve: d.reserve };
-    removeDrop(d); INV.cur = '__'; equip(slot, true); sfx('magin', 0.7); hudTip(`撿起${d.def.short}`, 0.9);
+    removeDrop(d); INV.cur = '__'; equip(slot, true); W.pickT = PICK_T; W.deployT = Math.max(W.deployT, PICK_T); sfx('magin', 0.7); hudTip(`撿起${d.def.short}`, 0.9);
   } else {
+    const old = d.def.slot === 'primary' ? u.primary : null;
     if (d.def.slot === 'primary') u.primary = d.def; else u.secondary = d.def;
+    if (old && old !== d.def && d.pt && game.mode !== 'rage') spawnDrop(old, old.mag, old.reserve, d.pos.x + rand(-0.8, 0.8), d.pos.y, d.pos.z + rand(-0.8, 0.8));
+    u.wantPt = null;
     removeDrop(d); botArm(u);
   }
 }
@@ -86,7 +110,8 @@ function updateDrops(dt) {
   if (!DROPS.length) return;
   const life = game.mode === 'match' ? Infinity : 20;
   for (let i = DROPS.length - 1; i >= 0; i--) {
-    const d = DROPS[i]; d.t += dt;
+    const d = DROPS[i]; d.t += dt; if (d.pt) continue;   // 架上的槍：不會消失、亮度由武器點控制
+    if (d.fall) dropFall(d, dt);
     d.mesh.material.color.setScalar(0.62 + 0.18 * Math.max(0, Math.sin(game.t * 4 + i)));   // 微微閃一下，比較好找
     if (d.t > life) removeDrop(d);
   }
@@ -97,8 +122,8 @@ function updateDrops(dt) {
   }
   // 機器人：沒有主武器、腳邊有槍就撿
   for (const b of bots) {
-    if (!b.active || !b.alive || b.primary || b.dummy || b.remote) continue;
-    const d = nearDrop(b.phys.pos, 1.2, (x) => x.def.slot === 'primary'); if (d) takeDrop(b, d);
+    if (!b.active || !b.alive || b.dummy || b.remote || (b.primary && !b.wantPt)) continue;
+    const d = nearDrop(b.phys.pos, 1.2, (x) => x.def.slot === 'primary' && (!b.primary || x.pt === b.wantPt)); if (d) takeDrop(b, d);
   }
 }
 // 機器人去撿槍的目標：沒有主武器、12 公尺內有槍、沒在交戰

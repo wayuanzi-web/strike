@@ -20,6 +20,10 @@ const GA_GUNS = {
   // 犀式霰彈槍：左手握泵動護木（獨立節點 pump，每發之後往後拉 70 mm 再推回）；開鏡對準鬼環照門（準星頂端同高）
   shotgun: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.086, -0.548], muzzle: 0.650, sight: [0.0400, 0.0250], oldMz: [0, 0.032, -0.86], pump: 0.070,
     hip: [0.19, -0.182, -0.45], bright: 1.15, botDz: 0.04, botLeft: [-0.005, -0.086, -0.43] },   // 機器人：槍托抵肩、左手握近一點
+  // 磐式輕機槍：bolt 之外的獨立節點——cover（上蓋，繞前面的鉸鏈掀開）、belt（一發子彈＋鏈節，沿 path 排成彈鏈，每發往前走一格、剩幾發就只剩幾節）
+  lmg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.082, -0.46], muzzle: 0.705, sight: [0.0718, 0.0600], oldMz: [0, 0.018, -1.01],
+    hip: [0.19, -0.205, -0.47], adsZ: -0.25, bright: 1.1, botDz: 0.05, botLeft: [-0.005, -0.082, -0.40], cover: { y: 0.2400, z: 0.0205, open: 1.2 },
+    belt: { y: 0.1180, x0: 0.30, pitch: 0.0122, end: 0.0110, n: 9, path: [[-0.0300, -0.0660], [-0.0317, -0.0617], [-0.0337, -0.0569], [-0.0349, -0.0523], [-0.0356, -0.0474], [-0.0360, -0.0422], [-0.0364, -0.0360], [-0.0366, -0.0301], [-0.0366, -0.0242], [-0.0363, -0.0176], [-0.0358, -0.0118], [-0.0349, -0.0063], [-0.0334, -0.0002], [-0.0317, 0.0046], [-0.0294, 0.0087], [-0.0265, 0.0120], [-0.0229, 0.0149], [-0.0191, 0.0164], [-0.0150, 0.0172], [-0.0103, 0.0178], [-0.0059, 0.0179], [-0.0015, 0.0178], [0.0026, 0.0178], [0.0071, 0.0178], [0.0110, 0.0178]] } },
 };
 // 手的姿勢（烘焙手臂用）：長槍共用的右手（AR 式握把：食指平放在機匣側面、開槍時扣扳機，拇指從左邊包過來）、各自的左手（從下面托住護木）
 const GA_RH = { w: [0.030, -0.076, 0.070], f: [0, -0.30, -0.95], n: [1, 0, 0], e: [0.3, -0.1, 0.95],   // 指根在握把右前角，三指橫過前面、包到左邊
@@ -33,8 +37,20 @@ const GA_PLH = (gy, gz) => ({ w: [-0.046, gy + 0.047, gz + 0.025], f: [0.2, -0.8
   c: [[-10, 10, 10, -10], [60, 70, 40, 0], [62, 70, 40, 0], [64, 70, 40, 0], [66, 70, 40, 0]] });
 const GA_HANDS = { rifle: { r: GA_RH, l: GA_LH(-0.33) }, carbine: { r: GA_RH, l: GA_LH(-0.283, -0.02) }, sniper: { r: GA_RH, l: GA_LH(-0.40, -0.03) },
   smg: { r: GA_RH, l: GA_LH(-0.255, -0.02) }, shotgun: { r: GA_RH, l: GA_LH(-0.3825, -0.028) },
+  lmg: { r: GA_RH, l: { w: [-0.094, -0.066, -0.338], f: [1, 0, 0], n: [0, -1, 0], e: [-0.35, -0.55, 0.75], c: [[20, 10, 10, 10], [48, 55, 35, 0], [48, 55, 35, 0], [48, 55, 35, 0], [48, 55, 35, 0]] } },
   pistol: { r: GA_PRH(-0.058, -0.0156), l: GA_PLH(-0.058, -0.0156) }, deagle: { r: GA_PRH(-0.0668, -0.0101), l: GA_PLH(-0.0668, -0.0101) } };
 for (const k in GA_HANDS) GA_GUNS[k].hands = GA_HANDS[k];
+// 彈鏈供彈的換彈：左手的幾個姿勢＋時間軸（0–1，整段 WP.reload 秒）。別把彈鏈槍要用時改 GA_GUNS[kind].track 就好
+const GA_LMG_POSE = {
+  cover: { w: [-0.078, 0.066, -0.060], f: [0.86, -0.2, -0.46], n: [0.15, 0.97, -0.1], e: [-0.36, -0.92, 0.0], c: [[5, 20, 15, 0], [30, 35, 20, 0], [32, 38, 22, 0], [35, 40, 24, 0], [38, 42, 26, 0]] },
+  open: { w: [-0.085, 0.128, -0.135], f: [0.86, -0.1, -0.5], n: [0.1, 0.9, 0.4], e: [-0.36, -0.92, 0.0], c: [[5, 20, 15, 0], [30, 35, 20, 0], [32, 38, 22, 0], [35, 40, 24, 0], [38, 42, 26, 0]] },
+  box: { w: [-0.112, -0.160, -0.140], f: [1, 0.12, -0.05], n: [0, -1, 0], e: [-0.35, -0.85, 0.3], c: [[10, 15, 10, 20], [22, 25, 15, 0], [22, 25, 15, 0], [22, 25, 15, 0], [22, 25, 15, 0]] },
+  out: { w: [-0.20, -0.46, -0.02], f: [1, 0.12, -0.05], n: [0, -1, 0], e: [-0.3, -0.7, 0.6], c: [[10, 15, 10, 20], [22, 25, 15, 0], [22, 25, 15, 0], [22, 25, 15, 0], [22, 25, 15, 0]] },
+  link: { w: [-0.128, 0.012, -0.075], f: [0.85, -0.05, -0.5], n: [-0.35, 0.92, 0], e: [-0.62, -0.78, 0.1], c: [[0, 35, 30, -10], [48, 45, 25, 0], [52, 50, 30, 0], [62, 60, 35, 0], [68, 65, 35, 0]] },
+  lay: { w: [-0.090, 0.056, -0.088], f: [0.85, -0.2, -0.5], n: [-0.1, 0.98, 0], e: [-0.62, -0.78, 0.1], c: [[0, 35, 30, -10], [42, 40, 25, 0], [46, 45, 30, 0], [58, 55, 35, 0], [64, 60, 35, 0]] },
+};
+const GA_BELT_FRAME = [0.24, 0.22, -0.42, 0.02, 0.05, -0.12];   // 換彈時整把槍的姿勢：轉 x、y、z，移 x、y、z
+const GA_BELT_TRACK = [[0, 'rest'], [0.08, 'cover'], [0.16, 'open'], [0.24, 'box'], [0.27, 'box'], [0.36, 'out'], [0.44, 'out'], [0.56, 'box'], [0.60, 'box'], [0.68, 'link'], [0.77, 'lay'], [0.80, 'lay'], [0.84, 'open'], [0.90, 'cover'], [0.93, 'cover'], [1, 'rest']];
 const GA_S = 1.5, GA_T = new V3(0, 0.018, 0.046);   // 手上的槍：真實尺寸 → 手上座標（放大、平移）
 // ---------- 極簡 GLB 讀取（只讀我們自己匯出的格式：三角形、POSITION／NORMAL／TEXCOORD_0／TANGENT、索引、JPEG/PNG 貼圖）----------
 async function gaLoadGLB(url) {
@@ -223,12 +239,11 @@ function gaNadeArms() {
   }
   GA_CS = cs; GA_CT = ct;
 }
-window.__armDbg = { GA_GUNS, armPose: (m) => armPose(m) };   // 測試用（擺姿勢檢查）
+window.__armDbg = { GA_GUNS, GA_BELT_FRAME, GA_LMG_POSE, armPose: (m) => armPose(m) };   // 測試用（擺姿勢檢查）
 function armGroup(mesh) { const o = new THREE.Group(); o.scale.setScalar(GA_CS); o.position.copy(GA_CT); o.add(mesh); return o; }
-// ---------- 換上 ----------
-function gaInstall(kind, fp, tp) {
+// ---------- 換上：第一人稱、第三人稱各自裝（第一人稱要用到才載） ----------
+function gaInstallFP(kind, fp) {
   const C = GA_GUNS[kind]; GA_CS = C.S || GA_S; GA_CT = C.T ? new V3(...C.T) : GA_T;
-  // 第一人稱
   const old = VMODELS[kind], muzzle = new V3(0, GA_CT.y, GA_CT.z - C.muzzle * GA_CS);
   const arms = !!(GA_ARM && C.hands);   // 烘焙的手臂載到了：不用程式畫的方塊手套
   const right = arms ? [] : vmRightArm(...C.right), left = arms ? [] : vmLeftArm(...C.left);
@@ -247,16 +262,30 @@ function gaInstall(kind, fp, tp) {
     if (C.slide) { g.userData.slide = bo; bo.userData.travel = C.slide * GA_CS; }   // 手槍：滑套
     else if (C.pump) { g.userData.pump = bo; bo.userData.travel = C.pump * GA_CS; }   // 霰彈槍：泵動護木
     else g.userData.bolt = bo; }
+  if (fp.cover) {   // 上蓋：繞前面的鉸鏈轉
+    const hy = GA_CT.y + C.cover.z * GA_CS, hz = GA_CT.z - C.cover.y * GA_CS, cg = gaToVM(fp.cover.geo); cg.translate(0, -hy, -hz);
+    const cm = new THREE.Mesh(cg, mat); cm.position.set(0, hy, hz); cm.userData.gunBody = false; g.add(cm); g.userData.cover = cm; }
+  if (fp.belt) {   // 彈鏈：一發的模型排成一串
+    const B = C.belt, bg = fp.belt.geo; bg.translate(B.x0, 0, 0); bg.scale(GA_CS, GA_CS, GA_CS); bg.computeBoundingSphere();
+    const im = new THREE.InstancedMesh(bg, mat, B.n); im.frustumCulled = false; g.add(im);
+    const pts = B.path.map((q) => [q[0] * GA_CS, q[1] * GA_CS + GA_CT.y]), len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    g.userData.belt = { im, pts, len, L: len[len.length - 1] - B.end * GA_CS, pitch: B.pitch * GA_CS, z: GA_CT.z - B.y * GA_CS, n: B.n, key: '' }; gaBeltSet(g.userData.belt, B.n, 0, 1); }
   if (fp.lens) { const lm = new THREE.MeshStandardMaterial({ color: 0x0b1316, metalness: 0.1, roughness: 0.03, envMap: VM_ENV, envMapIntensity: 1.6, transparent: true, opacity: 0.14, depthWrite: false });
     const l = new THREE.Mesh(gaToVM(fp.lens.geo), lm); l.renderOrder = 2; g.add(l); }
   if (fp.dot) g.add(new THREE.Mesh(gaToVM(fp.dot.geo), new THREE.MeshBasicMaterial({ color: 0xff2a14, toneMapped: false, side: THREE.DoubleSide })));
-  g.userData.ga = true; const tris = gaTris(fp.body.geo) + gaTris(fp.mag.geo) + (fp.bolt ? gaTris(fp.bolt.geo) : 0) + (fp.lens ? gaTris(fp.lens.geo) : 0) + (fp.dot ? gaTris(fp.dot.geo) : 0);
+  g.userData.ga = true; const tris = gaTris(fp.body.geo) + gaTris(fp.mag.geo) + (fp.bolt ? gaTris(fp.bolt.geo) : 0) + (fp.cover ? gaTris(fp.cover.geo) : 0) + (fp.belt ? gaTris(fp.belt.geo) * C.belt.n : 0) + (fp.lens ? gaTris(fp.lens.geo) : 0) + (fp.dot ? gaTris(fp.dot.geo) : 0);
   VMODELS[kind] = g; gunRig.remove(old);
   if (gun === old) { gun = g; g.visible = true; g.add(flash); flash.position.copy(muzzle); }
   // 開鏡：瞄點（紅點／全像環）對到畫面中心（開鏡時槍會往上抬 0.05 弧度，一起算進去）
   const a = C.adsTilt ?? 0.05, dotY = GA_CT.y + C.sight[0] * GA_CS, dotZ = GA_CT.z - C.sight[1] * GA_CS; g.userData.adsTilt = a;
   VM_POS[kind] = [C.hip ? new V3(...C.hip) : VM_POS[kind][0], new V3(0, -(dotY * Math.cos(a) - dotZ * Math.sin(a)), C.adsZ || -0.27)];
-  // 第三人稱：同一個「槍口對齊」的換算（60-bots 的 BOT_GUNS），手的握點跟著第一人稱的手
+  if (window.ARMORY_READY) { applyStickers(g); if (ARM.open) armPreviewPrep(); }
+  GUNASSET.guns[kind] = Object.assign(GUNASSET.guns[kind] || {}, { tris }); if (kind === 'rifle') GUNASSET.tris.fp = tris;
+}
+// 第三人稱：同一個「槍口對齊」的換算（60-bots 的 BOT_GUNS），手的握點跟著第一人稱的手
+function gaInstallTP(kind, tp) {
+  const C = GA_GUNS[kind]; GA_CS = C.S || GA_S; GA_CT = C.T ? new V3(...C.T) : GA_T;
+  const muzzle = new V3(0, GA_CT.y, GA_CT.z - C.muzzle * GA_CS);
   const K = 0.72, bm = BOT_GUNS[kind].muzzle.clone(), mz = new V3(...C.oldMz);
   const mapP = (x, y, z) => [bm.x + (x - mz.x) * K, bm.y + (y - mz.y) * K, bm.z + (z - mz.z) * K + (C.botDz || 0)];
   const oldGeo = BOT_GUNS[kind].geo, ng = gaBotGeo(tp.body, mapP);
@@ -268,27 +297,95 @@ function gaInstall(kind, fp, tp) {
   _dropGeo[kind] = dg;
   GA_DROP_MAT[kind] = new THREE.MeshLambertMaterial({ map: tp.body.mat.base, color: 0xffffff });
   for (const d of DROPS) if (d.def && d.def.id === kind) { d.mesh.geometry = dg; d.mesh.material.dispose(); d.mesh.material = gaDropMat(kind); }
-  if (window.ARMORY_READY) applyStickers(g);
-  GUNASSET.guns[kind] = { tris, tp: gaTris(tp.body.geo) };
-  if (kind === 'rifle') { GUNASSET.tris.fp = tris; GUNASSET.tris.tp = gaTris(tp.body.geo); }
+  GUNASSET.guns[kind] = Object.assign(GUNASSET.guns[kind] || {}, { tp: gaTris(tp.body.geo) }); if (kind === 'rifle') GUNASSET.tris.tp = gaTris(tp.body.geo);
+}
+// ---------- 彈鏈供彈 ----------
+const _bm = new THREE.Matrix4(), _bq = new THREE.Quaternion(), _bp = new V3(), _b1 = new V3(1, 1, 1), _bz = new V3(0, 0, 1);
+// n：還剩幾發；shift：這一發往前走了多少（0＝剛打完、1＝走到定位）；front：彈鏈鋪到哪（換彈時從彈箱那頭往前長，1＝到膛）
+function gaBeltSet(B, n, shift, front) {
+  const key = n + '|' + shift.toFixed(2) + '|' + front.toFixed(3); if (key === B.key) return; B.key = key;
+  let k = 0;
+  for (let i = 0; i < Math.min(B.n, n); i++) {
+    const s = B.L - (i + 1 - shift) * B.pitch; if (s < 0 || s > B.L * front + 1e-6) continue;
+    let j = 1; while (j < B.len.length - 1 && B.len[j] < s) j++;
+    const a = B.pts[j - 1], b = B.pts[j], t = (s - B.len[j - 1]) / (B.len[j] - B.len[j - 1]);
+    _bq.setFromAxisAngle(_bz, Math.atan2(b[1] - a[1], b[0] - a[0]));
+    B.im.setMatrixAt(k++, _bm.compose(_bp.set(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, B.z), _bq, _b1));
+  }
+  B.im.count = k; B.im.visible = k > 0; B.im.instanceMatrix.needsUpdate = true;
+}
+const _mixA = { w: [0, 0, 0], f: [0, 0, 0], n: [0, 0, 0], e: [0, 0, 0], c: [[], [], [], [], []] };
+function armPoseMix(mesh, A, B, k) {
+  const m = _mixA; for (const q of ['w', 'f', 'n', 'e']) for (let i = 0; i < 3; i++) m[q][i] = A[q][i] + (B[q][i] - A[q][i]) * k;
+  for (let f = 0; f < 5; f++) for (let i = 0; i < 4; i++) m.c[f][i] = (A.c[f][i] || 0) + ((B.c[f][i] || 0) - (A.c[f][i] || 0)) * k;
+  const u = mesh.userData.arm, P = u.P; u.P = m; armPose(mesh); u.P = P;
+}
+// 每格：開火時彈鏈前進；換彈：開蓋 → 拿下彈箱 → 換上新的 → 鋪彈鏈 → 關蓋（左手跟著走）
+function vmBelt(g, dt) {
+  const U = g.userData, B = U.belt, cov = U.cover, mag = U.mag, re = W.reloadT > 0, q = re ? 1 - W.reloadT / reloadDur() : 0;
+  if (U.magX === undefined) { U.magX = mag.position.x; U.magZ = mag.position.z; }
+  mag.position.x = U.magX; mag.position.z = U.magZ;
+  const seg = (a, b) => { const t = clamp((q - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  if (re) {
+    const tilt = seg(0, 0.08) - seg(0.92, 1), slap = Math.sin(clamp((q - 0.885) / 0.05, 0, 1) * Math.PI), set = Math.sin(clamp((q - 0.555) / 0.04, 0, 1) * Math.PI);
+    // 槍往右轉、往右倒一點：左邊的彈鏈和掀開的上蓋都看得到
+    const F = GA_BELT_FRAME;
+    gunRig.rotation.x += tilt * F[0]; gunRig.rotation.y += tilt * F[1]; gunRig.rotation.z += tilt * F[2]; gunRig.position.x += tilt * F[3]; gunRig.position.y += tilt * F[4] - slap * 0.014 + set * 0.01; gunRig.position.z += tilt * F[5];
+  }
+  const lm = U.armL;
+  if (lm && (re || U.beltRe)) {   // 左手沿時間軸走
+    const T = GA_GUNS[WP.id] && GA_GUNS[WP.id].track || GA_BELT_TRACK, rest = lm.userData.arm.P, pose = (n) => (n === 'rest' ? rest : GA_LMG_POSE[n]);
+    let i = 1; while (i < T.length - 1 && T[i][0] < q) i++;
+    const t = clamp((q - T[i - 1][0]) / (T[i][0] - T[i - 1][0]), 0, 1), k = t * t * (3 - 2 * t);
+    if (re) armPoseMix(lm, pose(T[i - 1][1]), pose(T[i][1]), k); else armPose(lm);
+  }
+  // 彈箱跟著手：拿走（0.27→0.36）、裝上（0.44→0.56）
+  let off = 0; if (re) { off = q < 0.4 ? seg(0.27, 0.36) : 1 - seg(0.44, 0.56); mag.position.y = U.magY - off * 0.45; mag.position.x = U.magX - off * 0.13; mag.position.z = U.magZ + off * 0.18; mag.visible = off < 0.999; }
+  if (cov) cov.rotation.x = -GA_GUNS[WP.id].cover.open * (re ? seg(0.085, 0.16) - seg(0.84, 0.90) : 0);
+  if (B) {
+    if (!re) gaBeltSet(B, W.ammo, Math.min(1, W.since / 0.06), 1);
+    else if (q < 0.27) gaBeltSet(B, W.ammo, 1, 1); else if (q < 0.60) gaBeltSet(B, 0, 1, 0); else gaBeltSet(B, 99, 1, 0.3 + 0.7 * seg(0.64, 0.79));
+  }
+  U.beltRe = re;
 }
 // 地上的槍：每把一份材質（removeDrop 會 dispose），貼圖共用；調亮一點（地上的槍太暗看不到）
 function gaDropMat(kind) { const m = GA_DROP_MAT[kind].clone(); m.color.setRGB(2.2, 2.15, 2.1); return m; }
+// ---------- 載入：要用到才載（9 把槍全部先載要 9 MB 以上） ----------
+// 順序：手臂＋手上這把 → 手槍、全部第三人稱（小，機器人和地上要用）→ 其他第一人稱等閒下來一把一把載。
+// gaNeed(kind)：現在就要這把的第一人稱（換槍、買槍、武器點放了這把、軍械庫看這把都會叫）；載不到 15 秒後再叫才會重試，期間用程式畫的版本
+const GA_VER = '__GA_VER__', gaUrl = (n) => `assets/guns/${n}.glb${GA_VER[n] ? '?v=' + GA_VER[n] : ''}`;   // 建置時填入每個檔的內容雜湊
+const GA_ST = {}; let gaArms = null, gaQuick = 0;
+function gaLoadPart(kind, part) {
+  if (!GA_GUNS[kind] || window.__GA_OFF || GUNASSET.state === 'idle') return Promise.resolve(false);
+  const key = kind + '_' + part, st = GA_ST[key]; if (st && (st.ok !== false || performance.now() - st.at < 15000)) return st.p;
+  const o = GA_ST[key] = { ok: null, at: performance.now(), p: null };
+  o.p = (async () => {
+    try {
+      if (part === 'fp') await gaArms;
+      const m = await gaLoadGLB(gaUrl(key));
+      if (!m.body || (part === 'fp' && !m.mag)) throw new Error(key + ': missing nodes');
+      (part === 'fp' ? gaInstallFP : gaInstallTP)(kind, m); return (o.ok = true);
+    } catch (e) { o.at = performance.now(); GUNASSET.err += (GUNASSET.err ? '; ' : '') + String(e && e.message || e); return (o.ok = false); }
+  })();
+  return o.p;
+}
+function gaNeed(kind) { return gaLoadPart(kind, 'fp'); }
+function gaNeedTP(kind) { return gaLoadPart(kind, 'tp'); }
+const gaIdle = () => new Promise((r) => { const f = () => (typeof requestIdleCallback === 'function' ? requestIdleCallback(() => r(), { timeout: 1500 }) : setTimeout(r, 200)); if (gaQuick) r(); else setTimeout(f, 250); });
 async function gaStart() {
   if (GUNASSET.state !== 'idle' || typeof fetch === 'undefined' || location.protocol === 'about:') return;
-  GUNASSET.state = 'loading'; const t0 = performance.now();
-  // 每把槍各自載、各自換；有一把失敗就只有那把留著程式畫的版本
+  GUNASSET.state = 'loading'; const t0 = performance.now(), kinds = Object.keys(GA_GUNS);
+  gaQuick = window.__STRIKE_TEST ? 1 : 0;   // 測試頁不用等閒置
   // 手臂先載（每把槍裝的時候要用）；失敗就用程式畫的手
-  const armsP = (window.__ARMS_OFF ? Promise.reject(new Error('off')) : gaLoadGLB('assets/guns/arms.glb')).then(armPrep).then(gaNadeArms).catch((e) => { GUNASSET.err += (GUNASSET.err ? '; ' : '') + 'arms: ' + String(e && e.message || e); });
-  const one = async (kind) => {
-    try {
-      await armsP;
-      const [fp, tp] = await Promise.all([gaLoadGLB(`assets/guns/${kind}_fp.glb`), gaLoadGLB(`assets/guns/${kind}_tp.glb`)]);
-      if (!fp.body || !fp.mag || !tp.body) throw new Error(kind + ': missing nodes');
-      gaInstall(kind, fp, tp); return true;
-    } catch (e) { GUNASSET.err += (GUNASSET.err ? '; ' : '') + String(e && e.message || e); return false; }
-  };
-  const ok = await Promise.all(Object.keys(GA_GUNS).map(one));
-  GUNASSET.state = ok.some(Boolean) ? 'ok' : 'fallback'; GUNASSET.ms = Math.round(performance.now() - t0);
+  gaArms = (window.__ARMS_OFF ? Promise.reject(new Error('off')) : gaLoadGLB(gaUrl('arms'))).then(armPrep).then(gaNadeArms).catch((e) => { GUNASSET.err += (GUNASSET.err ? '; ' : '') + 'arms: ' + String(e && e.message || e); });
+  window.GA_LAZY = true;
+  await gaNeed(WP.vm); GUNASSET.firstMs = Math.round(performance.now() - t0); GUNASSET.firstKb = Math.round(GUNASSET.bytes / 1024);
+  await Promise.all([gaNeed('pistol')].concat(kinds.map(gaNeedTP)));
+  const save = navigator.connection && navigator.connection.saveData;   // 開了省流量：只載用到的
+  if (!save) for (const k of kinds) { await gaIdle(); await gaNeed(k); }
+  const ok = kinds.some((k) => GA_ST[k + '_fp'] && GA_ST[k + '_fp'].ok);
+  GUNASSET.state = ok ? 'ok' : 'fallback'; GUNASSET.ms = Math.round(performance.now() - t0);
+  // 叫離線快取把這次載過的都收好（從瀏覽器快取拿，不會重新下載）
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ t: 'warm', list: kinds.flatMap((k) => [gaUrl(k + '_fp'), gaUrl(k + '_tp')]).concat(gaUrl('arms')) });
 }
 if (!window.__GA_OFF) gaStart();

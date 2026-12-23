@@ -161,6 +161,7 @@ function objectiveGoal(b) {
   const atk = b.team === ROUND.atk, P = ROUND.plan || { site: 'A', exec: true }, defSp = TEAM_SPAWN.def[0];
   const og = orderGoal(b); if (og) return og;
   if (!game.tune.noDrops && !isCarrier(b) && BOMB.state !== 'planted') { const dg = dropGoalFor(b); if (dg) return dg; }   // 沒槍：先去撿地上的
+  const pg = pointGoalFor(b); if (pg) return pg;   // 順路去拿地圖上的特殊槍（58-pickups）
   if (BOMB.state === 'planted') {
     if (atk) {
       if (!b.guard || b.guardFor !== ROUND.num) { b.guard = guardSpot(b); b.guardFor = ROUND.num; }
@@ -213,7 +214,7 @@ function botObjective(b, dt) {
     b.goalTag = g.tag; b.objT = 1.5; setPath(b, g.x, g.z, g.y);
   }
   const P = ROUND.plan;
-  const rush = g.kind === 'defuse' || g.kind === 'plant' || g.tag === 'pickup' || g.tag.startsWith('follow') || (b.team === ROUND.atk && P && (P.exec || P.type === 'rush'));
+  const rush = g.kind === 'defuse' || g.kind === 'plant' || g.tag === 'pickup' || g.tag === 'gunpt' || g.tag.startsWith('follow') || (b.team === ROUND.atk && P && (P.exec || P.type === 'rush'));
   const speed = (rush ? 4.7 : 3.9) * Math.min(1, b.wpn.speed || 1) * (hasTrait(b, 'entry') ? 1.05 : 1);
   if (followPath(b, speed, _wish)) { turnTo(b, Math.atan2(-_wish.x, -_wish.z), 6, dt); botMoveNades(b); return; }
   // 到了

@@ -19,6 +19,7 @@ function startMode(kind) {
   if (kind === 'range') { startRange(); }
   else spawnPlayer(modeSpawnFor(player));
   if (game.sub === 'arms') armsInit();
+  setupPoints(kind);
   player.kills = player.deaths = player.heads = 0;
   W.shots = W.hits = 0;
   enterPlay();
@@ -94,8 +95,11 @@ function kothObjective(b, dt) {
     b.state = 'hold'; b.holdT = rand(4, 9); b.holdObj = false; b.holdCrouch = Math.random() < 0.35;
     b.holdYaw = Math.atan2(-(es[0] - p.x), -(es[1] - p.z)) + rand(-0.8, 0.8); return;
   }
-  if (!b.path || b.goalTag !== 'zone') {
-    b.goalTag = 'zone'; const a = Math.random() * 6.283, r = Math.random() * (KOTH.r - 1.5);
+  if (b.wantPt && !b.wantPt.drop) { b.wantPt = null; b.path = null; }
+  if (!b.path || (b.goalTag !== 'zone' && !b.wantPt)) {
+    const wp = !inside && Math.random() < 0.5 ? wanderPoint(b, 9) : null;   // 往圈裡走的路上，旁邊剛好有武器點就順手拿
+    if (wp) { b.wantPt = wp; b.goalTag = 'gunpt'; setPath(b, wp.x, wp.z, wp.y); return; }
+    b.goalTag = 'zone'; b.wantPt = null; const a = Math.random() * 6.283, r = Math.random() * (KOTH.r - 1.5);
     setPath(b, z.x + Math.cos(a) * r, z.z + Math.sin(a) * r, z.y);
   }
   if (!followPath(b, 3.4, _wish)) b.path = null;

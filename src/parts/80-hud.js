@@ -227,6 +227,11 @@ function drawRadar(dt) {
     let rx = (dx * c - my * sn) * s, ry = (dx * sn + my * c) * s; const d = Math.hypot(rx, ry), lim = W2 / 2 - 6; if (d > lim) { rx = rx / d * lim; ry = ry / d * lim; }
     rctx.fillStyle = BOMB.state === 'planted' && (game.t * 3 % 1) < 0.5 ? '#ff3020' : '#ff9a3d'; rctx.fillRect(W2 / 2 + rx - 5, W2 / 2 + ry - 4, 10, 8);
   }
+  // 武器點：架上有槍才顯示
+  if (PT.list.length) {
+    const c = Math.cos(th), sn = Math.sin(th), lim = W2 / 2 - 9;
+    radarPoints(rctx, (x, z) => { const dx = x - p.x, my = -(z - p.z); let rx = (dx * c - my * sn) * s, ry = (dx * sn + my * c) * s; const d = Math.hypot(rx, ry); if (d > lim) { rx = rx / d * lim; ry = ry / d * lim; } return [W2 / 2 + rx, W2 / 2 + ry]; });
+  }
   // 視野扇形與北方標記
   rctx.fillStyle = 'rgba(255,179,71,.14)'; rctx.beginPath(); rctx.moveTo(W2 / 2, W2 / 2);
   rctx.arc(W2 / 2, W2 / 2, W2 / 2 - 2, -Math.PI / 2 - 0.65, -Math.PI / 2 + 0.65); rctx.closePath(); rctx.fill();

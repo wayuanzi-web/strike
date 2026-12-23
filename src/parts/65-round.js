@@ -65,9 +65,10 @@ function startRound() {
   ROUND.plan = { site: game.sub === 'wingman' ? WING.site : Math.random() < 0.5 ? 'A' : 'B', exec: false, execAt: game.sub === 'wingman' ? rand(10, 20) : rand(22, 34) };
   ROUND.tipPlan = '';
   giveBomb(pick(matchUnits().filter((u) => u.team === ROUND.atk)));
-  assignPosts();
+  assignPosts(); setupPoints('match');
   // 開打時告訴你隊友這回合怎麼買、怎麼打
   ROUND.tip = `隊友這回合：${ECO_NAME[ROUND.eco[player.team]] || ''}` + (ROUND.tipPlan ? `・${ROUND.tipPlan.replace('隊友打算：', '')}` : '');
+  if (PT.list.length) ROUND.tip += `・中路有${PT.list[0].drop.def.name}`;
   const last = ROUND.score.A + ROUND.score.B + 1 === ROUND.winTo * 2 - 1;
   const ws = game.sub === 'wingman' ? WING.site : '';
   const role = ROUND.atk === player.team ? (ws ? `你們是攻方：把炸彈裝在 ${ws} 點（這場只有 ${ws} 點）` : '你們是攻方：把炸彈裝在 A 或 B 點') : (ws ? `你們是守方：守住 ${ws} 點` : '你們是守方：守住 A、B 兩個包點');
@@ -114,7 +115,7 @@ function updateRound(dt) {
   if (game.mode !== 'match') return;
   if (ROUND.phase === 'freeze') {
     ROUND.t -= dt;
-    if (ROUND.t <= 0) { ROUND.phase = 'live'; ROUND.t = ROUND.length; hudBanner('開始！', '', 1.2); sfx('go'); closeBuy(); if (ROUND.tip && player.alive) hudTip(ROUND.tip, 3.5); if (ROUND.plan && ROUND.plan.type === 'rush') ROUND.plan.exec = true; }
+    if (ROUND.t <= 0) { ROUND.phase = 'live'; ROUND.t = ROUND.length; hudBanner('開始！', '', 1.2); sfx('go'); closeBuy(); assignPointRunners(); if (ROUND.tip && player.alive) hudTip(ROUND.tip, 3.5); if (ROUND.plan && ROUND.plan.type === 'rush') ROUND.plan.exec = true; }
   } else if (ROUND.phase === 'live') {
     ROUND.liveT += dt;
     if (!BOMB.planted) {
