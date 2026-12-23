@@ -10,7 +10,10 @@ const PT_MATCH = ['lmg'];                                   // 對戰的爭奪�
 const PT_POOL = [['lmg', 3], ['sniper', 2], ['shotgun', 1.5], ['rifle', 1], ['carbine', 1], ['smg', 0.8], ['deagle', 0.7]];   // 其他模式：[槍, 權重]
 const PT = { list: [], respawn: 25, last: -1 };
 const ptMat = new THREE.MeshLambertMaterial({ vertexColors: true });
-const ptGlowMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide, toneMapped: false });
+// 光圈＋光柱：光柱照「視線和柱面的夾角」淡掉（正對的地方最亮、兩側邊緣是 0），往上也慢慢淡到 0——看起來是一團柔光，不是玻璃筒
+const ptGlowMat = new THREE.ShaderMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, uniforms: { uK: { value: 1 } },
+  vertexShader: 'attribute float aH; attribute float aR; varying float vH; varying float vR; varying vec3 vN; varying vec3 vV; void main() { vH = aH; vR = aR; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform float uK; varying float vH; varying float vR; varying vec3 vN; varying vec3 vV; void main() { float a; if (vR < 1.5) { float r = 1.0 - abs(vR * 2.0 - 1.0); a = 0.17 * r * r; } else { float f = abs(dot(normalize(vN.xz), normalize(vV.xz))); float h = 1.0 - vH; a = 0.045 * pow(f, 2.5) * h * h; } gl_FragColor = vec4(vec3(1.0, 0.74, 0.34) * a * uK, 1.0); }' });
 let _ptGeo = null, _ptGlow = null;
 function ptGeos() {
   if (_ptGeo) return;
@@ -20,15 +23,16 @@ function ptGeos() {
   for (const x of [-0.26, 0.3]) { parts.push(partBox(0.035, 0.03, 0.3, x, 0.245, 0, S)); for (const s of [-1, 1]) parts.push(partBox(0.03, 0.13, 0.02, x, 0.3, s * 0.055, S, s * 0.35)); }   // 兩個 V 形槍架
   for (const s of [-1, 1]) parts.push(partBox(0.02, 0.05, 0.14, s * 0.57, 0.17, 0, S));                                             // 提把
   _ptGeo = mergeParts(parts);
-  // 光：地上一圈＋往上淡掉的光柱（加法混色，黑色＝看不見）
-  const P = [], C = [], n = 40, push = (r, y, a, c) => { P.push(Math.cos(a) * r, y, Math.sin(a) * r); C.push(c, c * 0.72, c * 0.28); };
+  // 光：地上一圈（aR 0→1 從內到外，兩邊都淡掉）＋光柱（aR 固定 2、aH 0→1 往上）
+  const P = [], N = [], H = [], R = [], n = 48, put = (r, y, a, h, k) => { P.push(Math.cos(a) * r, y, Math.sin(a) * r); N.push(Math.cos(a), 0, Math.sin(a)); H.push(h); R.push(k); };
   for (let i = 0; i < n; i++) {
     const a = i / n * 6.2832, b = (i + 1) / n * 6.2832;
-    for (const [r0, y0, c0, r1, y1, c1] of [[0.72, 0.03, 0, 0.82, 0.03, 0.7], [0.82, 0.03, 0.7, 0.95, 0.03, 0], [0.82, 0.04, 0.1, 0.86, 0.9, 0]]) {
-      push(r0, y0, a, c0); push(r1, y1, a, c1); push(r1, y1, b, c1); push(r0, y0, a, c0); push(r1, y1, b, c1); push(r0, y0, b, c0);
+    for (const [r0, y0, h0, k0, r1, y1, h1, k1] of [[0.66, 0.03, 0, 0, 0.98, 0.03, 0, 1], [0.7, 0.03, 0, 2, 0.62, 1.25, 1, 2]]) {
+      put(r0, y0, a, h0, k0); put(r1, y1, a, h1, k1); put(r1, y1, b, h1, k1); put(r0, y0, a, h0, k0); put(r1, y1, b, h1, k1); put(r0, y0, b, h0, k0);
     }
   }
-  _ptGlow = new THREE.BufferGeometry(); _ptGlow.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); _ptGlow.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  const F = (a, k) => new THREE.Float32BufferAttribute(a, k); _ptGlow = new THREE.BufferGeometry();
+  _ptGlow.setAttribute('position', F(P, 3)); _ptGlow.setAttribute('normal', F(N, 3)); _ptGlow.setAttribute('aH', F(H, 1)); _ptGlow.setAttribute('aR', F(R, 1));
 }
 function clearPoints() {
   for (const p of PT.list) {
@@ -81,7 +85,7 @@ function updatePoints(dt) {
   for (const p of PT.list) {
     if (!p.drop && p.t < Infinity && (p.t -= dt) <= 0) { fillPoint(p); if (Math.hypot(p.x - player.body.pos.x, p.z - player.body.pos.z) < 25) sfx('ping', 0.35); }
     const s = 0.5 + 0.5 * Math.sin(game.t * 1.6 + p.ph);   // 慢慢一亮一暗
-    p.glow.material.color.setScalar(p.drop ? 0.25 + 0.45 * s : 0.05); p.glow.visible = !!p.drop || p.t < Infinity;
+    p.glow.material.uniforms.uK.value = p.drop ? 0.65 + 0.7 * s : 0.12; p.glow.visible = !!p.drop || p.t < Infinity;
     if (p.drop) { const m = p.drop.mesh.material; if (GA_DROP_MAT[p.drop.def.id]) m.color.setScalar(1.5 + 0.5 * s); else m.color.setScalar(1.9 + 0.6 * s); }
   }
 }

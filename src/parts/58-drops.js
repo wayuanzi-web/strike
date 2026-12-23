@@ -112,7 +112,7 @@ function updateDrops(dt) {
   for (let i = DROPS.length - 1; i >= 0; i--) {
     const d = DROPS[i]; d.t += dt; if (d.pt) continue;   // 架上的槍：不會消失、亮度由武器點控制
     if (d.fall) dropFall(d, dt);
-    d.mesh.material.color.setScalar(0.62 + 0.18 * Math.max(0, Math.sin(game.t * 4 + i)));   // 微微閃一下，比較好找
+    d.mesh.material.color.setScalar((GA_DROP_MAT[d.def.id] ? 2.0 : 2.4) * (0.9 + 0.25 * Math.max(0, Math.sin(game.t * 4 + i))));   // 微微閃一下，比較好找（以前這行把調亮的倍率蓋掉，地上的槍幾乎是黑的）
     if (d.t > life) removeDrop(d);
   }
   // 空格自動撿（主武器格空著、或只有基本手槍時撿到更好的手槍）

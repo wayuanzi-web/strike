@@ -17,7 +17,7 @@ def build_all():
     M['steelBlk'] = G.oxide('G_Oxide')
     M['bolt'] = G.bolt('G_Bolt')
     M['poly'] = G.polymer('G_Poly', base=GREY, rough=0.62, tex='p10', stip=0.75, stip_scale=700.0, wear=0.8, fp=0.6, scuff=1.0, dustc=(0.12, 0.115, 0.10), wear_k=1.9, scuff_lift=0.022)
-    M['olivepoly'] = G.polymer('G_OlivePoly', base=(0.040, 0.044, 0.024), rough=0.58, tex='p12', tex_scale=10.0, stip=0.0, wear=0.8, scuff=0.8, dustc=(0.15, 0.14, 0.10), wear_k=1.4, scuff_lift=0.015)
+    M['olivepoly'] = G.polymer('G_OlivePoly', base=(0.036, 0.040, 0.021), rough=0.68, tex='p12', tex_scale=10.0, stip=0.0, wear=0.25, scuff=0.35, dustc=(0.075, 0.072, 0.050), wear_k=1.15, scuff_lift=0.004)
     M['canvas'] = fabric('G_Canvas', (0.046, 0.049, 0.027), 1500.0)
     M['webbing'] = fabric('G_Webbing', (0.021, 0.023, 0.014), 900.0)
     M['rubber'] = G.rubber('G_Rubber')
