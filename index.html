@@ -621,7 +621,7 @@ try { const raw = localStorage.getItem('strike.settings'); if (raw) Object.assig
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* iPhone 不支援震動 */ } }
 function saveSettings() { try { localStorage.setItem('strike.settings', JSON.stringify(S)); } catch (e) { /* 存不了也照玩 */ } }
 // 畫質：渲染解析度上限（設計筆記：預設 1.5 倍，省電 1 倍）
-const BUILD = '20261223-0218';   // 建置時換成日期時間
+const BUILD = '20261223-0224';   // 建置時換成日期時間
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
 // 自動：手機從「標準」開始、電腦從「清晰」開始，太卡就自動往下降（見 90-main 的 autoQuality）
 
@@ -9549,7 +9549,7 @@ function gaDropMat(kind) { const m = GA_DROP_MAT[kind].clone(); m.color.setRGB(2
 // ---------- 載入：要用到才載（9 把槍全部先載要 9 MB 以上） ----------
 // 順序：手臂＋手上這把 → 手槍、全部第三人稱（小，機器人和地上要用）→ 其他第一人稱等閒下來一把一把載。
 // gaNeed(kind)：現在就要這把的第一人稱（換槍、買槍、武器點放了這把、軍械庫看這把都會叫）；載不到 15 秒後再叫才會重試，期間用程式畫的版本
-const GA_VER = {"arms": "155f207f", "carbine_fp": "2d0e0c41", "carbine_tp": "9d889596", "deagle_fp": "7368654d", "deagle_tp": "40edf816", "lmg_fp": "a38389ab", "lmg_tp": "38ec3b64", "pistol_fp": "8fa71668", "pistol_tp": "b0ec1119", "rifle_fp": "a1a411dd", "rifle_tp": "de1ccc65", "shotgun_fp": "5dbe32e3", "shotgun_tp": "ee8cf05a", "smg_fp": "89f52d44", "smg_tp": "1c738fcf", "sniper_fp": "2bceae5d", "sniper_tp": "3f64f709"}, gaUrl = (n) => `assets/guns/${n}.glb${GA_VER[n] ? '?v=' + GA_VER[n] : ''}`;   // 建置時填入每個檔的內容雜湊
+const GA_VER = {"arms": "155f207f", "carbine_fp": "2d0e0c41", "carbine_tp": "9d889596", "deagle_fp": "7368654d", "deagle_tp": "40edf816", "lmg_fp": "1e5dab25", "lmg_tp": "ad845f63", "pistol_fp": "8fa71668", "pistol_tp": "b0ec1119", "rifle_fp": "a1a411dd", "rifle_tp": "de1ccc65", "shotgun_fp": "5dbe32e3", "shotgun_tp": "ee8cf05a", "smg_fp": "89f52d44", "smg_tp": "1c738fcf", "sniper_fp": "2bceae5d", "sniper_tp": "3f64f709"}, gaUrl = (n) => `assets/guns/${n}.glb${GA_VER[n] ? '?v=' + GA_VER[n] : ''}`;   // 建置時填入每個檔的內容雜湊
 const GA_ST = {}; let gaArms = null, gaQuick = 0;
 function gaLoadPart(kind, part) {
   if (!GA_GUNS[kind] || window.__GA_OFF || GUNASSET.state === 'idle') return Promise.resolve(false);
