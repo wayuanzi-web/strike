@@ -389,7 +389,7 @@ function updateBot(b, dt) {
         const need = Math.abs(angDiff(b.yaw, Math.atan2(-(tgt.body.pos.x - p.x), -(tgt.body.pos.z - p.z))));
         b.react = D.react * rand(0.8, 1.25) * (b.state === 'search' ? 0.85 : 1) + need / Math.PI * 0.45; b.settle = 1;
         // 守點中（槍已經對著入口）：反應快、手比較穩
-        if (b.state === 'hold' && b.holdObj) { b.react *= (hasTrait(b, 'anchor') ? 0.5 : 0.6) * (b.team !== ROUND.atk && (game.sub === 'wingman' && MAP.wing ? MAP.wing.edge : MAP.defEdge) || 1); b.settle = 0.45; }
+        if (b.state === 'hold' && b.holdObj) { const ed = b.team !== ROUND.atk && (game.sub === 'wingman' && MAP.wing ? MAP.wing.edge : MAP.defEdge) || 1; b.react *= (hasTrait(b, 'anchor') ? 0.5 : 0.6) * ed; b.settle = 0.45; }
         b.state = 'combat'; b.strafeT = 0; b.burst = 0; b.pauseT = 0; b.warnLeft = tgt.isPlayer ? D.warn : 0;
         b.flankCheck = rand(1.0, 2.0);
       } else if (!was || prev !== tgt) {

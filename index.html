@@ -621,7 +621,7 @@ try { const raw = localStorage.getItem('strike.settings'); if (raw) Object.assig
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* iPhone 不支援震動 */ } }
 function saveSettings() { try { localStorage.setItem('strike.settings', JSON.stringify(S)); } catch (e) { /* 存不了也照玩 */ } }
 // 畫質：渲染解析度上限（設計筆記：預設 1.5 倍，省電 1 倍）
-const BUILD = '20261223-0904';   // 建置時換成日期時間
+const BUILD = '20261223-0932';   // 建置時換成日期時間
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
 // 自動：手機從「標準」開始、電腦從「清晰」開始，太卡就自動往下降（見 90-main 的 autoQuality）
 
@@ -6062,7 +6062,7 @@ function updateBot(b, dt) {
         const need = Math.abs(angDiff(b.yaw, Math.atan2(-(tgt.body.pos.x - p.x), -(tgt.body.pos.z - p.z))));
         b.react = D.react * rand(0.8, 1.25) * (b.state === 'search' ? 0.85 : 1) + need / Math.PI * 0.45; b.settle = 1;
         // 守點中（槍已經對著入口）：反應快、手比較穩
-        if (b.state === 'hold' && b.holdObj) { b.react *= (hasTrait(b, 'anchor') ? 0.5 : 0.6) * (b.team !== ROUND.atk && (game.sub === 'wingman' && MAP.wing ? MAP.wing.edge : MAP.defEdge) || 1); b.settle = 0.45; }
+        if (b.state === 'hold' && b.holdObj) { const ed = b.team !== ROUND.atk && (game.sub === 'wingman' && MAP.wing ? MAP.wing.edge : MAP.defEdge) || 1; b.react *= (hasTrait(b, 'anchor') ? 0.5 : 0.6) * ed; b.settle = 0.45; }
         b.state = 'combat'; b.strafeT = 0; b.burst = 0; b.pauseT = 0; b.warnLeft = tgt.isPlayer ? D.warn : 0;
         b.flankCheck = rand(1.0, 2.0);
       } else if (!was || prev !== tgt) {
@@ -6690,9 +6690,9 @@ function botBuy(b, mode) {
   if (!b.primary) {
     const sniperOk = !bots.some((o) => o !== b && o.active && o.team === b.team && o.primary === WEAPONS.sniper);
     if (mode === 'full' && sniperOk && m() >= 5750 && (hasTrait(b, 'sniper') || (m() >= 7000 && Math.random() < 0.15))) { pay(4750); b.primary = WEAPONS.sniper; }
-    else if ((mode === 'full' && m() >= 2900) || (mode === 'force' && m() >= 2900 + 650)) {
-      // 守方六成拿卡賓槍（便宜一點、比較準），攻方拿步槍、四成五拿突擊步槍
-      const w = role === 'def' && !game.tune.noCarbine && Math.random() < 0.6 ? WEAPONS.carbine : role === 'atk' && !game.tune.noAssault && Math.random() < 0.45 ? WEAPONS.assault : WEAPONS.rifle; pay(w.price); b.primary = w;
+    else if ((mode === 'full' && m() >= 2700) || (mode === 'force' && m() >= 2700 + 650)) {
+      // 守方六成拿卡賓槍（便宜一點、比較準），攻方拿步槍、四成五拿突擊步槍；錢只夠便宜的那把（2700）就拿便宜的
+      const poor = m() < 2900 + (mode === 'force' ? 650 : 0), w = poor ? (role === 'def' ? WEAPONS.carbine : WEAPONS.assault) : role === 'def' && !game.tune.noCarbine && Math.random() < 0.6 ? WEAPONS.carbine : role === 'atk' && !game.tune.noAssault && Math.random() < 0.45 ? WEAPONS.assault : WEAPONS.rifle; pay(w.price); b.primary = w;
     }
     else if (m() >= 1250) { const w = hasTrait(b, 'entry') || Math.random() < 0.3 ? WEAPONS.shotgun : WEAPONS.smg; if (m() >= w.price) { pay(w.price); b.primary = w; } }
     else if (mode === 'half' && !b.secondary && m() >= 700 && Math.random() < 0.6) { pay(700); b.secondary = WEAPONS.deagle; }
@@ -6732,9 +6732,9 @@ for (const [id, t] of [['rFollow', 'follow'], ['rA', 'A'], ['rB', 'B'], ['rHold'
 onTap($('rX'), closeRadio);
 
 /* ===== 64-econ：經濟——開局 800、上限 16000；擊殺獎金看武器；回合勝 3250（炸掉或拆掉 3500）、敗方連敗補助 1400 起每次 +500
-   攻方裝了炸彈但輸了每人多 800；裝彈、拆彈的人自己 +300。回合開始的準備時間（加開打後 20 秒內、在出生區）可以買東西。
+   攻方裝了炸彈但輸了每人多 300（原本 800，攻方輸了也很快又能全買）；裝彈、拆彈的人自己 +300。回合開始的準備時間（加開打後 20 秒內、在出生區）可以買東西。
    練習模式：隨時能買、不花錢。 */
-const ECON = { start: 800, max: 16000, win: 3250, winBomb: 3500, loss: [1400, 1900, 2400, 2900, 3400], plantBonus: 800, plant: 300, defuse: 300, buyLive: 20 };
+const ECON = { start: 800, max: 16000, win: 3250, winBomb: 3500, loss: [1400, 1900, 2400, 2900, 3400], plantBonus: 300, plant: 300, defuse: 300, buyLive: 20 };
 // 可以買的東西（armor：防彈衣 650；防彈衣＋頭盔 1000，已有防彈衣只要 350；kit：拆彈器只有守方能買）
 const SHOP = [
   { id: 'smg', cat: '主武器', w: WEAPONS.smg }, { id: 'shotgun', cat: '主武器', w: WEAPONS.shotgun },
