@@ -40,14 +40,14 @@ def facet(x, y, z):                                                             
     return np.maximum(np.maximum(up, lo), waist)
 
 
-LOOP_O = [(0.1640, -0.0300), (0.1240, -0.1210), (0.1060, -0.1460), (-0.0180, -0.1495), (-0.0300, -0.1300), (0.0300, -0.0300)]
+LOOP_O = [(0.1640, -0.0300), (0.1240, -0.1210), (0.1060, -0.1460), (-0.0385, -0.1490), (-0.0318, -0.1310), (0.0300, -0.0300)]
 LOOP_I = [(0.1390, -0.0420), (0.1080, -0.1130), (0.0920, -0.1335), (-0.0500, -0.1335), (-0.0500, -0.0420)]
 
 
 def grip_f(x, y, z):
     lx, u, w = PG.local(x, y, z); h = 0.0150 - 0.0012 * np.sin(np.clip(w / 0.10, 0, 1) * math.pi)
-    P = grip_f.P; return np.maximum(S.extrude(S.poly2d(u, w, P), lx, h, 0.0088), -(w + 0.004))
-grip_f.P = S.fillet([(0.0250, -0.0060), (0.0232, 0.0200), (0.0252, 0.0400), (0.0226, 0.0640), (0.0240, 0.1000), (0.0230, 0.1120), (-0.0210, 0.1120), (-0.0225, 0.0900), (-0.0250, 0.0500), (-0.0235, 0.0220), (-0.0330, 0.0050), (-0.0360, -0.0060)],
+    P = grip_f.P; return np.maximum(np.maximum(S.extrude(S.poly2d(u, w, P), lx, h, 0.0088), -(w + 0.004)), -0.1440 - z)
+grip_f.P = S.fillet([(0.0250, -0.0060), (0.0232, 0.0200), (0.0252, 0.0400), (0.0226, 0.0640), (0.0240, 0.1000), (0.0240, 0.1300), (-0.0212, 0.1300), (-0.0220, 0.0900), (-0.0250, 0.0500), (-0.0235, 0.0220), (-0.0330, 0.0050), (-0.0360, -0.0060)],
                     [0.001, 0.014, 0.012, 0.014, 0.01, 0.004, 0.006, 0.03, 0.04, 0.014, 0.010, 0.001], 10)
 
 BR_O = [(-0.0520, 0.0200), (-0.0300, 0.0600), (-0.0160, 0.0905), (0.0060, 0.0985), (0.1400, 0.0985), (0.1610, 0.0900), (0.2140, 0.0300), (0.2140, 0.0200)]
@@ -65,8 +65,11 @@ VENT = [(0.1760 + 0.0190 * k) for k in range(4)]
 
 def build_body():
     shell = S.I(S.prism(BODY, 'yz', -0.030, 0.030, r=0.0022), facet)
-    loop = S.D(yz(LOOP_O, [0, 0.020, 0.018, 0.012, 0.01, 0], -0.0098, 0.0098, 0.0040, 8), yz(LOOP_I, [0.010, 0.030, 0.014, 0.002, 0.002], -0.05, 0.05, 0, 8))
-    f = S.SU(0.0090, shell, loop); f = S.SU(0.0070, f, grip_f); f = S.SU(0.0060, f, bridge)
+    lo = S.fillet(LOOP_O, [0, 0.020, 0.018, 0.004, 0.004, 0], 8); far = lambda g, a, b: near(g, a, b, 0.012)
+    def loopw(x, y, z):                                                                                    # strap that widens into a foot under the grip
+        t = np.clip((0.0480 - y) / 0.0500, 0, 1) * (z < -0.09); return S.extrude(S.poly2d(y, z, lo), x, 0.0098 + 0.0054 * t * t * (3 - 2 * t), 0.0040)
+    loop = S.D(loopw, yz(LOOP_I, [0.010, 0.030, 0.014, 0.002, 0.002], -0.05, 0.05, 0, 8))
+    f = S.SU(0.0090, shell, far(loop, (-0.02, -0.045, -0.155), (0.02, 0.17, -0.02))); f = S.SU(0.0040, f, far(grip_f, (-0.02, -0.05, -0.15), (0.02, 0.06, -0.02))); f = S.SU(0.0060, f, far(bridge, (-0.022, -0.055, 0.015), (0.022, 0.22, 0.102)))
     well = S.boxr(-0.0186, 0.0186, -0.1730, -0.0960, -0.0690, -0.0500, r=0.0030); f = S.SU(0.0040, f, well)
     # raised shoulder rib that runs down the flank and kicks up behind the port: gives the side a drawn line
     for sx in (-1, 1):
@@ -92,6 +95,8 @@ def build_body():
         cuts.append(S.cyl((sx * 0.0215, -0.0660, 0.0060), (sx * 0.05, -0.0660, 0.0060), 0.0048)); cuts.append(S.cyl((sx * 0.0215, 0.1360, -0.0220), (sx * 0.05, 0.1360, -0.0220), 0.0048))     # push-pin seats
     # moulding seam of the clamshell body, the upper-shell joint and the fore-end cap joint
     cuts.append(near(lambda x, y, z: np.maximum(np.maximum(np.abs(z - 0.0178 - 0.10 * np.clip(y - 0.13, 0, 0.09)) - 0.00045, BW - 0.0035 - np.abs(x)), np.abs(y - 0.0560) - 0.0800), (-0.03, -0.03, 0.010), (0.03, 0.14, 0.03)))
+    cuts.append(near(lambda x, y, z: np.maximum(np.maximum(np.abs(z + 0.0122) - 0.00055, BW - 0.0050 - np.abs(x)), np.abs(y - 0.1900) - 0.0600), (-0.03, 0.12, -0.016), (0.03, 0.26, -0.008)))      # upper / lower shell joint, fore-end
+    cuts.append(near(lambda x, y, z: np.maximum(np.maximum(np.abs(y + 0.1860) - 0.00055, z + 0.0285), -(shell(x, y, z) + 0.0009)), (-0.03, -0.19, -0.07), (0.03, -0.18, -0.02)))
     for sx in (-1, 1):
         cuts.append(near(S.cyl((sx * 0.0195, -0.2140, 0.0095), (sx * 0.05, -0.2140, 0.0095), 0.0050), (-0.05, -0.22, 0.004), (0.05, -0.208, 0.015)))                         # sling socket
         for y0, z0 in ((0.0850, -0.0225), (-0.0200, -0.0320), (0.2300, 0.0080)): cuts.append(near(S.cyl((sx * 0.0205, y0, z0), (sx * 0.05, y0, z0), 0.0034), (-0.05, y0 - 0.004, z0 - 0.004), (0.05, y0 + 0.004, z0 + 0.004)))
@@ -101,7 +106,7 @@ def build_body():
 
 def body_attr(V):                                                                                          # moulded stipple: grip flanks + straps, fore-end lower half, bridge underside
     x, y, z = V.T; lx, u, w = PG.local(x, y, z); c = lambda a: np.clip(a, 0, 1)
-    g = c(-S.rrect2d(u, w, 0.0, 0.0560, 0.0300, 0.0400, 0.0060) / 0.0006) * (w > 0.012)
+    g = c(-S.rrect2d(u, w, -0.0020, 0.0520, 0.0215, 0.0355, 0.0060) / 0.0012)
     f = c(-S.rrect2d(y, z, 0.0, 0.0, 0.001, 0.001, 0.0005) / 0.0006) * 0
     return {'stip': np.maximum(g, f).astype(np.float32)}
 
@@ -243,7 +248,7 @@ def mag_uv(y, z):
     return np.where(up_, MZ0 - z, MR * ang), np.where(up_, y - MYC, MR - rho)
 
 
-WIN = lambda s, u: S.rrect2d(s, u, 0.0820, 0.0060, 0.0500, 0.0052, 0.0050)                                   # long witness window
+WIN = lambda s, u: S.rrect2d(s, u, 0.0850, 0.0035, 0.0500, 0.0190, 0.0050)                                   # long witness window
 
 
 def build_mag():
@@ -259,18 +264,19 @@ def build_mag():
     f = S.SU(0.0012, body, bands); f = S.SU(0.0008, f, frame); f = S.SU(0.0010, f, plate)
     def cav(x, y, z): return S.extrude(S.rrect2d(x, y, 0.0, MYC, MHX - 0.0020, MHY - 0.0022, 0.0025), z + 0.0200, 0.0110)
     def win(x, y, z):
-        s, u = mag_uv(y, z); return np.maximum(WIN(s, u), (MHX - 0.0014) - np.abs(x))
-    def grip(x, y, z):
-        s, u = mag_uv(y, z); return np.maximum(np.maximum(np.abs(np.abs(s - MS - 0.0015) - 0.0022) - 0.0005, 0.02 - np.abs(u)), -1)
-    return S.SD(0.0005, f, cav, win)
+        s, u = mag_uv(y, z); return np.maximum(WIN(s, u), 0.004 - np.abs(x))
+    def inner(x, y, z):
+        s, u = mag_uv(y, z); return S.extrude(S.rrect2d(x, u, 0.0, 0.0, MHX - 0.0019, MHY - 0.0020, 0.0025), s - 0.0820, 0.0600, 0.001)
+    return S.SD(0.0005, f, cav, inner, win)
 
 
-def window(bm_tinted):                                                                                     # smoked strip with the cartridge stack showing through
-    def f(x, y, z):
-        s, u = mag_uv(y, z); d = np.maximum(WIN(s, u) - 0.0004, np.abs(np.abs(x) - (MHX - 0.0016)) - 0.0005)
-        q = s / 0.0088; k = np.round(q); r = np.abs(s - k * 0.0088)
-        return d if bm_tinted == 'strip' else np.maximum(np.maximum(np.hypot(r, (np.abs(x) - (MHX - 0.0046))) - 0.0040, WIN(s, u) + 0.0002), -1)
-    return lambda: f
+def window_glass(bm):                                                                                      # smoked pane (flat), hero only
+    def at(s, u):
+        a = s / MR; return CY - (MR - u) * math.cos(a), MZ0 - (MR - u) * math.sin(a)
+    for sx in (-1, 1):
+        for d in (0.0008, 0.0016):
+            for k in range(12):
+                s0, s1 = 0.0345 + 0.1010 * k / 12, 0.0345 + 0.1010 * (k + 1) / 12; bm.faces.new([bm.verts.new((sx * (MHX - d), *at(s, u))) for s, u in ((s0, -0.0160), (s0, 0.0230), (s1, 0.0230), (s1, -0.0160))])
 
 
 CASE = [(0.0, 0.0), (0.0048, 0.0), (0.0052, 0.0005), (0.0052, 0.0011), (0.0044, 0.0014), (0.0044, 0.0021), (0.0052, 0.0028), (0.0047, 0.0350), (0.0034, 0.0375), (0.0034, 0.0425)]
@@ -280,6 +286,9 @@ BUL = [(0.0035, 0.0420), (0.0035, 0.0470), (0.0028, 0.0530), (0.0012, 0.0575), (
 def rounds(prof, n):
     def b(bm):
         for x, z in ((-0.0030, -0.0180), (0.0038, -0.0262)): ML.lathe(bm, prof, n, M=Matrix.Translation((x, MYC - 0.0280, z)), cap0=False, cap1=False)
+        for k in range(14):                                                                                # staggered column behind the windows
+            a = (0.0330 + 0.0077 * k) / MR; c = (0.0, CY - MR * math.cos(a), MZ0 - MR * math.sin(a))
+            ML.lathe(bm, prof, n, M=Matrix.Translation(c) @ Matrix.Rotation(a, 4, 'X') @ Matrix.Translation((0.0040 if k % 2 else -0.0040, -0.0275, 0)), cap0=False, cap1=False)
     return b
 
 
@@ -306,15 +315,15 @@ PARTS = {
     'G_GasBlock': dict(f=build_gasblock, mat='steelP', bmin=(-0.0145, 0.2610, -0.0120), bmax=(0.0145, 0.3000, 0.0250), h=0.00020, tris=60000),
     'G_Muzzle': dict(f=build_muzzle, mat='steelP', bmin=(-0.0145, 0.3690, -0.0145), bmax=(0.0145, 0.4310, 0.0145), h=0.00018, tris=80000),
     'G_Handle': dict(f=build_handle, mat='steelBlk', bmin=(-0.0510, 0.1980, 0.0110), bmax=(-0.0110, 0.2240, 0.0270), h=0.00016, tris=40000, bolt=True),
-    'G_BoltCarrier': dict(f=build_bolt, mat='carrier', bmin=(-0.0125, -0.1630, -0.0100), bmax=(0.0145, -0.0840, 0.0120), h=0.00024, tris=40000),
-    'G_Steel': dict(f=build_steel, mat='steelBlk', bmin=(-0.0245, -0.2200, -0.0950), bmax=(0.0350, 0.1420, 0.0190), h=0.00026, tris=70000),
+    'G_BoltCarrier': dict(f=build_bolt, mat='boltst', bmin=(-0.0125, -0.1630, -0.0100), bmax=(0.0145, -0.0840, 0.0120), h=0.00024, tris=40000),
+    'G_Steel': dict(f=build_steel, mat='portst', bmin=(-0.0245, -0.2200, -0.0950), bmax=(0.0350, 0.1420, 0.0190), h=0.00026, tris=70000),
     'G_Selector': dict(f=build_selector, mat='steelBlk', bmin=(-0.0280, 0.0220, -0.0300), bmax=(0.0280, 0.0550, -0.0160), h=0.00018, tris=30000),
     'G_ForeGrip': dict(f=build_foregrip, mat='poly', bmin=(-0.0165, VGY - 0.0270, -0.1305), bmax=(0.0165, VGY + 0.0250, -0.0320), h=0.00024, tris=90000),
     'G_Trigger': SM.PARTS['G_Trigger'],
     'G_Magazine': dict(f=build_mag, mat='magpoly', bmin=(-0.0165, -0.1740, -0.2150), bmax=(0.0165, -0.0720, -0.0100), h=0.00030, tris=190000, mag=True),
-    'G_MagWindow': dict(f=window('strip'), mat='smoke', bmin=(-0.0128, -0.1480, -0.1860), bmax=(0.0128, -0.0900, -0.0700), h=0.00020, tris=16000, mag=True),
-    'G_MagCases': dict(mesh=rounds(CASE, 20), mat='brass', sharp=40, mag=True),
-    'G_MagBullets': dict(mesh=rounds(BUL, 16), mat='copper', sharp=60, mag=True),
+    'G_MagGlass': dict(mesh=window_glass, mat='smokeglass', sharp=80, mag=True),
+    'G_MagCases': dict(mesh=rounds(CASE, 20), mat='brassS', sharp=40, mag=True),
+    'G_MagBullets': dict(mesh=rounds(BUL, 16), mat='copperS', sharp=60, mag=True),
     'G_Screws': dict(mesh=screws, mat='steelBlk', sharp=50),
     'G_BoreDark': dict(mesh=lambda bm: ML.cyl(bm, (0, 0.3880, 0), (0, 0.3885, 0), 0.0077, 24), mat='bore'),
 }

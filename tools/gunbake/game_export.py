@@ -23,7 +23,7 @@ def opt(k, d):
     return A[A.index(k) + 1] if k in A else d
 AO_SPP = int(opt('--samples-ao', 16)); EMIT_SPP = int(opt('--spp', 2))
 
-SKIP = {'G_Rifling', 'G_LensRear', 'G_LensFront', 'G_Dot'}                    # never part of the baked body
+SKIP = {'G_Rifling', 'G_LensRear', 'G_LensFront', 'G_Dot', 'G_MagGlass'}                    # never part of the baked body
 LOW_IMPORT = {'G_Slide': 2.2, 'G_GripPanels': 1.4, 'G_BCG': 0.5, 'G_Bolt': 3.0, 'G_Magazine': 1.6, 'G_OpticInner': 0.2, 'G_BoreDark': 0.2, 'G_CoverSpring': 0.3, 'G_HingeRod': 0.3, 'G_HingeClip': 0.2,
               'G_MagPrimers': 0.3, 'G_MagFollower': 0.3, 'G_Washer': 0.4, 'G_StockQDInserts': 0.4, 'G_HGQDInserts': 0.5,
               'G_Upper': 1.6, 'G_Lower': 1.6, 'G_Handguard': 1.4, 'G_OpticBody': 1.4, 'G_Mount': 1.2, 'G_Muzzle': 1.3, 'G_Magazine': 1.3,

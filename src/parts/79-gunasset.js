@@ -23,7 +23,7 @@ const GA_GUNS = {
   // 虎賁突擊步槍：機械瞄具（方缺口照門＋罩框準星，開鏡不往上抬）；bolt 節點＝槍機＋右側拉機柄，每發跟著往後 75 mm；彈匣繞前卡榫往前轉著卸（rock）
   assault: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.048, -0.44], muzzle: 0.608, sight: [0.0465, 0.2000], oldMz: [0, 0.018, -0.92], adsZ: -0.23, adsSq: 0.27, adsTilt: 0, dotCol: 0xe6dfc0, charge: 0.075, rock: [0.165, -0.028, 0.62], bright: 1.15 },
   // 玄武無托步槍：內建 1.5 倍瞄具（鏡筒長，開鏡時前後壓短才看得寬）；bolt 節點＝左前方的拉機柄，平常不動、打光換彈才拉（still）
-  bullpup: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.110, -0.271], muzzle: 0.430, sight: [0.0790, 0.1440], oldMz: [0, 0.018, -0.604], adsZ: -0.20, adsSq: 0.5, dotCol: 0xffa02a, charge: 0.068, still: true, bright: 1.25, botDz: -0.03 },
+  bullpup: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.110, -0.271], muzzle: 0.430, sight: [0.0790, 0.1440], oldMz: [0, 0.018, -0.604], adsZ: -0.20, adsSq: 0.2, dotCol: 0xffa02a, charge: 0.068, still: true, flashZ: true, bright: 1.5, botDz: -0.03 },
   // 磐式輕機槍：bolt 之外的獨立節點——cover（上蓋，繞前面的鉸鏈掀開）、belt（一發子彈＋鏈節，沿 path 排成彈鏈，每發往前走一格、剩幾發就只剩幾節）
   lmg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.082, -0.46], muzzle: 0.705, sight: [0.0718, 0.0600], oldMz: [0, 0.018, -1.01],
     hip: [0.19, -0.205, -0.47], adsZ: -0.25, bright: 1.45, botDz: 0.05, botLeft: [-0.005, -0.082, -0.40], cover: { y: 0.2400, z: 0.0205, open: 1.2 },
@@ -54,13 +54,13 @@ const GA_RACK_P = [0.10, 0.80, 0, -0.02, 0.05, -0.13];
 const GA_GRAB = {
   rifle: { kind: 'side', d: [0.012, 0], rack: { at: [-0.012, 0.022, 0.012], back: 0.06 } }, carbine: { kind: 'side', d: [0.012, 0], rack: { at: [-0.012, 0.022, 0.012], back: 0.06 } },
   smg: { kind: 'side', d: [0.03, 0], rack: { at: [-0.032, 0.006, -0.150], back: 0.055, front: true, rig: [0.05, 0.45, -0.12, -0.04, 0.02, -0.17] } }, assault: { kind: 'side', d: [0.02, 0], rack: { hand: 'right', at: [0.040, 0.0085, -0.153] } },
-  bullpup: { kind: 'side', d: [0.02, 0], rack: { at: [-0.040, 0.019, -0.216], back: 0.068, chg: true, front: true, rig: [0.05, 0.45, -0.12, -0.04, 0.02, -0.17] } },
+  bullpup: { kind: 'side', d: [0.02, 0], frame: [0.59, 0.47, -0.57, 0, 0.23, -0.31], rack: { at: [-0.040, 0.019, -0.216], back: 0.068, chg: true, front: true, rig: [0.05, 0.45, -0.12, -0.04, 0.02, -0.17] } },
   sniper: { kind: 'under', d: [0, 0] }, shotgun: { kind: 'under', d: [0.004, 0.01] },
   pistol: { kind: 'under', d: [0, 0.012], rack: { at: [0, 0.020, -0.012], back: 0.03, over: true, rig: GA_RACK_P } }, deagle: { kind: 'under', d: [0, 0.012], rack: { at: [0, 0.025, -0.012], back: 0.038, over: true, rig: GA_RACK_P } },
 };
 const GA_MAG_FRAME = { long: [0.44, 0.12, -0.52, -0.02, 0.12, -0.11], pistol: [0.5, 0.3, -0.5, -0.02, 0.1, -0.08] };   // 換彈時整把槍的姿勢：轉 x、y、z，移 x、y、z
 const GA_RACK_C = [[-6, 22, 18, -6], [46, 62, 38, 0], [50, 64, 40, 0], [55, 66, 40, 0], [59, 68, 40, 0]];
-const GA_RACK_RIG = [0.05, 0.55, -0.07, -0.10, 0.04, -0.26];   // 拉槍機時整把槍再轉、移多少（rack.rig 可以每把各自寫）
+const GA_RACK_RIG = [0.05, 0.55, -0.07, -0.10, 0.04, -0.26];   // 拉槍機時整把槍再轉、移多少（rack.rig 可以每把各自寫；換彈匣時的 GA_MAG_FRAME 也可以用 frame 每把各自寫）
 function gaGrabPoses(kind, geo) {   // geo：彈匣的幾何（還是真實尺寸的槍座標）
   const G = GA_GRAB[kind]; if (!G) return null;
   geo.computeBoundingBox(); const b = geo.boundingBox, a = geo.attributes.position.array; let z = 0, n = 0;
@@ -69,7 +69,7 @@ function gaGrabPoses(kind, geo) {   // geo：彈匣的幾何（還是真實尺�
   const side = { w: [-0.058, y0 + 0.034, z + 0.066], f: [0.26, 0.10, -0.96], n: [-0.96, 0.02, -0.26], e: [-0.42, -0.80, 0.42], c: [[-5, 18, 15, -8], [52, 62, 38, 0], [55, 64, 40, 0], [58, 66, 40, 0], [60, 66, 40, 0]] };
   const under = { w: [-0.012, y0 - 0.026, z + 0.074], f: [0.12, 0.10, -0.98], n: [-0.10, -0.99, -0.10], e: [-0.32, -0.88, 0.36], c: [[0, 15, 10, 10], [38, 42, 28, 0], [40, 45, 30, 0], [42, 46, 30, 0], [44, 48, 30, 0]] };
   const palm = { w: [-0.030, b.min.y - 0.030, z + 0.070], f: [0.25, 0.08, -0.96], n: [-0.10, -0.99, -0.10], e: [-0.35, -0.85, 0.40], c: [[0, 5, 5, 20], [12, 14, 10, 0], [12, 14, 10, 0], [13, 15, 10, 0], [15, 16, 10, 0]] };
-  o.hold = G.kind === 'side' ? side : under; o.palm = palm;
+  o.hold = G.kind === 'side' ? side : under; o.palm = palm; o.frame = G.frame;
   if (G.rack) {
     const [x, y, zz] = G.rack.at; o.rack = G.rack;
     o.pull = G.rack.hand === 'right' ? { w: [x + 0.050, y + 0.038, zz + 0.088], f: [-0.40, -0.18, -0.90], n: [0.62, 0.76, -0.16], e: [0.45, -0.55, 0.70], c: [[10, 25, 20, 10], [48, 62, 40, 0], [52, 66, 42, 0], [62, 72, 45, 0], [68, 76, 45, 0]] }
@@ -318,7 +318,7 @@ function gaInstallFP(kind, fp) {
   VMODELS[kind] = g; gunRig.remove(old);
   if (gun === old) { gun = g; g.visible = true; g.add(flash); flash.position.copy(muzzle); }
   // 開鏡：瞄點（紅點／全像環）對到畫面中心（開鏡時槍會往上抬 0.05 弧度，一起算進去）
-  const a = C.adsTilt ?? 0.05, dotY = GA_CT.y + C.sight[0] * GA_CS, dotZ = GA_CT.z - C.sight[1] * GA_CS; g.userData.adsTilt = a; g.userData.adsSq = C.adsSq;
+  const a = C.adsTilt ?? 0.05, dotY = GA_CT.y + C.sight[0] * GA_CS, dotZ = GA_CT.z - C.sight[1] * GA_CS; g.userData.adsTilt = a; g.userData.adsSq = C.adsSq; g.userData.flashZ = C.flashZ;
   VM_POS[kind] = [C.hip ? new V3(...C.hip) : VM_POS[kind][0], new V3(0, -(dotY * Math.cos(a) - dotZ * Math.sin(a)), C.adsZ || -0.27)];
   if (window.ARMORY_READY) { applyStickers(g); if (ARM.open) armPreviewPrep(); }
   GUNASSET.guns[kind] = Object.assign(GUNASSET.guns[kind] || {}, { tris }); if (kind === 'rifle') GUNASSET.tris.fp = tris;
