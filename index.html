@@ -621,7 +621,7 @@ try { const raw = localStorage.getItem('strike.settings'); if (raw) Object.assig
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* iPhone 不支援震動 */ } }
 function saveSettings() { try { localStorage.setItem('strike.settings', JSON.stringify(S)); } catch (e) { /* 存不了也照玩 */ } }
 // 畫質：渲染解析度上限（設計筆記：預設 1.5 倍，省電 1 倍）
-const BUILD = '20261223-0801';   // 建置時換成日期時間
+const BUILD = '20261223-0815';   // 建置時換成日期時間
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
 // 自動：手機從「標準」開始、電腦從「清晰」開始，太卡就自動往下降（見 90-main 的 autoQuality）
 
@@ -730,7 +730,7 @@ const MAPS = {
   },
   // ---------- 2. 正午舊城：石板路的老市集、鐘樓廣場 ----------
   market: {
-    wing: { site: 'A', edge: 1.5 },   // 2 對 2：用哪一點、守點反應係數（模擬調過）
+    wing: { site: 'A', edge: 1.2 },   // 2 對 2：用哪一點、守點反應係數：1.5 時攻方 64%、1.2 時 54%、0.9 時 51%（各 40 場）
     // 武器點 [x, z, 角度]：前兩個是中路爭奪點（對戰用），其他模式全部用；兩隊走過去的距離見 test/pickup.py
     guns: [[1, 9.4, 0], [1, -8.6, 0], [-5, -11, 0.4], [5, 11, 0.4]],
     id: 'market', name: '正午舊城', sub: '正午・石板街、鐘樓、市集', floor: 'cobble', defEdge: 0.85,
