@@ -443,6 +443,7 @@ function updateViewmodel(dt, lookDX, lookDY) {
   mag.position.y = my; mag.visible = true; la.position.set(0, 0, 0);
   if (W.pickT > 0) { const g = Math.sin(clamp((1 - W.pickT / PICK_T) / 0.7, 0, 1) * Math.PI); la.position.set(0.05 * g, -0.03 * g, -0.13 * g); }
   gunRig.rotation.x += k * (gun.userData.adsTilt ?? 0.05);
+  gunRig.scale.z = lerp(1, gun.userData.adsSq || 1, k);   // 機械瞄具離眼睛遠的槍：開鏡時把槍前後壓短，照門才夠大、機匣不會擋半個畫面（瞄準線是平的，壓短不影響準度）
   gaArmUpdate(gun, dt, W.since < 0.2 && !W.reloadT);   // 烘焙的手：開槍時食指扣扳機
   // 手槍滑套（烘焙模型）：開槍後 0.03 秒退到底、0.07 秒回來；打空就停在後面，換彈插好彈匣才放回去
   const slide = gun.userData.slide;

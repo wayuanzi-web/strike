@@ -346,7 +346,7 @@ function updateArmoryPreview(dt) {
   if (!ARM.drag && ARM.auto) ARM.yaw = 1.57 + Math.sin(ARM.t * 0.5) * 0.55;   // 左右擺著看（掛飾、貼紙在左側）
   const asp = vmCam.aspect || 1.8;
   const small = ARM.gun === 'pistol' || ARM.gun === 'deagle', dz = -armFit(gun);
-  gunRig.position.set(dz * 0.42 * Math.min(1.6, asp / 1.8), small ? 0.08 : 0.06, dz); gunRig.rotation.set(ARM.pitch, ARM.yaw, 0);
+  gunRig.position.set(dz * 0.42 * Math.min(1.6, asp / 1.8), small ? 0.08 : 0.06, dz); gunRig.rotation.set(ARM.pitch, ARM.yaw, 0); gunRig.scale.z = 1;
   if (gun.userData.armC) gunRig.position.sub(_armC.copy(gun.userData.armC).applyEuler(gunRig.rotation));
   updateCharm(dt);
 }

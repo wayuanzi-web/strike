@@ -44,6 +44,10 @@ python3 m2sim.py 3 ghost market                               # 整場模擬（�
 
 磐式輕機槍（`lmg_fp.glb` 1.07 MB、`lmg_tp.glb` 0.18 MB）只能在地圖上撿：100 發彈鏈、備彈 200、約 750 發／分、走得慢舉得慢、連射後座會回穩、蹲著穩很多。模型多兩個獨立節點：`cover` 上蓋、`belt` 一發子彈＋鏈節（遊戲裡沿 `GA_GUNS.lmg.belt.path` 排成彈鏈，每發前進一格、快打完會變短），換彈 5.5 秒的時間軸在 `GA_BELT_TRACK`、左手姿勢在 `GA_LMG_POSE`。
 
+虎賁突擊步槍（`assault_fp.glb` 0.97 MB、`assault_tp.glb` 0.15 MB，商店 $2700）：攻方的另一把步槍——每發 40、500 發／分、後座大、跑動更不準，60 公尺戴頭盔爆頭也是一發。第一把有木頭的槍：`tools/gunbake/assault/gmat_a.py` 的 `wood()` 是程式畫的層壓木（一層層單板、膠線、木紋、毛孔、清漆、碰傷、磨到見底的邊）。機械瞄具、右側拉機柄（`bolt` 節點、每發跟著動）。
+
+換彈抓彈匣（所有有彈匣的槍共用，`79-gunasset` 的 `GA_GRAB`、`vmMagHands`）：抓的位置從模型的彈匣自己算，左手和彈匣用同一個剛體變換所以手指不會滑；`side` 從左側握、`under` 從底下托、`rack` 是打光後拉槍機（左手，或 `hand: right` 右手）；彈匣轉著卸的槍在 `GA_GUNS` 寫 `rock`。槍的傾斜角度在 `GA_MAG_FRAME`。看全部槍的換彈：`python3 test/reload_view.py TAG`；測試 `python3 test/assault.py`。
+
 地圖武器點（`src/parts/58-pickups.js`）：位置在 `20-map.js` 每張地圖的 `guns: [x, z, 角度]`，前兩點是兩隊等距的中路爭奪點。對戰／段位／2 對 2 每回合最多一把、手槍局沒有；死鬥／搶點／狂暴／練習每點隨機、25 秒重生；練槍場旁邊一把；軍備競賽、好友對戰、教學沒有。再加一把地圖槍要做的事：模型 `assets/guns/<id>_fp.glb`／`_tp.glb`、`79-gunasset` 的 `GA_GUNS`＋`GA_HANDS`、`55-weapon` 的 `WEAPONS`（寫 `pickup: true`）與 `VM_POS`、`40-scene` 簡單備用模型、`60-bots` 的 `BOT_GUNS`／`GRIP`、`59-human` 的 `HAND_T`、`58-pickups` 的 `PT_MATCH`／`PT_POOL`、`75-rage` 的 `RAGE_ARSENAL`、`79-armory` 的 `ARM_GUNS`。
 
 槍的模型用到才載：一開始只載手臂＋手上那把，接著全部第三人稱，其他第一人稱等閒下來一把一把載（開了省流量就只載用到的）；網址帶內容雜湊 `?v=`，沒改的模型跨版本沿用，離線快取少一個模型也裝得起來。

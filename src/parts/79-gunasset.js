@@ -21,7 +21,7 @@ const GA_GUNS = {
   shotgun: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.086, -0.548], muzzle: 0.650, sight: [0.0400, 0.0250], oldMz: [0, 0.032, -0.86], pump: 0.070,
     hip: [0.19, -0.182, -0.45], bright: 1.15, botDz: 0.04, botLeft: [-0.005, -0.086, -0.43] },   // 機器人：槍托抵肩、左手握近一點
   // 虎賁突擊步槍：機械瞄具（方缺口照門＋罩框準星，開鏡不往上抬）；bolt 節點＝槍機＋右側拉機柄，每發跟著往後 75 mm；彈匣繞前卡榫往前轉著卸（rock）
-  assault: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.048, -0.44], muzzle: 0.608, sight: [0.0465, 0.2000], oldMz: [0, 0.018, -0.92], adsZ: -0.13, adsTilt: 0, dotCol: 0xe6dfc0, charge: 0.075, rock: [0.165, -0.028, 0.62], bright: 1.15 },
+  assault: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.048, -0.44], muzzle: 0.608, sight: [0.0465, 0.2000], oldMz: [0, 0.018, -0.92], adsZ: -0.17, adsSq: 0.45, adsTilt: 0, dotCol: 0xe6dfc0, charge: 0.075, rock: [0.165, -0.028, 0.62], bright: 1.15 },
   // 磐式輕機槍：bolt 之外的獨立節點——cover（上蓋，繞前面的鉸鏈掀開）、belt（一發子彈＋鏈節，沿 path 排成彈鏈，每發往前走一格、剩幾發就只剩幾節）
   lmg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.082, -0.46], muzzle: 0.705, sight: [0.0718, 0.0600], oldMz: [0, 0.018, -1.01],
     hip: [0.19, -0.205, -0.47], adsZ: -0.25, bright: 1.45, botDz: 0.05, botLeft: [-0.005, -0.082, -0.40], cover: { y: 0.2400, z: 0.0205, open: 1.2 },
@@ -310,7 +310,7 @@ function gaInstallFP(kind, fp) {
   VMODELS[kind] = g; gunRig.remove(old);
   if (gun === old) { gun = g; g.visible = true; g.add(flash); flash.position.copy(muzzle); }
   // 開鏡：瞄點（紅點／全像環）對到畫面中心（開鏡時槍會往上抬 0.05 弧度，一起算進去）
-  const a = C.adsTilt ?? 0.05, dotY = GA_CT.y + C.sight[0] * GA_CS, dotZ = GA_CT.z - C.sight[1] * GA_CS; g.userData.adsTilt = a;
+  const a = C.adsTilt ?? 0.05, dotY = GA_CT.y + C.sight[0] * GA_CS, dotZ = GA_CT.z - C.sight[1] * GA_CS; g.userData.adsTilt = a; g.userData.adsSq = C.adsSq;
   VM_POS[kind] = [C.hip ? new V3(...C.hip) : VM_POS[kind][0], new V3(0, -(dotY * Math.cos(a) - dotZ * Math.sin(a)), C.adsZ || -0.27)];
   if (window.ARMORY_READY) { applyStickers(g); if (ARM.open) armPreviewPrep(); }
   GUNASSET.guns[kind] = Object.assign(GUNASSET.guns[kind] || {}, { tris }); if (kind === 'rifle') GUNASSET.tris.fp = tris;
