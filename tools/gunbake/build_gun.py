@@ -97,6 +97,7 @@ def mesh_part(name, spec):
     if spec.get('mag'): ob['mag_group'] = True
     if spec.get('fold'): ob['fold'] = True
     if spec.get('bolt'): ob['bolt'] = True
+    if spec.get('node'): ob['node'] = spec['node']      # extra game node (LMG: cover / belt / herobelt)
     if spec.get('hide'): ob.hide_render = True
     stats.append((name, sum(len(p.vertices) - 2 for p in ob.data.polygons)))
     return ob

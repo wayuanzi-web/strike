@@ -102,6 +102,19 @@ if '--viewset' in A and opt('--viewset', '') == 'shotgun':
         'stock':   (-35, 12, (0.0, -0.160, -0.050), 0.32, 100, 0.66),
         'sights':  (-95, 6, (0.0, 0.050, 0.035), 0.08, 100, 0.66),
     })
+if '--viewset' in A and opt('--viewset', '') == 'lmg':
+    VIEWS.update({
+        'right':   (0, 2, (0, 0.205, -0.050), 1.10, 100, 0.56),
+        'left':    (180, 3, (0, 0.205, -0.050), 1.10, 100, 0.56),
+        'q34f':    (36, 14, (0, 0.20, -0.045), 1.02, 95, 0.56),
+        'q34l':    (146, 20, (0, 0.20, -0.045), 1.02, 95, 0.56),
+        'feed':    (-146, 20, (0.0, 0.135, -0.018), 0.30, 100, 0.56),
+        'recv':    (30, 16, (0.0, 0.130, -0.005), 0.32, 100, 0.56),
+        'front':   (34, 12, (0.0, 0.500, -0.012), 0.46, 100, 0.56),
+        'optic':   (-128, 16, (0.0, 0.040, 0.050), 0.20, 100, 0.56),
+        'stock':   (-34, 14, (0.0, -0.160, -0.040), 0.36, 100, 0.56),
+        'open':    (-140, 30, (0.0, 0.140, 0.020), 0.34, 100, 0.56),
+    })
 FLOOR_Z = float(opt('--floorz', -0.200))
 
 
@@ -193,6 +206,11 @@ def main(view, out):
         Mf = Matrix.Translation(hp) @ Matrix.Rotation(math.radians(-float(opt('--foldang', 178))), 4, 'Z') @ Matrix.Translation(-hp)
         for o in col.objects:
             if o.get('fold'): o.matrix_world = Mf @ o.matrix_world
+    if view == 'open':   # LMG feed cover swung open about its front hinge
+        import spec as _sp
+        H = Vector((0, _sp.HNG[0], _sp.HNG[1])); Mo = Matrix.Translation(H) @ Matrix.Rotation(math.radians(-72), 4, 'X') @ Matrix.Translation(-H)
+        for o in col.objects:
+            if o.get('node') == 'cover': o.matrix_world = Mo @ o.matrix_world
     if '--pump' in A:   # shotgun: forend (bolt-tagged) racked back
         for o in col.objects:
             if o.get('bolt'): o.matrix_world = Matrix.Translation((0, -0.070, 0)) @ o.matrix_world
@@ -203,7 +221,7 @@ def main(view, out):
         Mb = Matrix.Translation((0, -0.080, 0)) @ Matrix.Rotation(math.radians(-60), 4, 'Y')
         for o in col.objects:
             if o.get('bolt'): o.matrix_world = Mb @ o.matrix_world
-    REST = view in ('right', 'q34f') and '--float' not in A
+    REST = view in ('right', 'q34f') and '--float' not in A and opt('--viewset', '') != 'lmg'
     if REST:     # rest the rifle on a matte surface: magazine floorplate + stock toe both touching the floor
         import numpy as np
         root = [o for o in col.objects if o.get('rifle_root')][0]
