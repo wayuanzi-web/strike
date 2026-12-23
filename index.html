@@ -621,7 +621,7 @@ try { const raw = localStorage.getItem('strike.settings'); if (raw) Object.assig
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* iPhone 不支援震動 */ } }
 function saveSettings() { try { localStorage.setItem('strike.settings', JSON.stringify(S)); } catch (e) { /* 存不了也照玩 */ } }
 // 畫質：渲染解析度上限（設計筆記：預設 1.5 倍，省電 1 倍）
-const BUILD = '20261223-0224';   // 建置時換成日期時間
+const BUILD = '20261223-0237';   // 建置時換成日期時間
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
 // 自動：手機從「標準」開始、電腦從「清晰」開始，太卡就自動往下降（見 90-main 的 autoQuality）
 
@@ -10003,7 +10003,7 @@ function startDuel(mapId, goal, iAmHost) {
   if (mapId && MAPS[mapId] && mapId !== MAP.id) { S.map = mapId; switchMap(mapId); }
   NET.goal = goal || 10; NET.myK = NET.theirK = 0; NET.buf = []; NET.lastQ = 0; NET.seq = 0;
   closeDuelUI();
-  game.mode = 'duel'; game.lastMode = 'duel'; leaveMode(); gainReset();
+  game.mode = 'duel'; game.lastMode = 'duel'; leaveMode(); gainReset(); clearDrops();   // 上一局留在地上、武器點上的槍清掉（好友對戰沒有武器點）
   setupBots('duel');
   const b = NET.remote = bots[0]; b.active = true; b.remote = true; b.team = 'B'; b.name = NET.peer; b.kills = b.deaths = 0;
   b.primary = WEAPONS.rifle; botArm(b); botSpawn(b, 0, 0); b.alive = false; b.g.visible = false; b.respawnT = Infinity;

@@ -88,9 +88,17 @@ async def main():
         if GUN == 'lmg':
             ok('7 輕機槍手感：約 750 發／分、長連射後座回穩、蹲著小很多', 690 <= r['stand']['rpm'] <= 790 and r['stand']['end'] < r['stand']['peak'] * 0.8 and r['crouch']['peak'] < r['stand']['peak'] * 0.6, r)
             ok('7b 換彈約 5.5 秒；剩 3 發彈鏈剩 3 節、打空 0 節、換好全滿；開鏡慢（>0.25 秒）', 5.4 <= r['reload'] <= 5.7 and r['belt3'] in (3, -1) and r['belt0'] in (0, -1) and r['beltFull'] in (9, -1) and r['ammo'][0] == 100 and r['ads'] > 0.25, r)
-        # 8 舊存檔、紀錄
-        r = await ev("""(G) => { const s = window.__strike; const st = s.STATS(); const before = JSON.stringify(st).length; return [before > 10, Object.keys(st).length]; }""", GUN)
-        ok('8 紀錄讀得到', r[0], r)
+        # 8 舊存檔（沒有輕機槍那時候的格式）讀得回來；用輕機槍擊殺記得進擊殺列、武器紀錄、存檔
+        await ev("""() => { localStorage.setItem('strike.stats', JSON.stringify({ v: 1, matches: 12, wins: 7, losses: 5, kills: 143, weapons: { 步槍: 90, 狙擊槍: 20 }, prog: { xp: 5200, ach: {}, skin: 'desert', charm: 'star', stk: 'none|gg|none', c: { kills: 143, sniper: 20, nade: 3 } } })); localStorage.setItem('strike.settings', JSON.stringify({ difficulty: 'normal', map: 'rail' })); }""")
+        await page.reload(); await page.wait_for_function('window.__strike', timeout=60000)
+        r = await ev("""(G) => { const s = window.__strike, st = s.STATS(), o = { load: [st.matches, st.kills, st.weapons['步槍'], st.prog && st.prog.xp, st.prog && st.prog.skin, s.getMap().id] }; s.game.manual = true; s.startGame('match'); s.startRound(); while (s.ROUND.phase === 'freeze') s.step(1/30); s.game.freezeBots = true;
+          s.giveWeapon(s.WEAPONS[G], true); const b = s.bots.find((x) => x.active && x.team === 'B' && x.alive); s.damageBot(b, 500, 'body', new s.THREE.Vector3(0, 0, 1), s.player, s.WEAPONS[G]);
+          o.feed = document.getElementById('feed') ? document.getElementById('feed').textContent : ''; o.skin = s.PAT_U.uPat.value; o.kills = s.player.kills; for (let i = 0; i < 5; i++) s.step(1/60); s.render();
+          for (const x of s.bots) if (x.active && x.team === 'B' && x.alive) s.damageBot(x, 500, 'body', new s.THREE.Vector3(0, 0, 1), s.player, s.WEAPONS[G]); s.ROUND.score.A = s.ROUND.winTo; s.ROUND.over = true; for (let i = 0; i < 60 * 8 && s.game.state !== 'over'; i++) s.step(1/60);
+          o.saved = JSON.parse(localStorage.getItem('strike.stats')).weapons; o.over = s.game.state; return o; }""", GUN)
+        short = {'lmg': '輕機槍'}.get(GUN, '')
+        ok('8 舊存檔（沒有這把槍時的格式）讀得回來：場數、擊殺、武器、經驗、塗裝、地圖', r['load'] == [12, 143, 90, 5200, 'desert', 'rail'], r['load'])
+        ok('8b 用這把擊殺：擊殺列有名字、打完寫進生涯的武器紀錄、舊紀錄還在', short in r['feed'] and r['kills'] == 1 and r['saved'].get(short, 0) >= 5 and r['saved'].get('步槍') == 90, [r['feed'][:40], r['kills'], r['saved'], r['over']])
         errs = [e for e in errors if '404' not in e]; ok('9 沒有錯誤', not errs, errs[:5])
         await browser.close()
     print(f'{sum(res)}/{len(res)} PASS'); print('ERRORS', errs[:5])

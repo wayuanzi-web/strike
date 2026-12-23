@@ -170,7 +170,7 @@ function startDuel(mapId, goal, iAmHost) {
   if (mapId && MAPS[mapId] && mapId !== MAP.id) { S.map = mapId; switchMap(mapId); }
   NET.goal = goal || 10; NET.myK = NET.theirK = 0; NET.buf = []; NET.lastQ = 0; NET.seq = 0;
   closeDuelUI();
-  game.mode = 'duel'; game.lastMode = 'duel'; leaveMode(); gainReset();
+  game.mode = 'duel'; game.lastMode = 'duel'; leaveMode(); gainReset(); clearDrops();   // 上一局留在地上、武器點上的槍清掉（好友對戰沒有武器點）
   setupBots('duel');
   const b = NET.remote = bots[0]; b.active = true; b.remote = true; b.team = 'B'; b.name = NET.peer; b.kills = b.deaths = 0;
   b.primary = WEAPONS.rifle; botArm(b); botSpawn(b, 0, 0); b.alive = false; b.g.visible = false; b.respawnT = Infinity;
