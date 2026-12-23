@@ -20,7 +20,7 @@ const MAPS = {
     wing: { site: 'A', edge: 0.9 },   // 2 對 2：用哪一點、守點反應係數（模擬調過）
     // 武器點 [x, z, 角度]：前兩個是中路爭奪點（對戰用），其他模式全部用；兩隊走過去的距離見 test/pickup.py
     guns: [[1, 17, 0.2], [-1, -19, -0.15], [-15, -10.6, 0], [14, -10.6, 0]],
-    id: 'dawn', name: '曙光倉區', sub: '破曉・倉庫與貨櫃場', floor: 'floor',
+    id: 'dawn', name: '曙光倉區', sub: '破曉・倉庫與貨櫃場', floor: 'floor', defEdge: 1.12,   // 守點反應係數：1.0 時攻方 35–39%（各 10 場），調慢守方
     theme: { sun: [0.82, 0.22, 0.28], sunColor: '#ffc792', sunI: 2.5, hemi: ['#c4d0ea', '#8a6e56', 1.45], fog: ['#d9c2b0', 45, 190], exposure: 1.0,
       sky: { zen: '#3f6fa6', mid: '#a9bad6', hor: '#ffc79a', low: '#6b6168', warm: '#ffdba8' }, skyline: 'industrial', skyTop: '#a7a2ad', skyBot: '#6b6772', amb: 'harbor' },
     build() {
@@ -135,7 +135,7 @@ const MAPS = {
     wing: { site: 'B', edge: 0.71 },   // 2 對 2：用哪一點、守點反應係數（模擬調過）
     // 武器點 [x, z, 角度]：前兩個是中路爭奪點（對戰用），其他模式全部用；兩隊走過去的距離見 test/pickup.py
     guns: [[-3, 11, 0.1], [-3, -11, -0.1], [-7, 9.5, 1.4], [0, -10.5, 1.4]],
-    id: 'rail', name: '黃昏鐵道', sub: '黃昏・調車場與月台', floor: 'gravel', defEdge: 0.76,
+    id: 'rail', name: '黃昏鐵道', sub: '黃昏・調車場與月台', floor: 'gravel', defEdge: 0.8,
     theme: { sun: [-0.84, 0.3, -0.34], sunColor: '#ffa468', sunI: 2.9, hemi: ['#a99fd0', '#8a6a56', 1.75], fog: ['#b98f8a', 55, 230], exposure: 1.12,
       sky: { zen: '#2b2f6a', mid: '#8a6fa8', hor: '#ff9a6a', low: '#4a3a44', warm: '#ffb070' }, skyline: 'rail', skyTop: '#5d5068', skyBot: '#3a3142', amb: 'rail' },
     build() {
