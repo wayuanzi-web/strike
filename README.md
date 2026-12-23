@@ -41,4 +41,12 @@ python3 m2sim.py 3 ghost market                               # 整場模擬（�
 槍的美術模型（步槍「曙七」、嵐式卡賓槍、鷲式狙擊槍、蜂式衝鋒槍、隼式手槍、雷式重手槍、犀式霰彈槍——泵動護木是獨立節點，每發之後往後拉 70 mm 再推回）：Blender 做真實尺寸的母模，烘成兩個 LOD 放在 `assets/guns/`（`rifle_fp.glb` 第一人稱約 2.2 萬三角形、2048 WebP 貼圖、1.3 MB；`rifle_tp.glb` 機器人手上與地上約 3,100 三角形、512 貼圖、0.19 MB；頂點量化），由 `src/parts/79-gunasset.js` 讀（自帶極簡 GLB 讀取器、不用另外載函式庫）；讀不到（例如 Artifact 單頁版）就用原本程式畫的槍。烘焙流程在 `tools/gunbake/`（`game_export.py`：減面、UV、從母模烘底色／法線／ORM、匯出 GLB；`glb_repack.py`：貼圖轉 WebP、遊戲距離調暗磨損、頂點量化）。測試：`python3 test/gun_asset.py`（大小、載入、繪製次數、截圖）、`python3 test/gun_armory.py`（塗裝、貼紙）。
 
 第一人稱的手臂（`assets/guns/arms.glb`，0.46 MB）：MakeHuman（CC0）的前臂＋手，做成戰術手套（手背尼龍、掌心合成皮、指節橡膠護片、手指接縫與縫線、魔鬼氈腕帶）和 OCP 色系迷彩袖子（皺褶、捲起來的袖口），約 6 千三角形、1024 WebP 貼圖、17 根骨頭蒙皮；只存右手，左手在遊戲裡鏡射。每把槍在 `79-gunasset.js` 的 `GA_HANDS` 擺姿勢（手腕位置、手的方向、手肘方向、五指各三節的彎曲），右手食指平常貼著機匣、開槍時扣扳機；手榴彈也換成同一雙手。載不到就用原本程式畫的手。製作流程在 `tools/armbake/`（`arm_extract.py` 取 MakeHuman 前臂與手 → `arm_blend.py` 手套與袖子的形狀、UV、AO → `arm_paint.py` 程式畫貼圖 → `arm_glb.py` 寫 GLB；`arm_hero.py` 特寫算圖）。擺姿勢檢查：`python3 test/arm_view.py TAG GUN [hip|ads]`。
+
+磐式輕機槍（`lmg_fp.glb` 1.07 MB、`lmg_tp.glb` 0.18 MB）只能在地圖上撿：100 發彈鏈、備彈 200、約 750 發／分、走得慢舉得慢、連射後座會回穩、蹲著穩很多。模型多兩個獨立節點：`cover` 上蓋、`belt` 一發子彈＋鏈節（遊戲裡沿 `GA_GUNS.lmg.belt.path` 排成彈鏈，每發前進一格、快打完會變短），換彈 5.5 秒的時間軸在 `GA_BELT_TRACK`、左手姿勢在 `GA_LMG_POSE`。
+
+地圖武器點（`src/parts/58-pickups.js`）：位置在 `20-map.js` 每張地圖的 `guns: [x, z, 角度]`，前兩點是兩隊等距的中路爭奪點。對戰／段位／2 對 2 每回合最多一把、手槍局沒有；死鬥／搶點／狂暴／練習每點隨機、25 秒重生；練槍場旁邊一把；軍備競賽、好友對戰、教學沒有。再加一把地圖槍要做的事：模型 `assets/guns/<id>_fp.glb`／`_tp.glb`、`79-gunasset` 的 `GA_GUNS`＋`GA_HANDS`、`55-weapon` 的 `WEAPONS`（寫 `pickup: true`）與 `VM_POS`、`40-scene` 簡單備用模型、`60-bots` 的 `BOT_GUNS`／`GRIP`、`59-human` 的 `HAND_T`、`58-pickups` 的 `PT_MATCH`／`PT_POOL`、`75-rage` 的 `RAGE_ARSENAL`、`79-armory` 的 `ARM_GUNS`。
+
+槍的模型用到才載：一開始只載手臂＋手上那把，接著全部第三人稱，其他第一人稱等閒下來一把一把載（開了省流量就只載用到的）；網址帶內容雜湊 `?v=`，沒改的模型跨版本沿用，離線快取少一個模型也裝得起來。
+
+測試：`test/pickup.py [槍 id]`（武器點、撿換丟、重生、機器人、手感、舊存檔）、`test/sw.py`（離線快取）、`test/lmg_view.py TAG [槍 id]`（截圖）、`test/sim_batch.py run <worktree> <場數>`／`report`（對戰平衡，可中斷接續）。
 原始碼在 `src/parts/`，依檔名順序串成一個 HTML。Three.js r160（MIT，授權在 `three-LICENSE.txt`）：Artifact 版從 jsDelivr 載入，Pages 版放在 repo 裡、離線也能玩。地圖、武器名稱與美術都是原創，貼圖與音效全部用程式產生。

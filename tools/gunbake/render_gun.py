@@ -207,8 +207,8 @@ def main(view, out):
         for o in col.objects:
             if o.get('fold'): o.matrix_world = Mf @ o.matrix_world
     if view == 'open':   # LMG feed cover swung open about its front hinge
-        import spec as _sp
-        H = Vector((0, _sp.HNG[0], _sp.HNG[1])); Mo = Matrix.Translation(H) @ Matrix.Rotation(math.radians(-72), 4, 'X') @ Matrix.Translation(-H)
+        hy, hz = map(float, opt('--hinge', '0.2400,0.0205').split(','))
+        H = Vector((0, hy, hz)); Mo = Matrix.Translation(H) @ Matrix.Rotation(math.radians(-72), 4, 'X') @ Matrix.Translation(-H)
         for o in col.objects:
             if o.get('node') == 'cover': o.matrix_world = Mo @ o.matrix_world
     if '--pump' in A:   # shotgun: forend (bolt-tagged) racked back
