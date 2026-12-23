@@ -54,7 +54,7 @@ function startRage() {
   hudBanner('狂暴模式', (startWave > 1 ? `從第 ${startWave} 波繼續・` : '') + (RAGE.god ? '無敵・' : '') + '武器全免費、子彈無限、換槍鍵一按就換', 3, 'rage');
 }
 // 狂暴換槍：換槍鍵一按就換下一把，依序輪流；出槍很快（0.15 秒）
-const RAGE_ARSENAL = ['rifle', 'carbine', 'smg', 'shotgun', 'sniper', 'deagle', 'lmg'];
+const RAGE_ARSENAL = ['rifle', 'carbine', 'smg', 'shotgun', 'sniper', 'deagle', 'lmg', 'assault'];
 function rageCycleWeapon(dir) {
   if (game.mode !== 'rage' || !player.alive) return;
   RAGE.wIdx = ((RAGE.wIdx || 0) + dir + RAGE_ARSENAL.length) % RAGE_ARSENAL.length;
@@ -83,7 +83,7 @@ function rageSpawnOne() {
   const boss = w % 5 === 0 && n === Math.floor(RAGE.total / 2), elite = !boss && w >= 3 && Math.random() < Math.min(0.35, 0.08 + w * 0.03);
   const r = Math.random();
   b.primary = boss ? (Math.random() < 0.5 ? WEAPONS.shotgun : WEAPONS.rifle) : elite ? (r < 0.5 ? WEAPONS.rifle : r < 0.8 ? WEAPONS.sniper : WEAPONS.shotgun)
-    : r < 0.4 ? WEAPONS.rifle : r < 0.6 ? WEAPONS.carbine : r < 0.82 ? WEAPONS.smg : r < 0.94 ? WEAPONS.shotgun : WEAPONS.sniper;
+    : r < 0.28 ? WEAPONS.rifle : r < 0.4 ? WEAPONS.assault : r < 0.6 ? WEAPONS.carbine : r < 0.82 ? WEAPONS.smg : r < 0.94 ? WEAPONS.shotgun : WEAPONS.sniper;
   b.secondary = WEAPONS.deagle; b.nades = { he: w >= 4 && Math.random() < 0.3 ? 1 : 0, flash: 0, smoke: 0, molotov: 0 }; botArm(b);
   b.respawnT = Infinity; respawnBot(b); b.respawnT = Infinity;
   b.hp = rageHp(w) * (boss ? 8 : elite ? 2.5 : 1); b.maxHp = b.hp; b.rageKind = boss ? 'boss' : elite ? 'elite' : '';

@@ -20,9 +20,11 @@ const GA_GUNS = {
   // 犀式霰彈槍：左手握泵動護木（獨立節點 pump，每發之後往後拉 70 mm 再推回）；開鏡對準鬼環照門（準星頂端同高）
   shotgun: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.086, -0.548], muzzle: 0.650, sight: [0.0400, 0.0250], oldMz: [0, 0.032, -0.86], pump: 0.070,
     hip: [0.19, -0.182, -0.45], bright: 1.15, botDz: 0.04, botLeft: [-0.005, -0.086, -0.43] },   // 機器人：槍托抵肩、左手握近一點
+  // 虎賁突擊步槍：機械瞄具（方缺口照門＋罩框準星，開鏡不往上抬）；bolt 節點＝槍機＋右側拉機柄，每發跟著往後 75 mm；彈匣繞前卡榫往前轉著卸（rock）
+  assault: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.048, -0.44], muzzle: 0.608, sight: [0.0465, 0.2000], oldMz: [0, 0.018, -0.92], adsZ: -0.2, adsTilt: 0, charge: 0.075, rock: [0.165, -0.028, 0.62], bright: 1.15 },
   // 磐式輕機槍：bolt 之外的獨立節點——cover（上蓋，繞前面的鉸鏈掀開）、belt（一發子彈＋鏈節，沿 path 排成彈鏈，每發往前走一格、剩幾發就只剩幾節）
   lmg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.082, -0.46], muzzle: 0.705, sight: [0.0718, 0.0600], oldMz: [0, 0.018, -1.01],
-    hip: [0.19, -0.205, -0.47], adsZ: -0.25, bright: 1.1, botDz: 0.05, botLeft: [-0.005, -0.082, -0.40], cover: { y: 0.2400, z: 0.0205, open: 1.2 },
+    hip: [0.19, -0.205, -0.47], adsZ: -0.25, bright: 1.45, botDz: 0.05, botLeft: [-0.005, -0.082, -0.40], cover: { y: 0.2400, z: 0.0205, open: 1.2 },
     belt: { y: 0.1180, x0: 0.30, pitch: 0.0122, end: 0.0110, n: 9, path: [[-0.0300, -0.0660], [-0.0317, -0.0617], [-0.0337, -0.0569], [-0.0349, -0.0523], [-0.0356, -0.0474], [-0.0360, -0.0422], [-0.0364, -0.0360], [-0.0366, -0.0301], [-0.0366, -0.0242], [-0.0363, -0.0176], [-0.0358, -0.0118], [-0.0349, -0.0063], [-0.0334, -0.0002], [-0.0317, 0.0046], [-0.0294, 0.0087], [-0.0265, 0.0120], [-0.0229, 0.0149], [-0.0191, 0.0164], [-0.0150, 0.0172], [-0.0103, 0.0178], [-0.0059, 0.0179], [-0.0015, 0.0178], [0.0026, 0.0178], [0.0071, 0.0178], [0.0110, 0.0178]] } },
 };
 // 手的姿勢（烘焙手臂用）：長槍共用的右手（AR 式握把：食指平放在機匣側面、開槍時扣扳機，拇指從左邊包過來）、各自的左手（從下面托住護木）
@@ -37,9 +39,38 @@ const GA_PLH = (gy, gz) => ({ w: [-0.046, gy + 0.047, gz + 0.025], f: [0.2, -0.8
   c: [[-10, 10, 10, -10], [60, 70, 40, 0], [62, 70, 40, 0], [64, 70, 40, 0], [66, 70, 40, 0]] });
 const GA_HANDS = { rifle: { r: GA_RH, l: GA_LH(-0.33) }, carbine: { r: GA_RH, l: GA_LH(-0.283, -0.02) }, sniper: { r: GA_RH, l: GA_LH(-0.40, -0.03) },
   smg: { r: GA_RH, l: GA_LH(-0.255, -0.02) }, shotgun: { r: GA_RH, l: GA_LH(-0.3825, -0.028) },
+  assault: { r: GA_RH, l: GA_LH(-0.322, -0.018) },
   lmg: { r: GA_RH, l: { w: [-0.094, -0.066, -0.338], f: [1, 0, 0], n: [0, -1, 0], e: [-0.35, -0.55, 0.75], c: [[20, 10, 10, 10], [48, 55, 35, 0], [48, 55, 35, 0], [48, 55, 35, 0], [48, 55, 35, 0]] } },
   pistol: { r: GA_PRH(-0.058, -0.0156), l: GA_PLH(-0.058, -0.0156) }, deagle: { r: GA_PRH(-0.0668, -0.0101), l: GA_PLH(-0.0668, -0.0101) } };
 for (const k in GA_HANDS) GA_GUNS[k].hands = GA_HANDS[k];
+// ---------- 換彈時抓彈匣的手（有彈匣的槍共用；輕機槍另外有自己的一套） ----------
+// GA_GRAB[槍]：side＝從左側握住彈匣（手指繞過前緣、拇指貼左側）、under＝手掌從下面托著底板（手槍、短彈匣、霰彈）；
+//   [上下微調, 前後微調]（公尺，槍座標）；抓的位置從模型的彈匣自己算（最底下 6 公分的中心）
+// rack：打光換彈最後拉槍機——left 左手在 at 這一點勾住往後拉 back 公尺；right 右手離開握把去拉（虎賁）
+const GA_GRAB = {
+  rifle: { kind: 'side', d: [0.012, 0], rack: { at: [-0.012, 0.022, 0.012], back: 0.06 } }, carbine: { kind: 'side', d: [0.012, 0], rack: { at: [-0.012, 0.022, 0.012], back: 0.06 } },
+  smg: { kind: 'side', d: [0.03, 0], rack: { at: [-0.032, 0.006, -0.150], back: 0.055 } }, assault: { kind: 'side', d: [0.02, 0], rack: { hand: 'right', at: [0.040, 0.0085, -0.153] } },
+  sniper: { kind: 'under', d: [0, 0] }, shotgun: { kind: 'under', d: [0.004, 0.01] },
+  pistol: { kind: 'under', d: [0, 0.012], rack: { at: [0, 0.020, -0.012], back: 0.03, over: true } }, deagle: { kind: 'under', d: [0, 0.012], rack: { at: [0, 0.025, -0.012], back: 0.038, over: true } },
+};
+const GA_MAG_FRAME = { long: [0.44, 0.12, -0.52, -0.02, 0.12, -0.11], pistol: [0.5, 0.3, -0.5, -0.02, 0.1, -0.08] };   // 換彈時整把槍的姿勢：轉 x、y、z，移 x、y、z
+function gaGrabPoses(kind, geo) {   // geo：彈匣的幾何（還是真實尺寸的槍座標）
+  const G = GA_GRAB[kind]; if (!G) return null;
+  geo.computeBoundingBox(); const b = geo.boundingBox, a = geo.attributes.position.array; let z = 0, n = 0;
+  for (let i = 0; i < a.length; i += 3) if (a[i + 1] < b.min.y + 0.06) { z += a[i + 2]; n++; }
+  z = z / Math.max(1, n) + G.d[1]; const y0 = b.min.y + G.d[0], o = {};
+  const side = { w: [-0.058, y0 + 0.034, z + 0.066], f: [0.26, 0.10, -0.96], n: [-0.96, 0.02, -0.26], e: [-0.42, -0.80, 0.42], c: [[-5, 18, 15, -8], [52, 62, 38, 0], [55, 64, 40, 0], [58, 66, 40, 0], [60, 66, 40, 0]] };
+  const under = { w: [-0.012, y0 - 0.026, z + 0.074], f: [0.12, 0.10, -0.98], n: [-0.10, -0.99, -0.10], e: [-0.32, -0.88, 0.36], c: [[0, 15, 10, 10], [38, 42, 28, 0], [40, 45, 30, 0], [42, 46, 30, 0], [44, 48, 30, 0]] };
+  const palm = { w: [-0.030, b.min.y - 0.030, z + 0.070], f: [0.25, 0.08, -0.96], n: [-0.10, -0.99, -0.10], e: [-0.35, -0.85, 0.40], c: [[0, 5, 5, 20], [12, 14, 10, 0], [12, 14, 10, 0], [13, 15, 10, 0], [15, 16, 10, 0]] };
+  o.hold = G.kind === 'side' ? side : under; o.palm = palm;
+  if (G.rack) {
+    const [x, y, zz] = G.rack.at; o.rack = G.rack;
+    o.pull = G.rack.hand === 'right' ? { w: [x + 0.050, y + 0.038, zz + 0.088], f: [-0.40, -0.18, -0.90], n: [0.62, 0.76, -0.16], e: [0.45, -0.55, 0.70], c: [[10, 25, 20, 10], [48, 62, 40, 0], [52, 66, 42, 0], [62, 72, 45, 0], [68, 76, 45, 0]] }
+      : G.rack.over ? { w: [x - 0.080, y + 0.034, zz + 0.040], f: [0.88, -0.10, -0.46], n: [-0.05, 0.98, -0.15], e: [-0.55, -0.62, 0.55], c: [[20, 30, 20, 20], [40, 55, 35, 0], [42, 58, 35, 0], [44, 60, 35, 0], [46, 60, 35, 0]] }
+      : { w: [x - 0.066, y + 0.018, zz + 0.066], f: [0.72, -0.05, -0.69], n: [-0.45, 0.88, -0.12], e: [-0.50, -0.65, 0.56], c: [[10, 30, 25, 10], [48, 66, 42, 0], [54, 68, 42, 0], [64, 74, 45, 0], [70, 78, 45, 0]] };
+  }
+  return o;
+}
 // 彈鏈供彈的換彈：左手的幾個姿勢＋時間軸（0–1，整段 WP.reload 秒）。別把彈鏈槍要用時改 GA_GUNS[kind].track 就好
 const GA_LMG_POSE = {
   cover: { w: [-0.078, 0.066, -0.060], f: [0.86, -0.2, -0.46], n: [0.15, 0.97, -0.1], e: [-0.36, -0.92, 0.0], c: [[5, 20, 15, 0], [30, 35, 20, 0], [32, 38, 22, 0], [35, 40, 24, 0], [38, 42, 26, 0]] },
@@ -239,7 +270,7 @@ function gaNadeArms() {
   }
   GA_CS = cs; GA_CT = ct;
 }
-window.__armDbg = { GA_GUNS, GA_BELT_FRAME, GA_LMG_POSE, armPose: (m) => armPose(m) };   // 測試用（擺姿勢檢查）
+window.__armDbg = { GA_MAG_FRAME, GA_GRAB, GA_GUNS, GA_BELT_FRAME, GA_LMG_POSE, armPose: (m) => armPose(m) };   // 測試用（擺姿勢檢查）
 function armGroup(mesh) { const o = new THREE.Group(); o.scale.setScalar(GA_CS); o.position.copy(GA_CT); o.add(mesh); return o; }
 // ---------- 換上：第一人稱、第三人稱各自裝（第一人稱要用到才載） ----------
 function gaInstallFP(kind, fp) {
@@ -255,11 +286,13 @@ function gaInstallFP(kind, fp) {
   }
   const mat = gaVmMat(fp.body.mat); mat.userData.bright = C.bright || 1; GUNASSET.mats.push(mat);   // 手槍離鏡頭近、在畫面下緣偏暗：亮一點 if (kind === 'rifle') GUNASSET.mat = mat;
   const body = new THREE.Mesh(gaToVM(fp.body.geo), mat); body.userData.gunBody = true; body.onBeforeRender = gaTintSync; body.name = 'gaBody'; g.add(body);
-  const mag = g.userData.mag; mag.geometry.dispose(); mag.geometry = gaToVM(fp.mag.geo); mag.material = mat; mag.position.set(0, 0, 0); g.userData.magY = 0;
+  const mag = g.userData.mag; mag.geometry.dispose(); const magGeo0 = arms ? fp.mag.geo.clone() : null; mag.geometry = gaToVM(fp.mag.geo); mag.material = mat; mag.position.set(0, 0, 0); g.userData.magY = 0;
+  if (arms) { g.userData.grab = gaGrabPoses(kind, magGeo0); g.userData.rock = C.rock ? { y: GA_CT.y + C.rock[1] * GA_CS, z: GA_CT.z - C.rock[0] * GA_CS, a: C.rock[2] } : null; }
   if (fp.bolt) {   // 拉機柄（栓動）：繞槍膛軸轉、往後拉，55-weapon 的 vmBoltCycle 每發之後動一次
     const bg = gaToVM(fp.bolt.geo); bg.translate(0, -GA_CT.y, 0);
     const bo = new THREE.Mesh(bg, mat); bo.position.set(0, GA_CT.y, 0); bo.userData.gunBody = true; g.add(bo);
     if (C.slide) { g.userData.slide = bo; bo.userData.travel = C.slide * GA_CS; }   // 手槍：滑套
+    else if (C.charge) { g.userData.charge = bo; bo.userData.travel = C.charge * GA_CS; }   // 跟著槍機走的拉機柄
     else if (C.pump) { g.userData.pump = bo; bo.userData.travel = C.pump * GA_CS; }   // 霰彈槍：泵動護木
     else g.userData.bolt = bo; }
   if (fp.cover) {   // 上蓋：繞前面的鉸鏈轉
@@ -313,6 +346,42 @@ function gaBeltSet(B, n, shift, front) {
     B.im.setMatrixAt(k++, _bm.compose(_bp.set(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, B.z), _bq, _b1));
   }
   B.im.count = k; B.im.visible = k > 0; B.im.instanceMatrix.needsUpdate = true;
+}
+// ---------- 換彈的手（有彈匣的槍）：p 是插彈匣那段的進度 0–1，q 是整段（打光時後面還有拉槍機） ----------
+// 0–0.12 手伸過去握住 → 0.12–0.32 連彈匣一起拿走 → 0.32–0.45 畫面外換新的 → 0.45–0.58 插回去 → 0.58–0.72 手掌拍底板（轉進去的彈匣沒有）→ 回護木。
+// 握著的時候左手整隻跟彈匣用同一個剛體變換，所以手指不會滑掉
+const _rz = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+function magOff(g, k) {   // k：0 裝好、1 拿走
+  const U = g.userData, m = U.mag, R = U.rock;
+  if (R) { const a = R.a * _rz(k, 0, 0.45), d = _rz(k, 0.3, 1), c = Math.cos(a), s = Math.sin(a);   // 繞前卡榫轉：底部往前甩、再往左下拿走
+    m.rotation.x = a; m.position.set(-0.05 * d, R.y - (R.y * c - R.z * s) - 0.36 * d, R.z - (R.y * s + R.z * c) + 0.02 * d); }
+  else { m.rotation.x = 0; m.position.set(0, U.magY - 0.32 * k * (U.magY === 0 ? 1 : 1), 0); }
+}
+function vmMagHands(g, p, q) {
+  const U = g.userData, G = U.grab, mag = U.mag, la = U.leftArm, L = U.armL, rest = L.userData.arm.P; U.grabOn = true;
+  const k = p < 0.12 ? 0 : p < 0.32 ? Math.pow((p - 0.12) / 0.2, 1.6) : p < 0.45 ? 1 : p < 0.58 ? 1 - _rz(p, 0.45, 0.58) : 0;
+  magOff(g, k); mag.visible = !(p > 0.33 && p < 0.44);
+  const held = p >= 0.12 && p < 0.58; la.rotation.x = held ? mag.rotation.x : 0; if (held) la.position.copy(mag.position); else la.position.set(0, 0, 0);
+  if (p > 0.32 && p < 0.45) { const s = Math.sin((p - 0.32) / 0.13 * Math.PI); la.position.y -= 0.1 * s; la.position.x -= 0.05 * s; }   // 去拿新的
+  // 打光：左手勾拉機柄／滑套，或右手去拉（虎賁）
+  let ra = 0, pull = 0; if (W.reloadEmpty && G.pull) { ra = _rz(q, 0.77, 0.83) - _rz(q, 0.93, 0.99); pull = q < 0.89 ? _rz(q, 0.835, 0.885) : 1 - clamp((q - 0.89) / 0.018, 0, 1); }
+  const right = G.rack && G.rack.hand === 'right';
+  if (p < 0.12) armPoseMix(L, rest, G.hold, _rz(p, 0, 0.11)); else if (p < 0.58) armPoseMix(L, G.hold, G.hold, 0);
+  else if (!U.rock && p < 0.7) { armPoseMix(L, G.hold, G.palm, _rz(p, 0.58, 0.64)); la.position.y -= 0.05 * Math.sin(_rz(p, 0.6, 0.69) * Math.PI); }
+  else if (!right && ra > 0) armPoseMix(L, rest, G.pull, ra);
+  else armPoseMix(L, U.rock ? G.hold : G.palm, rest, _rz(p, U.rock ? 0.6 : 0.7, U.rock ? 0.74 : 0.82));
+  if (W.slap && !U.rock) gunRig.position.y += Math.sin(clamp((p - 0.68) / 0.06, 0, 1) * Math.PI) * 0.012;
+  if (U.rock) gunRig.rotation.x -= 0.05 * Math.sin(clamp((p - 0.53) / 0.08, 0, 1) * Math.PI);   // 卡進去的那一下
+  if (ra > 0) {
+    const bk = pull * (right ? U.charge.userData.travel : G.rack.back * U.armL.parent.scale.x);
+    if (right) { armPoseMix(U.armR, U.armR.userData.arm.P, G.pull, ra); U.armR.position.z = bk / U.armR.parent.scale.x; U.charge.position.z = bk;
+      gunRig.rotation.y += ra * 0.42; gunRig.rotation.z += ra * 0.12; gunRig.rotation.x += ra * 0.05; gunRig.position.x -= ra * 0.10; gunRig.position.y += ra * 0.05; gunRig.position.z += pull * 0.012; U.armRon = true; }
+    else { la.position.z = bk; if (U.slide) U.slide.position.z = pull * U.slide.userData.travel; gunRig.position.z += pull * 0.012; gunRig.rotation.z -= ra * 0.12; }
+  } else if (U.armRon) { armPose(U.armR); U.armR.position.z = 0; U.armRon = false; }
+}
+function vmMagRest(g) {
+  const U = g.userData; U.grabOn = false; U.mag.rotation.x = 0; U.mag.position.set(0, U.magY, 0); U.mag.visible = true; U.leftArm.rotation.x = 0; U.leftArm.position.set(0, 0, 0); armPose(U.armL);
+  if (U.armRon) { armPose(U.armR); U.armR.position.z = 0; U.armRon = false; }
 }
 const _mixA = { w: [0, 0, 0], f: [0, 0, 0], n: [0, 0, 0], e: [0, 0, 0], c: [[], [], [], [], []] };
 function armPoseMix(mesh, A, B, k) {

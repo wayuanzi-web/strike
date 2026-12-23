@@ -27,6 +27,11 @@ const WEAPONS = {
     dmg: 31, rate: 0.088, mag: 25, reserve: 75, reload: 2.2, deploy: 0.55, range: 160, armorPen: 0.7, falloff: 0.97,
     base: 0.2, move: 4.2, air: 7, land: 1.4, bloomAdd: 0.36, bloomMax: 3.4, crouch: 0.75, ads: 0.4, adsFov: 50, recoilK: 0.8, speed: 1.02,
     kick: 1.8, vkick: 9, snd: { rate: 1.14, vol: 0.82 }, bot: { rate: 0.095, burst: null, err: 0.92, pause: null, pref: [6, 36] } },
+  // 突擊步槍：攻方愛用——一發比曙七痛（很遠也能戴頭盔爆頭一發倒）、射速慢、往上跳得兇、跑起來更不準
+  assault: { id: 'assault', vm: 'assault', slot: 'primary', name: '虎賁突擊步槍', short: '突擊步槍', price: 2700, reward: 300,
+    dmg: 40, rate: 0.12, mag: 30, reserve: 90, reload: 2.6, deploy: 0.65, range: 160, armorPen: 0.8, falloff: 0.985,
+    base: 0.32, move: 6.4, air: 8.5, land: 1.8, bloomAdd: 0.6, bloomMax: 4.8, crouch: 0.75, ads: 0.45, adsFov: 52, recoilK: 1.32, speed: 0.98,
+    kick: 2.9, vkick: 13.5, snd: { rate: 0.9, vol: 0.98 }, bot: { rate: 0.13, burst: null, err: 1.08, pause: null, pref: [6, 38] } },
   // 輕機槍（地圖撿的，不能買）：100 發彈鏈、走得慢、舉得慢；連射一陣子後座會穩下來，蹲著（架腳架）穩很多
   // pickup：只在地圖的武器點出現；belt：彈鏈供彈（換彈是開蓋、換彈箱、鋪彈鏈、關蓋）；settle：[第幾發開始穩, 第幾發穩定, 穩定後的後座倍率]
   lmg: { id: 'lmg', vm: 'lmg', slot: 'primary', name: '磐式輕機槍', short: '輕機槍', price: 5200, reward: 300, pickup: true, belt: true,
@@ -392,7 +397,7 @@ const VM_POS = {
   sniper: [new V3(0.2, -0.21, -0.46), new V3(0, -0.11, -0.2)], pistol: [new V3(0.12, -0.13, -0.5), new V3(0, -0.085, -0.44)],
   he: [new V3(0.17, -0.13, -0.44), new V3(0.17, -0.13, -0.44)],
 };
-VM_POS.flash = VM_POS.smoke = VM_POS.molotov = VM_POS.he; VM_POS.carbine = VM_POS.rifle; VM_POS.lmg = [new V3(0.2, -0.215, -0.46), new V3(0, -0.12, -0.3)]; VM_POS.deagle = VM_POS.pistol;
+VM_POS.flash = VM_POS.smoke = VM_POS.molotov = VM_POS.he; VM_POS.carbine = VM_POS.assault = VM_POS.rifle; VM_POS.lmg = [new V3(0.2, -0.215, -0.46), new V3(0, -0.12, -0.3)]; VM_POS.deagle = VM_POS.pistol;
 function viewmodelLand(v) { VM.landV -= Math.min(0.5, v * 0.04); }
 function updateViewmodel(dt, lookDX, lookDY) {
   VM_HI.value = S.quality === 'eco' ? 0 : 1;
@@ -456,8 +461,12 @@ function updateViewmodel(dt, lookDX, lookDY) {
       b = t < 0.2 ? 0 : t < 0.5 ? e((t - 0.2) / 0.3) : t < 0.8 ? e(1 - (t - 0.5) / 0.3) : 0;
       gunRig.rotation.z += 0.06 * Math.sin(Math.min(1, t * 1.25) * Math.PI); gunRig.position.y -= 0.012 * Math.sin(t * Math.PI);
     }
+    if (W.reloadT > 0 && W.reloadEmpty) { const q = clamp((1 - W.reloadT / reloadDur() - 0.8) / 0.17, 0, 1), e = (x) => x * x * (3 - 2 * x); r = q < 0.2 ? e(q / 0.2) : q < 0.8 ? 1 : e((1 - q) / 0.2); b = q < 0.2 ? 0 : q < 0.5 ? e((q - 0.2) / 0.3) : q < 0.8 ? e((0.8 - q) / 0.3) : 0; }   // 打光換彈：最後拉一次槍機
     bolt.rotation.z = r * 1.05; bolt.position.z = b * 0.12;
   }
+  // 拉機柄跟著槍機走的槍（突擊步槍）：每發往後、彈回來；打光換彈時由右手拉（vmMagHands）
+  const chg = gun.userData.charge;
+  if (chg) { const t = W.since; chg.position.z = (t < 0.028 ? t / 0.028 : t < 0.085 ? 1 - (t - 0.028) / 0.057 : 0) * chg.userData.travel; }
   if (WP.belt) vmBelt(gun, dt);   // 彈鏈供彈：彈鏈一發一發往前走、換彈開蓋（79-gunasset）
   if (W.reloadT > 0 && !WP.belt) {
     // 分段：0–0.12 槍歪過來、0.12–0.32 退彈匣（左手抓著往下拉）、0.32–0.45 手去拿新的、
@@ -465,18 +474,23 @@ function updateViewmodel(dt, lookDX, lookDY) {
     const rd = reloadDur(), q = 1 - W.reloadT / rd, base = WP.reload / rd, p = Math.min(1, q / base);
     const tIn = Math.min(1, q / 0.1), tOut = W.reloadEmpty ? clamp((1 - q) / 0.07, 0, 1) : clamp((1 - p) / 0.16, 0, 1);
     const tilt = Math.min(tIn, tOut) * (W.reloadEmpty && p >= 1 ? 0.55 : 1);
-    gunRig.rotation.z += tilt * 0.55; gunRig.rotation.x += tilt * 0.22; gunRig.position.y -= tilt * 0.06;
-    if (p < 0.12) la.position.set(0.04 * p / 0.12, -0.04 * p / 0.12, 0.1 * p / 0.12);
+    if (gun.userData.grab) {   // 烘焙的手：槍往右轉、往右倒，左邊的彈匣和手看得到
+      const F = WP.slot === 'secondary' ? GA_MAG_FRAME.pistol : GA_MAG_FRAME.long, r = gunRig.rotation, o = gunRig.position;
+      r.x += tilt * F[0]; r.y += tilt * F[1]; r.z += tilt * F[2]; o.x += tilt * F[3]; o.y += tilt * F[4]; o.z += tilt * F[5];
+    } else { gunRig.rotation.z += tilt * 0.55; gunRig.rotation.x += tilt * 0.22; gunRig.position.y -= tilt * 0.06; }
+    if (gun.userData.grab) vmMagHands(gun, p, q);   // 烘焙的手：伸過去真的抓住彈匣（79-gunasset）
+    else if (p < 0.12) la.position.set(0.04 * p / 0.12, -0.04 * p / 0.12, 0.1 * p / 0.12);
     else if (p < 0.32) { const t = (p - 0.12) / 0.2; mag.position.y = my - t * t * 0.32; la.position.set(0.04, -0.04 - t * 0.26, 0.1 + t * 0.08); }
     else if (p < 0.45) { const t = (p - 0.32) / 0.13; mag.visible = false; la.position.set(0.04 + 0.04 * Math.sin(t * Math.PI), -0.3 + 0.05 * Math.sin(t * Math.PI), 0.18); }
     else if (p < 0.58) { const t = (p - 0.45) / 0.13, e = 1 - (1 - t) * (1 - t); mag.position.y = my - (1 - e) * 0.24; la.position.set(0.04, -0.04 - (1 - e) * 0.24, 0.1 + (1 - e) * 0.06); }
     else if (p < 0.74) { const t = (p - 0.58) / 0.16, s1 = Math.sin(t * Math.PI); la.position.set(0.04 * (1 - t), -0.04 - 0.07 * s1, 0.1 * (1 - t)); if (W.slap) gunRig.position.y += Math.sin(clamp((p - 0.68) / 0.06, 0, 1) * Math.PI) * 0.012; }
-    if (W.reloadEmpty && q > 0.78) {
+    if (W.reloadEmpty && q > 0.78 && !gun.userData.grab) {
       const t = clamp((q - 0.8) / 0.15, 0, 1), pull = t < 0.45 ? t / 0.45 : Math.max(0, 1 - (t - 0.45) / 0.15);
       gunRig.rotation.z -= 0.35 * Math.sin(Math.min(1, (q - 0.78) / 0.2) * Math.PI); gunRig.rotation.y += 0.25 * Math.sin(Math.min(1, (q - 0.78) / 0.2) * Math.PI);
       gunRig.position.z += 0.02 * pull; la.position.set(0.12 * pull, 0.05 * pull, -0.05 + 0.1 * pull);
     }
   }
+  else if (gun.userData.grabOn) vmMagRest(gun);   // 換彈結束（或被打斷）：手和彈匣歸位
   // 檢視武器：舉起來轉到側面看、再翻過來看另一面、放回去
   if (W.inspectT > 0) {
     const p = 1 - W.inspectT / INSPECT_T, ease = (x) => x * x * (3 - 2 * x);

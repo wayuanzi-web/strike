@@ -31,7 +31,7 @@ function startMode(kind) {
 function modeLoadout(b) {
   if (game.sub === 'arms') { armsArm(b); return; }
   if (game.mode === 'dm') {
-    const r = Math.random(); b.primary = r < 0.38 ? WEAPONS.rifle : r < 0.62 ? WEAPONS.carbine : r < 0.78 ? WEAPONS.smg : r < 0.9 ? WEAPONS.shotgun : WEAPONS.sniper;
+    const r = Math.random(); b.primary = r < 0.24 ? WEAPONS.rifle : r < 0.38 ? WEAPONS.assault : r < 0.62 ? WEAPONS.carbine : r < 0.78 ? WEAPONS.smg : r < 0.9 ? WEAPONS.shotgun : WEAPONS.sniper;
     b.secondary = Math.random() < 0.3 ? WEAPONS.deagle : null; botArm(b);
   }
 }
