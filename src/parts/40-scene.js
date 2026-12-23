@@ -904,7 +904,7 @@ function tone(freq, dur, vol, type = 'square', at = 0, slide = 0) {
 let shotI = 0;
 function sfx(kind, vol = 1, o = {}) {
   if (window.__sfxLog) window.__sfxLog.push(kind);   // 測試用
-  if (!AC || !S.sound || vol < 0.02) return;
+  if (!AC || !S.sound || vol < 0.02 || game.tune.noFx) return;
   if (kind === 'shot') {
     // 每把槍用同一組槍聲換音高、音量（手槍尖、狙擊低沉、霰彈多一層低頻）
     const w = (o.w && o.w.snd) || { rate: 1, vol: 0.9 };

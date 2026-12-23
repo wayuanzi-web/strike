@@ -20,13 +20,13 @@ const _fl = new V3();
 let flareVis = 0, flareT = 0, flareClear = 0;
 function updateFlare(dt) {
   const night = MAP.theme && MAP.theme.night, on = !night && S.quality !== 'eco' && !(player.flashT > 0);
-  // 每 0.1 秒看一次太陽有沒有被牆擋住（眼睛往太陽方向打一條射線）
-  flareT -= dt;
-  if (flareT <= 0) { flareT = 0.1; const p = camera.position; flareClear = bakeRay(p.x, p.y, p.z, SUN_DIR.x, SUN_DIR.y, SUN_DIR.z, 70) < 0 ? 1 : 0; }
+  // 太陽在畫面裡的時候，每 0.1 秒看一次有沒有被牆擋住（眼睛往太陽方向打一條射線）
   _fl.copy(camera.position).addScaledVector(SUN_DIR, 100).project(camera);
   const inFront = _fl.z < 1, W = innerWidth, H = innerHeight, sx = (_fl.x * 0.5 + 0.5) * W, sy = (-_fl.y * 0.5 + 0.5) * H;
   // 越接近畫面中心越強，出了畫面一點點就淡掉
   const edge = Math.max(Math.abs(_fl.x), Math.abs(_fl.y)), k = inFront ? clamp(1.25 - edge, 0, 1) : 0;
+  flareT -= dt;
+  if (flareT <= 0 && on && k > 0) { flareT = 0.1; const p = camera.position; flareClear = bakeRay(p.x, p.y, p.z, SUN_DIR.x, SUN_DIR.y, SUN_DIR.z, 70) < 0 ? 1 : 0; }   // 太陽在畫面裡才打（這條射線很貴）
   const target = on ? k * flareClear : 0;
   flareVis += (target - flareVis) * (1 - Math.exp(-(target > flareVis ? 6 : 10) * dt));
   if (flareVis < 0.01) { if (flareEl.style.opacity !== '0') flareEl.style.opacity = '0'; return; }

@@ -233,7 +233,7 @@ function step(dt) {
   if (!game.freezeBots) for (const b of bots) updateBot(b, dt);
   updateNades(dt); updateDrops(dt); updatePoints(dt); kcRecord();
   if (game.mode !== 'match' && game.mode !== 'tutorial') updatePlayerUse(dt);   // 撿槍（對戰模式在 updateBomb 裡）
-  updateTracers(dt); updatePuffs(dt); updateSparks(dt); updateDebris(dt); updateAmbient(dt); updateBlobShadows(); updateMuzzleLight(dt);
+  updateTracers(dt); updatePuffs(dt); updateSparks(dt); updateDebris(dt); if (!game.tune.noFx) updateAmbient(dt); updateBlobShadows(); updateMuzzleLight(dt);   // noFx：平衡模擬用，跳過只影響畫面、聲音的部分
   // 攝影機：眼睛位置＋後座力（畫面只跟 45%，子彈落點靠準星的後座點顯示）＋每發小跳＋受擊抖動
   const p = player.body.pos;
   const spec = !player.alive && game.mode === 'match' && player.deadT > 2 ? spectateTarget() : null;
@@ -259,9 +259,10 @@ function step(dt) {
     else $('deadT').textContent = Math.max(0, player.respawnT).toFixed(1) + ' 秒後重生';
     if (player.respawnT <= 0) { $('dead').hidden = true; spawnPlayer(modeSpawnFor(player)); if (game.sub === 'arms') armsArm(player); }
   }
-  hudUpdate(dt);
+  if (!game.tune.noFx) hudUpdate(dt);
 }
 function render() {
+  if (game.tune.noFx) return;
   renderer.info.reset(); renderer.clear(); updateCharShadow();
   const sb = game.specBot, sv = sb && sb.g.visible; if (sb) sb.g.visible = false;   // 觀戰時別看到自己身體的內側
   if (killcamActive()) killcamRender(() => renderer.render(scene, camera)); else renderer.render(scene, camera);
