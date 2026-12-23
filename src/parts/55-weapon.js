@@ -475,7 +475,7 @@ function updateViewmodel(dt, lookDX, lookDY) {
     const tIn = Math.min(1, q / 0.1), tOut = W.reloadEmpty ? clamp((1 - q) / 0.07, 0, 1) : clamp((1 - p) / 0.16, 0, 1);
     const tilt = Math.min(tIn, tOut) * (W.reloadEmpty && p >= 1 ? 0.55 : 1);
     if (gun.userData.grab) {   // 烘焙的手：槍往右轉、往右倒，左邊的彈匣和手看得到
-      const F = WP.slot === 'secondary' ? GA_MAG_FRAME.pistol : GA_MAG_FRAME.long, r = gunRig.rotation, o = gunRig.position;
+      const F = WP.slot === 'secondary' ? GA_MAG_FRAME.pistol : GA_MAG_FRAME.long, r = gunRig.rotation, o = gunRig.position, tilt = _rz(q, 0, 0.1) * (1 - _rz(p, 0.62, 0.82));   // 彈匣插好就把槍擺正，再拍底板、拉槍機
       r.x += tilt * F[0]; r.y += tilt * F[1]; r.z += tilt * F[2]; o.x += tilt * F[3]; o.y += tilt * F[4]; o.z += tilt * F[5];
     } else { gunRig.rotation.z += tilt * 0.55; gunRig.rotation.x += tilt * 0.22; gunRig.position.y -= tilt * 0.06; }
     if (gun.userData.grab) vmMagHands(gun, p, q);   // 烘焙的手：伸過去真的抓住彈匣（79-gunasset）

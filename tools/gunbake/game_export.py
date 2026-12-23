@@ -29,9 +29,10 @@ LOW_IMPORT = {'G_Slide': 2.2, 'G_GripPanels': 1.4, 'G_BCG': 0.5, 'G_Bolt': 3.0, 
               'G_Upper': 1.6, 'G_Lower': 1.6, 'G_Handguard': 1.4, 'G_OpticBody': 1.4, 'G_Mount': 1.2, 'G_Muzzle': 1.3, 'G_Magazine': 1.3,
               'G_Grip': 1.2, 'G_Stock': 1.2, 'G_OpticCaps': 1.1,
               'G_Forend': 1.6, 'G_Saddle': 1.3, 'G_SaddleHulls': 1.2, 'G_SaddleHullsG': 1.2, 'G_Ghost': 1.3, 'G_ActionBars': 0.3, 'G_SaddleScrews': 0.3,
-              'G_Cover': 1.8, 'G_CoverPawl': 0.7, 'G_CoverLatch': 0.7, 'G_Rivets': 0.5, 'G_Shield': 1.5, 'G_Pouch': 1.2, 'G_PouchStraps': 0.9, 'G_BoxFrame': 1.2, 'G_Bipod': 0.8, 'G_Handle': 1.0, 'G_RndCase': 5.0, 'G_RndBullet': 3.5, 'G_RndLink': 5.0, 'G_BipodHW': 0.4, 'G_Rest': 0.7}
+              'G_Cover': 1.8, 'G_CoverPawl': 0.7, 'G_CoverLatch': 0.7, 'G_Rivets': 0.5, 'G_Shield': 1.5, 'G_Pouch': 1.2, 'G_PouchStraps': 0.9, 'G_BoxFrame': 1.2, 'G_Bipod': 0.8, 'G_Handle': 1.0, 'G_RndCase': 5.0, 'G_RndBullet': 3.5, 'G_RndLink': 5.0, 'G_BipodHW': 0.4, 'G_Rest': 0.7,
+              'G_TopCover': 1.6, 'G_Carrier': 1.6, 'G_HGLower': 1.3, 'G_HGUpper': 1.3, 'G_RearSight': 2.2, 'G_FrontSight': 1.8, 'G_CoverButton': 0.6, 'G_Selector': 0.9, 'G_Ferrules': 0.9}
 TP_SKIP = {'G_PlateScrews', 'G_Controls', 'G_ChassisScrews', 'G_RailBase', 'G_Spacers', 'G_BipodFeet', 'G_StockHW', 'G_OpticButtons', 'G_BoltRelR', 'G_OpRod', 'G_CoverSpring', 'G_HingeRod', 'G_HingeClip', 'G_MagPrimers', 'G_MagFollower', 'G_MagCases', 'G_MagBullets', 'G_Washer',
-           'G_StockQDInserts', 'G_HGQDInserts', 'G_HGScrews', 'G_MountHW', 'G_OpticInner', 'G_Pins', 'G_MagRelease', 'G_BoltCatch', 'G_StockPins', 'G_SaddleScrews', 'G_ActionBars', 'G_CoverPawl', 'G_CoverLatch', 'G_Rivets', 'G_BipodHW', 'G_BeltLinks'}
+           'G_StockQDInserts', 'G_HGQDInserts', 'G_HGScrews', 'G_MountHW', 'G_OpticInner', 'G_Pins', 'G_MagRelease', 'G_BoltCatch', 'G_StockPins', 'G_SaddleScrews', 'G_ActionBars', 'G_CoverPawl', 'G_CoverLatch', 'G_Rivets', 'G_BipodHW', 'G_BeltLinks', 'G_CoverButton'}
 UV_W = {'G_Slide': 2.0, 'G_GripPanels': 2.0, 'G_OpticPlate': 1.3, 'G_PlateScrews': 0.3, 'G_Controls': 0.8,
         'G_Chassis': 2.0, 'G_Receiver': 2.0, 'G_Bolt': 1.6, 'G_Rail': 1.0, 'G_RailBase': 0.6, 'G_Barrel': 1.3, 'G_Bipod': 1.0, 'G_Spacers': 0.6, 'G_ChassisScrews': 0.4, 'G_BipodFeet': 0.6,
         'G_AFG': 2.0, 'G_StockBlock': 1.3, 'G_StockLeaf': 1.0, 'G_Cheek': 1.3, 'G_OpRod': 0.3, 'G_StockHW': 0.5, 'G_BoltRelR': 0.5, 'G_OpticButtons': 1.0,
@@ -42,7 +43,8 @@ UV_W = {'G_Slide': 2.0, 'G_GripPanels': 2.0, 'G_OpticPlate': 1.3, 'G_PlateScrews
         'G_Forend': 2.0, 'G_Saddle': 1.5, 'G_SaddleHulls': 1.4, 'G_SaddleHullsG': 1.4, 'G_SaddleHeads': 1.2, 'G_Ghost': 1.4, 'G_TubeCap': 1.0, 'G_MagTube': 1.0,
         'G_ActionBars': 0.3, 'G_SaddleScrews': 0.3,
         'G_Cover': 2.2, 'G_CoverPawl': 0.7, 'G_CoverLatch': 1.0, 'G_Rivets': 0.6, 'G_Shield': 1.4, 'G_Pouch': 1.5, 'G_PouchStraps': 1.5, 'G_BoxFrame': 1.6, 'G_Bipod': 0.6, 'G_BipodMount': 0.6, 'G_Handle': 1.4,
-        'G_RndCase': 5.0, 'G_RndBullet': 4.0, 'G_RndLink': 5.0, 'G_GasBlock': 0.9, 'G_ButtPad': 0.5, 'G_Rest': 0.9, 'G_ChargingHandle': 1.0}
+        'G_RndCase': 5.0, 'G_RndBullet': 4.0, 'G_RndLink': 5.0, 'G_GasBlock': 0.9, 'G_ButtPad': 0.5, 'G_Rest': 0.9, 'G_ChargingHandle': 1.0,
+        'G_TopCover': 2.2, 'G_Carrier': 1.4, 'G_HGLower': 2.0, 'G_HGUpper': 2.0, 'G_RearSight': 2.4, 'G_FrontSight': 1.2, 'G_Selector': 1.1, 'G_Ferrules': 1.0, 'G_MagRelease': 0.5}
 OPTIC = {'G_OpticBody', 'G_OpticCaps', 'G_Mount'}
 MAG = {'G_Magazine', 'G_MagCases', 'G_MagBullets', 'G_MagPrimers', 'G_MagFollower'}
 

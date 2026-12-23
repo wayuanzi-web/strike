@@ -102,8 +102,8 @@ def build_magrel():
 
 def build_leaf():                                                                                          # rear sight: leaf with slider + square notch blade
     f = S.SU(0.0008, S.boxr(-0.0058, 0.0058, 0.1950, 0.2300, 0.0342, 0.0368, r=0.0006), S.boxr(-0.0090, 0.0090, 0.2060, 0.2130, 0.0335, 0.0385, r=0.0012),
-             S.prism(S.fillet([(-0.0098, 0.0345), (-0.0098, 0.0440), (-0.0072, 0.0475), (0.0072, 0.0475), (0.0098, 0.0440), (0.0098, 0.0345)], [0.001, 0.002, 0.0015, 0.0015, 0.002, 0.001], 4), 'xz', NOTCH_Y - 0.0020, NOTCH_Y + 0.0015, r=0.0004))
-    cuts = [S.boxr(-0.0032, 0.0032, 0.19, 0.2050, 0.0418, 0.06, r=0.0003)] + [S.boxr(-0.0085 + 0.0, 0.0085, NOTCH_Y - 0.0030, NOTCH_Y - 0.0018, z, z + 0.0004) for z in (0.0372, 0.0384, 0.0396, 0.0408)]
+             S.prism(S.fillet([(-0.0122, 0.0345), (-0.0122, 0.0445), (-0.0098, 0.0478), (0.0098, 0.0478), (0.0122, 0.0445), (0.0122, 0.0345)], [0.001, 0.002, 0.0015, 0.0015, 0.002, 0.001], 4), 'xz', NOTCH_Y - 0.0020, NOTCH_Y + 0.0015, r=0.0004))
+    cuts = [S.boxr(-0.0044, 0.0044, 0.19, 0.2050, 0.0402, 0.06, r=0.0003)] + [S.boxr(-0.0085 + 0.0, 0.0085, NOTCH_Y - 0.0030, NOTCH_Y - 0.0018, z, z + 0.0004) for z in (0.0372, 0.0384)]
     return S.SD(0.0002, f, *cuts)
 
 
@@ -131,11 +131,16 @@ def build_gasblock():
 def build_front():                                                                                         # front sight tower, post in a square hood
     b = S.cyl((0, 0.4880, 0), (0, 0.5140, 0), 0.0124, r=0.0010)
     tw = S.prism(S.fillet([(0.4890, 0.0), (0.4940, 0.0365), (0.5085, 0.0365), (0.5130, 0.0)], [0, 0.002, 0.002, 0], 4), 'yz', -0.0064, 0.0064, r=0.0012)
-    hood = S.D(lambda x, y, z: S.extrude(S.rrect2d(x, z, 0.0, 0.0465, 0.0118, 0.0112, 0.0042), y - POST_Y, 0.0072, 0.0008), lambda x, y, z: S.extrude(S.rrect2d(x, z, 0.0, 0.0470, 0.0096, 0.0090, 0.0030), y - POST_Y, 0.02))
-    post = S.SU(0.0006, S.cyl((0, POST_Y, 0.0350), (0, POST_Y, 0.0405), 0.0028, r=0.0004), S.boxr(-0.0011, 0.0011, POST_Y - 0.0011, POST_Y + 0.0011, 0.0380, SLZ, r=0.0002))
+    hood = S.D(lambda x, y, z: S.extrude(S.rrect2d(x, z, 0.0, 0.0475, 0.0146, 0.0132, 0.0050), y - POST_Y, 0.0072, 0.0008), lambda x, y, z: S.extrude(S.rrect2d(x, z, 0.0, 0.0480, 0.0124, 0.0110, 0.0038), y - POST_Y, 0.02))
+    post = S.SU(0.0006, S.cyl((0, POST_Y, 0.0350), (0, POST_Y, 0.0405), 0.0028, r=0.0004), S.boxr(-0.0016, 0.0016, POST_Y - 0.0012, POST_Y + 0.0012, 0.0380, SLZ, r=0.0002))
     f = S.SU(0.0020, b, tw); f = S.SU(0.0014, f, hood); f = S.U(f, post)
     cuts = [S.cyl((0, 0.48, 0), (0, 0.52, 0), 0.0078), S.cyl((-0.02, 0.5010, 0.0225), (0.02, 0.5010, 0.0225), 0.0042), S.cyl((-0.02, 0.4935, -0.0060), (0.02, 0.4935, -0.0060), 0.0012), S.cyl((-0.02, 0.5085, -0.0060), (0.02, 0.5085, -0.0060), 0.0012)]
     return S.SD(0.0004, f, *cuts)
+
+
+def dots(bm):                                                                                              # cream-painted aiming dots: post + either side of the notch
+    for x, y, z, r in ((0.0, POST_Y - 0.0014, SLZ - 0.0017, 0.00115), (-0.0075, NOTCH_Y - 0.0022, SLZ - 0.0022, 0.00115), (0.0075, NOTCH_Y - 0.0022, SLZ - 0.0022, 0.00115)):
+        bm.faces.new([bm.verts.new((x + r * math.cos(2 * math.pi * k / 16), y, z + r * math.sin(2 * math.pi * k / 16))) for k in range(16)])
 
 
 def build_muzzle():
@@ -153,7 +158,7 @@ def build_hg_low():
     P = S.fillet([(0.0142, 0.0098), (0.0212, 0.0060), (0.0238, -0.0100), (0.0196, -0.0262), (0.0070, -0.0320), (-0.0070, -0.0320), (-0.0196, -0.0262), (-0.0238, -0.0100), (-0.0212, 0.0060), (-0.0142, 0.0098)],
                  [0.002, 0.005, 0.012, 0.010, 0.008, 0.008, 0.010, 0.012, 0.005, 0.002], 8)
     def body(x, y, z):
-        t = (y - y0) / (y1 - y0); k = 1.0 - 0.085 * np.sin(np.clip(t, 0, 1) * math.pi) + 0.05 * np.clip((t - 0.80) / 0.2, 0, 1) ** 2 + 0.03 * np.clip((0.15 - t) / 0.15, 0, 1)
+        t = (y - y0) / (y1 - y0); k = 1.0 - 0.085 * np.sin(np.clip(t, 0, 1) * math.pi) + 0.075 * np.clip((t - 0.80) / 0.2, 0, 1) ** 2 + 0.05 * np.clip((0.15 - t) / 0.15, 0, 1)
         return S.extrude(S.poly2d(x * k, (z - 0.004) * k + 0.004, P), y - (y0 + y1) / 2, (y1 - y0) / 2, 0.0014)
     cuts = [S.cyl((0, 0.2, 0), (0, 0.5, 0), 0.0122), S.boxr(-0.0122, 0.0122, 0.2, 0.5, 0.0, 0.03)]
     for sx in (-1, 1): cuts.append(S.xform(S.cyl((0, y0 + 0.022, 0), (0, y1 - 0.026, 0), 0.0052, r=0.0045), np.array([[1, 0, 0, -sx * 0.0262], [0, 1, 0, 0], [0, 0, 1, 0.0030], [0, 0, 0, 1.0]])))     # finger channel
@@ -173,7 +178,7 @@ def build_ferrules():
     P = S.fillet([(0.0208, 0.0085), (0.0244, -0.0100), (0.0204, -0.0275), (0.0076, -0.0334), (-0.0076, -0.0334), (-0.0204, -0.0275), (-0.0244, -0.0100), (-0.0208, 0.0085)], [0.004, 0.012, 0.010, 0.008, 0.008, 0.010, 0.012, 0.004], 8)
     lo = lambda a, b, k: (lambda x, y, z: S.extrude(S.poly2d(x * k, (z - 0.004) * k + 0.004, P), y - (a + b) / 2, (b - a) / 2, 0.0010))
     front, back = lo(0.3935, 0.4070, 1.03), lo(0.2425, 0.2525, 1.0)
-    u1 = lambda a, b: S.D(lambda x, y, z: S.extrude(S.rrect2d(x, z, 0.0, 0.0258, 0.0168, 0.0138, 0.0090), y - (a + b) / 2, (b - a) / 2, 0.0010), S.cyl((0, 0.2, GZ), (0, 0.5, GZ), GR))
+    u1 = lambda a, b: S.D(lambda x, y, z: S.extrude(S.rrect2d(x, z, 0.0, 0.0256, 0.0185, 0.0148, 0.0100), y - (a + b) / 2, (b - a) / 2, 0.0010), S.cyl((0, 0.2, GZ), (0, 0.5, GZ), GR))
     f = S.U(front, back, u1(0.3870, 0.3950), u1(0.2500, 0.2580)); 
     return S.SD(0.0004, f, S.cyl((0, 0.2, 0), (0, 0.5, 0), 0.0104), S.boxr(-0.0070, 0.0070, 0.3990, 0.4200, -0.040, -0.0270, r=0.0015))
 
@@ -193,6 +198,11 @@ def build_grip():
         h = 0.0138 - 0.0016 * np.sin(np.clip(w / 0.10, 0, 1) * math.pi) + 0.0012 * np.clip((w - 0.075) / 0.03, 0, 1)
         return np.maximum(np.maximum(g - 0.00032, reg), (h - 0.0007) - np.abs(lx))
     return S.D(S.I(f, lambda x, y, z: z + 0.0415), chk)
+
+
+def grip_attr(V):                                                                                          # checkered field: keep the finish, collect grime
+    lx, u, w = PG.local(V[:, 0], V[:, 1], V[:, 2])
+    return {'stip': np.clip(-S.rrect2d(u, w, 0.001, 0.052, 0.0130, 0.0305, 0.0080) / 0.0006, 0, 1).astype(np.float32) * (np.abs(lx) > 0.009)}
 
 
 STK = S.fillet([(-0.0080, 0.0085), (-0.0300, 0.0060), (-0.0620, 0.0000), (-0.1100, 0.0010), (BUTT_Y + 0.0060, -0.0020), (BUTT_Y + 0.0060, -0.1240), (BUTT_Y + 0.0300, -0.1240), (-0.1250, -0.0640), (-0.0600, -0.0400), (-0.0080, -0.0330)],
@@ -272,19 +282,19 @@ PARTS = {
     'G_Pins': dict(mesh=pins, mat='steelBlk', bevel=0.0003),
     'G_TopCover': dict(f=build_cover, mat='park', bmin=(-0.0190, -0.0080, 0.0120), bmax=(0.0190, 0.1925, 0.0360), h=0.00024, tris=190000),
     'G_CoverButton': dict(f=build_button, mat='steelBlk', bmin=(-0.0085, -0.0140, 0.0165), bmax=(0.0085, -0.0025, 0.0285), h=0.00016, tris=12000),
-    'G_Carrier': dict(f=build_carrier, mat='bolt', bmin=(-0.0135, 0.0760, -0.0110), bmax=(0.0440, 0.1860, 0.0190), h=0.00022, tris=90000, bolt=True),
+    'G_Carrier': dict(f=build_carrier, mat='carrier', bmin=(-0.0135, 0.0760, -0.0110), bmax=(0.0440, 0.1860, 0.0190), h=0.00022, tris=90000, bolt=True),
     'G_Selector': dict(f=build_selector, mat='steelBlk', bmin=(-0.0225, 0.0220, -0.0230), bmax=(0.0245, 0.0885, 0.0025), h=0.00018, tris=40000),
     'G_MagRelease': dict(f=build_magrel, mat='steelBlk', bmin=(-0.0095, 0.0935, -0.0715), bmax=(0.0095, 0.1030, -0.0385), h=0.00016, tris=20000),
-    'G_RearSight': dict(f=build_leaf, mat='steelBlk', bmin=(-0.0110, 0.1935, 0.0325), bmax=(0.0110, 0.2315, 0.0490), h=0.00012, tris=60000),
+    'G_RearSight': dict(f=build_leaf, mat='steelBlk', bmin=(-0.0135, 0.1935, 0.0325), bmax=(0.0135, 0.2315, 0.0495), h=0.00012, tris=60000),
     'G_Barrel': dict(f=build_barrel, mat='steelP', bmin=(-0.0140, 0.2360, -0.0140), bmax=(0.0140, 0.5670, 0.0140), h=0.00030, tris=90000),
     'G_GasTube': dict(mesh=gas_tube, mat='steelP', sharp=60),
     'G_GasBlock': dict(f=build_gasblock, mat='steelP', bmin=(-0.0145, 0.4085, -0.0230), bmax=(0.0145, 0.4480, 0.0390), h=0.00022, tris=80000),
-    'G_FrontSight': dict(f=build_front, mat='steelP', bmin=(-0.0140, 0.4860, -0.0140), bmax=(0.0140, 0.5160, 0.0600), h=0.00020, tris=110000),
+    'G_FrontSight': dict(f=build_front, mat='steelP', bmin=(-0.0160, 0.4860, -0.0140), bmax=(0.0160, 0.5160, 0.0625), h=0.00020, tris=110000),
     'G_Muzzle': dict(f=build_muzzle, mat='steelP', bmin=(-0.0145, 0.5505, -0.0145), bmax=(0.0145, 0.6110, 0.0145), h=0.00016, tris=100000),
     'G_HGLower': dict(f=build_hg_low, mat='wood', bmin=(-0.0290, 0.2480, -0.0370), bmax=(0.0290, 0.3980, 0.0125), h=0.00026, tris=170000),
     'G_HGUpper': dict(f=build_hg_up, mat='wood', bmin=(-0.0190, 0.2540, 0.0100), bmax=(0.0190, 0.3920, 0.0405), h=0.00024, tris=120000),
     'G_Ferrules': dict(f=build_ferrules, mat='steelBlk', bmin=(-0.0265, 0.2410, -0.0355), bmax=(0.0265, 0.4085, 0.0415), h=0.00026, tris=70000),
-    'G_Grip': dict(f=build_grip, mat='wood', bmin=(-0.0165, -0.0450, -0.1520), bmax=(0.0165, 0.0540, -0.0400), h=0.00020, tris=220000),
+    'G_Grip': dict(f=build_grip, mat='wood', bmin=(-0.0165, -0.0450, -0.1520), bmax=(0.0165, 0.0540, -0.0400), h=0.00020, tris=220000, attr=grip_attr),
     'G_Trigger': SM.PARTS['G_Trigger'],
     'G_Stock': dict(f=build_stock, mat='wood', bmin=(-0.0230, BUTT_Y + 0.0040, -0.1270), bmax=(0.0230, -0.0060, 0.0110), h=0.00032, tris=200000),
     'G_ButtPad': dict(f=build_buttplate, mat='steelP', bmin=(-0.0235, BUTT_Y - 0.0020, -0.1275), bmax=(0.0235, BUTT_Y + 0.0085, 0.0030), h=0.00022, tris=60000),
@@ -292,5 +302,6 @@ PARTS = {
     'G_Magazine': dict(f=build_mag, mat='magsteel', bmin=(-0.0160, 0.0980, -0.2000), bmax=(0.0160, 0.2560, -0.0100), h=0.00028, tris=230000, mag=True),
     'G_MagCases': dict(mesh=rounds(CASE, 20), mat='brass', sharp=40, mag=True),
     'G_MagBullets': dict(mesh=rounds(BUL, 16), mat='copper', sharp=60, mag=True),
+    'G_Dot': dict(mesh=dots, mat='paint'),
     'G_BoreDark': dict(mesh=lambda bm: ML.cyl(bm, (0, 0.5760, 0), (0, 0.5765, 0), 0.0086, 24), mat='bore'),
 }

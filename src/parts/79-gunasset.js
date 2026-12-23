@@ -21,7 +21,7 @@ const GA_GUNS = {
   shotgun: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.086, -0.548], muzzle: 0.650, sight: [0.0400, 0.0250], oldMz: [0, 0.032, -0.86], pump: 0.070,
     hip: [0.19, -0.182, -0.45], bright: 1.15, botDz: 0.04, botLeft: [-0.005, -0.086, -0.43] },   // 機器人：槍托抵肩、左手握近一點
   // 虎賁突擊步槍：機械瞄具（方缺口照門＋罩框準星，開鏡不往上抬）；bolt 節點＝槍機＋右側拉機柄，每發跟著往後 75 mm；彈匣繞前卡榫往前轉著卸（rock）
-  assault: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.048, -0.44], muzzle: 0.608, sight: [0.0465, 0.2000], oldMz: [0, 0.018, -0.92], adsZ: -0.2, adsTilt: 0, charge: 0.075, rock: [0.165, -0.028, 0.62], bright: 1.15 },
+  assault: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.048, -0.44], muzzle: 0.608, sight: [0.0465, 0.2000], oldMz: [0, 0.018, -0.92], adsZ: -0.07, adsTilt: 0, dotCol: 0xe6dfc0, charge: 0.075, rock: [0.165, -0.028, 0.62], bright: 1.15 },
   // 磐式輕機槍：bolt 之外的獨立節點——cover（上蓋，繞前面的鉸鏈掀開）、belt（一發子彈＋鏈節，沿 path 排成彈鏈，每發往前走一格、剩幾發就只剩幾節）
   lmg: { right: [0.012, -0.112, 0.03], left: [-0.005, -0.082, -0.46], muzzle: 0.705, sight: [0.0718, 0.0600], oldMz: [0, 0.018, -1.01],
     hip: [0.19, -0.205, -0.47], adsZ: -0.25, bright: 1.45, botDz: 0.05, botLeft: [-0.005, -0.082, -0.40], cover: { y: 0.2400, z: 0.0205, open: 1.2 },
@@ -66,8 +66,8 @@ function gaGrabPoses(kind, geo) {   // geo：彈匣的幾何（還是真實尺�
   if (G.rack) {
     const [x, y, zz] = G.rack.at; o.rack = G.rack;
     o.pull = G.rack.hand === 'right' ? { w: [x + 0.050, y + 0.038, zz + 0.088], f: [-0.40, -0.18, -0.90], n: [0.62, 0.76, -0.16], e: [0.45, -0.55, 0.70], c: [[10, 25, 20, 10], [48, 62, 40, 0], [52, 66, 42, 0], [62, 72, 45, 0], [68, 76, 45, 0]] }
-      : G.rack.over ? { w: [x - 0.080, y + 0.034, zz + 0.040], f: [0.88, -0.10, -0.46], n: [-0.05, 0.98, -0.15], e: [-0.55, -0.62, 0.55], c: [[20, 30, 20, 20], [40, 55, 35, 0], [42, 58, 35, 0], [44, 60, 35, 0], [46, 60, 35, 0]] }
-      : { w: [x - 0.066, y + 0.018, zz + 0.066], f: [0.72, -0.05, -0.69], n: [-0.45, 0.88, -0.12], e: [-0.50, -0.65, 0.56], c: [[10, 30, 25, 10], [48, 66, 42, 0], [54, 68, 42, 0], [64, 74, 45, 0], [70, 78, 45, 0]] };
+      : G.rack.over ? { w: [x - 0.080, y + 0.034, zz + 0.040], f: [0.88, -0.10, -0.46], n: [-0.05, 0.98, -0.15], e: [-0.55, -0.82, 0.10], c: [[20, 30, 20, 20], [40, 55, 35, 0], [42, 58, 35, 0], [44, 60, 35, 0], [46, 60, 35, 0]] }
+      : { w: [x - 0.066, y + 0.018, zz + 0.066], f: [0.72, -0.05, -0.69], n: [-0.45, 0.88, -0.12], e: [-0.62, -0.78, 0.05], c: [[10, 30, 25, 10], [48, 66, 42, 0], [54, 68, 42, 0], [64, 74, 45, 0], [70, 78, 45, 0]] };
   }
   return o;
 }
@@ -305,7 +305,7 @@ function gaInstallFP(kind, fp) {
     g.userData.belt = { im, pts, len, L: len[len.length - 1] - B.end * GA_CS, pitch: B.pitch * GA_CS, z: GA_CT.z - B.y * GA_CS, n: B.n, key: '' }; gaBeltSet(g.userData.belt, B.n, 0, 1); }
   if (fp.lens) { const lm = new THREE.MeshStandardMaterial({ color: 0x0b1316, metalness: 0.1, roughness: 0.03, envMap: VM_ENV, envMapIntensity: 1.6, transparent: true, opacity: 0.14, depthWrite: false });
     const l = new THREE.Mesh(gaToVM(fp.lens.geo), lm); l.renderOrder = 2; g.add(l); }
-  if (fp.dot) g.add(new THREE.Mesh(gaToVM(fp.dot.geo), new THREE.MeshBasicMaterial({ color: 0xff2a14, toneMapped: false, side: THREE.DoubleSide })));
+  if (fp.dot) g.add(new THREE.Mesh(gaToVM(fp.dot.geo), new THREE.MeshBasicMaterial({ color: C.dotCol || 0xff2a14, toneMapped: !!C.dotCol, side: THREE.DoubleSide })));
   g.userData.ga = true; const tris = gaTris(fp.body.geo) + gaTris(fp.mag.geo) + (fp.bolt ? gaTris(fp.bolt.geo) : 0) + (fp.cover ? gaTris(fp.cover.geo) : 0) + (fp.belt ? gaTris(fp.belt.geo) * C.belt.n : 0) + (fp.lens ? gaTris(fp.lens.geo) : 0) + (fp.dot ? gaTris(fp.dot.geo) : 0);
   VMODELS[kind] = g; gunRig.remove(old);
   if (gun === old) { gun = g; g.visible = true; g.add(flash); flash.position.copy(muzzle); }
@@ -369,14 +369,16 @@ function vmMagHands(g, p, q) {
   if (p < 0.12) armPoseMix(L, rest, G.hold, _rz(p, 0, 0.11)); else if (p < 0.58) armPoseMix(L, G.hold, G.hold, 0);
   else if (!U.rock && p < 0.7) { armPoseMix(L, G.hold, G.palm, _rz(p, 0.58, 0.64)); la.position.y -= 0.05 * Math.sin(_rz(p, 0.6, 0.69) * Math.PI); }
   else if (!right && ra > 0) armPoseMix(L, rest, G.pull, ra);
-  else armPoseMix(L, U.rock ? G.hold : G.palm, rest, _rz(p, U.rock ? 0.6 : 0.7, U.rock ? 0.74 : 0.82));
+  else {
+    armPoseMix(L, U.rock ? G.hold : G.palm, rest, _rz(p, U.rock ? 0.62 : 0.7, U.rock ? 0.8 : 0.86));
+  }
   if (W.slap && !U.rock) gunRig.position.y += Math.sin(clamp((p - 0.68) / 0.06, 0, 1) * Math.PI) * 0.012;
   if (U.rock) gunRig.rotation.x -= 0.05 * Math.sin(clamp((p - 0.53) / 0.08, 0, 1) * Math.PI);   // 卡進去的那一下
   if (ra > 0) {
     const bk = pull * (right ? U.charge.userData.travel : G.rack.back * U.armL.parent.scale.x);
     if (right) { armPoseMix(U.armR, U.armR.userData.arm.P, G.pull, ra); U.armR.position.z = bk / U.armR.parent.scale.x; U.charge.position.z = bk;
-      gunRig.rotation.y += ra * 0.42; gunRig.rotation.z += ra * 0.12; gunRig.rotation.x += ra * 0.05; gunRig.position.x -= ra * 0.10; gunRig.position.y += ra * 0.05; gunRig.position.z += pull * 0.012; U.armRon = true; }
-    else { la.position.z = bk; if (U.slide) U.slide.position.z = pull * U.slide.userData.travel; gunRig.position.z += pull * 0.012; gunRig.rotation.z -= ra * 0.12; }
+      gunRig.rotation.y += ra * 0.40; gunRig.rotation.z += ra * 0.30; gunRig.rotation.x += ra * 0.10; gunRig.position.x -= ra * 0.12; gunRig.position.y += ra * 0.06; gunRig.position.z -= ra * 0.05; gunRig.position.z += pull * 0.012; U.armRon = true; }
+    else { la.position.z = bk; if (U.slide) U.slide.position.z = pull * U.slide.userData.travel; gunRig.position.z += pull * 0.012; if (!G.rack.over) { gunRig.position.z -= ra * 0.12; gunRig.position.y -= ra * 0.01; gunRig.rotation.z -= ra * 0.22; } else { gunRig.rotation.z -= ra * 0.25; gunRig.position.z -= ra * 0.05; } }
   } else if (U.armRon) { armPose(U.armR); U.armR.position.z = 0; U.armRon = false; }
 }
 function vmMagRest(g) {

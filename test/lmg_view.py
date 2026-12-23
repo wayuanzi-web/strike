@@ -15,7 +15,7 @@ SHOT = """(a) => { const [gun, what, v] = a, s = window.__strike, T = s.THREE, s
   if (v) { s.W.ammo = 1; s.startReload(); step(Math.round(s.W.reloadDur * v * 60)); }
   const g = s.vm().gun, body = g.children.find((m) => m.name === 'gaBody') || g; g.updateMatrixWorld(true); const c = new T.Box3().setFromObject(body).getCenter(new T.Vector3()), cam = new T.PerspectiveCamera(30, 1100 / 520, 0.01, 10);
   cam.position.set(c.x + (what === 'side' ? 1.7 : what === 'left' ? -1.1 : -0.7), c.y + (what === 'top' ? 1.0 : 0.25), c.z + (what === 'top' ? 0.8 : 0.35)); cam.lookAt(c); cam.updateMatrixWorld(); const r = s.renderer; r.setClearColor(0x30343a, 1); r.clear(); r.render(s.vmScene, cam); return r.domElement.toDataURL('image/png'); }"""
-VIEWS = [('hip', 0), ('ads', 0), ('fire', 0), ('last', 0), ('reload', 0.1), ('reload', 0.2), ('reload', 0.31), ('reload', 0.54), ('reload', 0.72), ('reload', 0.87), ('pick', 0.4), ('adsfire', 0)]
+VIEWS = [('hip', 0), ('ads', 0), ('fire', 0), ('adsfire', 0), ('side', 0), ('left', 0)] if GUN != 'lmg' else [('hip', 0), ('ads', 0), ('fire', 0), ('last', 0), ('reload', 0.1), ('reload', 0.2), ('reload', 0.31), ('reload', 0.54), ('reload', 0.72), ('reload', 0.87), ('pick', 0.4), ('adsfire', 0)]
 async def main():
     async with async_playwright() as p:
         browser, page, errors = await open_game(p, w=1100, h=520)
