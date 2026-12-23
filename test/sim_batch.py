@@ -14,7 +14,7 @@ if sys.argv[1] == 'run':
     for k in range(n):
         for m in maps:
             if sum(r['map'] == m and r['build'] == build for r in rows()) > k: continue
-            p = subprocess.run([sys.executable, 'm2sim.py', '1', 'ghost', m, '{"noFx": true}'], cwd=wt + '/test', capture_output=True, text=True, timeout=900)
+            p = subprocess.run([sys.executable, 'm2sim.py', '1', 'ghost', m, '{"noFx": true}'], cwd=wt + '/test', capture_output=True, text=True, timeout=1500)
             t = re.search(r'^TOTAL (.*)$', p.stdout, re.M)
             if not t or 'match 0 over' not in p.stdout: print('失敗', m, p.stdout[-300:], p.stderr[-200:], flush=True); continue
             d = json.loads(t.group(1)); add({'map': m, 'build': build, 'atk': d['atk'], 'def': d['def'], 'plants': d['plants'], 'kinds': d['kinds'], 'err': 'ERRORS' in p.stdout}); print(build, m, d['atk'], d['def'], flush=True)

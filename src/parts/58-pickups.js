@@ -99,12 +99,12 @@ function radarPoints(c, toXY) {
 }
 // ---------- 機器人要不要去拿 ----------
 // 對戰：每隊最多派一個人（離得最近、繞路最少的）：不帶炸彈、沒有特別任務、不是狙擊手、也不是「守點穩」的
-//   攻方：只有集合強攻、慢打、分兩路這種會先集合的打法才去，繞路最多 24 公尺；守方：從包點出去中路再回來，最多繞 44 公尺，18 秒內沒拿到就回去守
+//   攻方：只有集合強攻、慢打、分兩路這種會先集合的打法才去，繞路最多 24 公尺；守方：從包點出去中路再回來，最多繞 60 公尺（44 的時候，黃昏鐵道的守方有七成回合沒人去，槍等於送給攻方），18 秒內沒拿到就回去守
 function assignPointRunners() {
   for (const b of bots) b.wantPt = null;
   const p = PT.list[0]; if (!p || !p.drop) return;
   for (const team of ['A', 'B']) {
-    const atk = team === ROUND.atk; let best = null, bd = atk ? 24 : 44;
+    const atk = team === ROUND.atk; let best = null, bd = atk ? 24 : 60;
     for (const b of bots) {
       if (!b.active || !b.alive || b.team !== team || isCarrier(b) || b.role || (b.primary && b.primary.scope) || hasTrait(b, 'anchor')) continue;
       const g = objectiveGoal(b), q = b.phys.pos;
