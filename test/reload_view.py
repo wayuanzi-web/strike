@@ -13,7 +13,7 @@ async def main():
     async with async_playwright() as p:
         browser, page, errors = await open_game(p, w=1100, h=520)
         await page.evaluate("async () => { const s = window.__strike; s.game.manual = true; for (let k = 0; k < 1200 && s.GUNASSET.state === 'loading'; k++) await new Promise((r) => setTimeout(r, 50)); s.startGame('practice'); s.game.freezeBots = true; for (const b of s.bots) { b.alive = false; b.g.visible = false; b.respawnT = 1e9; } for (let i = 0; i < 40; i++) s.step(1/60); }")
-        views = ['fp', 'left'] if MODE == 'both' else [MODE]; W, H = 330, 156; c = Image.new('RGB', (W * len(Q), H * len(GUNS) * len(views)))
+        views = ['fp', 'left'] if MODE == 'both' else [MODE]; W, H = (330, 156) if len(Q) > 4 else (550, 260); c = Image.new('RGB', (W * len(Q), H * len(GUNS) * len(views)))
         for j, g in enumerate(GUNS):
             for v, view in enumerate(views):
                 for i, q in enumerate(Q):
