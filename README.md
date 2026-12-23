@@ -53,4 +53,6 @@ python3 m2sim.py 3 ghost market                               # 整場模擬（�
 槍的模型用到才載：一開始只載手臂＋手上那把，接著全部第三人稱，其他第一人稱等閒下來一把一把載（開了省流量就只載用到的）；網址帶內容雜湊 `?v=`，沒改的模型跨版本沿用，離線快取少一個模型也裝得起來。
 
 測試：`test/pickup.py [槍 id]`（武器點、撿換丟、重生、機器人、手感、舊存檔）、`test/sw.py`（離線快取）、`test/lmg_view.py TAG [槍 id]`（截圖）、`test/sim_batch.py run <worktree> <場數>`／`report`（對戰平衡，可中斷接續）。
+
+平衡模擬：`sim_batch.py` 跑整場（有經濟，一面倒的場很多，誤差要用場與場之間的差異算，每張圖至少 30 場才看得準）；`test/roundsim.py <worktree> <地圖> <回合數> [JSON 設定] [標籤]` 每回合重發一樣多的錢、互不影響，找原因、試旋鈕用（會分開列手槍局、輕機槍誰拿到、打法）；`test/wingsim.py` 是 2 對 2。三支都開 `game.tune.noFx`，跳過畫面和聲音，約快 10 倍。
 原始碼在 `src/parts/`，依檔名順序串成一個 HTML。Three.js r160（MIT，授權在 `three-LICENSE.txt`）：Artifact 版從 jsDelivr 載入，Pages 版放在 repo 裡、離線也能玩。地圖、武器名稱與美術都是原創，貼圖與音效全部用程式產生。
