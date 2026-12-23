@@ -273,10 +273,10 @@ def build_mag():
 def window_glass(bm):                                                                                      # smoked pane (flat), hero only
     def at(s, u):
         a = s / MR; return CY - (MR - u) * math.cos(a), MZ0 - (MR - u) * math.sin(a)
+    ss = [0.0345 + 0.1010 * k / 12 for k in range(13)]; ring = [(s, -0.0160) for s in ss] + [(s, 0.0230) for s in ss[::-1]]      # one closed slab a side
     for sx in (-1, 1):
-        for d in (0.0008, 0.0016):
-            for k in range(12):
-                s0, s1 = 0.0345 + 0.1010 * k / 12, 0.0345 + 0.1010 * (k + 1) / 12; bm.faces.new([bm.verts.new((sx * (MHX - d), *at(s, u))) for s, u in ((s0, -0.0160), (s0, 0.0230), (s1, 0.0230), (s1, -0.0160))])
+        a, b = ([bm.verts.new((sx * (MHX - d), *at(s, u))) for s, u in ring] for d in (0.0008, 0.0016)); bm.faces.new(a); bm.faces.new(b[::-1])
+        for k in range(len(ring)): bm.faces.new((a[k], b[k], b[(k + 1) % len(ring)], a[(k + 1) % len(ring)]))
 
 
 CASE = [(0.0, 0.0), (0.0048, 0.0), (0.0052, 0.0005), (0.0052, 0.0011), (0.0044, 0.0014), (0.0044, 0.0021), (0.0052, 0.0028), (0.0047, 0.0350), (0.0034, 0.0375), (0.0034, 0.0425)]
