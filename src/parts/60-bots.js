@@ -169,7 +169,7 @@ function canSeeUnit(b, u) {
   if (dist > (game.mode === 'match' ? 50 : 85)) return false;
   const fov = b.state === 'patrol' || b.state === 'hold' ? 62 : b.state === 'search' ? 110 : 180;
   if (fov < 180 && dist > 3 && Math.abs(angDiff(b.yaw, Math.atan2(-dx, -dz))) > fov * DEG) return false;
-  if (MAP.theme.night && dist > nightSeeDist(u)) return false;   // 夜裡：暗處的人遠一點就看不到（剛開槍的除外）
+  if (MAP.theme.night && dist > nightSeeDist(u) * (b.state === 'hold' && b.holdObj && b.team !== ROUND.atk && MAP.holdSee || 1)) return false;   // 夜裡：暗處的人遠一點就看不到（剛開槍的除外）；守點的人盯著一個方向、眼睛適應了，看得遠一點
   botEye(b, _be);
   const ox = u.leanX || 0, oz = u.leanZ || 0;   // 對方探頭：看的是偏出去的頭
   if (lineClear(_be, _pt.set(pp.x + ox, pp.y + u.body.h - 0.12, pp.z + oz))) return true;
