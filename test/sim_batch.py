@@ -24,5 +24,7 @@ else:
         A = D = 0
         for m in MAPS:
             q = [r for r in R if r['build'] == b and r['map'] == m]; a, d = sum(r['atk'] for r in q), sum(r['def'] for r in q); A += a; D += d; n = a + d
-            if n: w = a / n; print(f"{b} {m:7s} 場 {sum(r.get('n', 1) for r in q):3d} 回合 {n:4d} 攻方 {w*100:5.1f}% ±{196*math.sqrt(w*(1-w)/n):4.1f}  裝彈 {sum(r['plants'] for r in q)}  錯誤 {sum(r['err'] for r in q)}")
+            if n:   # 同一場的回合互相影響（經濟、機器人配置）：誤差用「場與場之間」的差異算，不能當成每回合獨立
+                w, k = a / n, len(q); se = math.sqrt(k / max(1, k - 1) * sum((r['atk'] - w * (r['atk'] + r['def'])) ** 2 for r in q)) / n
+                print(f"{b} {m:7s} 場 {k:3d} 回合 {n:4d} 攻方 {w*100:5.1f}% ±{196*se:4.1f}  裝彈 {sum(r['plants'] for r in q)}  錯誤 {sum(r['err'] for r in q)}")
         if A + D: print(f"{b} 全部    回合 {A+D} 攻方 {A/(A+D)*100:.1f}%")
