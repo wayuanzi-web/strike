@@ -42,12 +42,12 @@ def shell(name, split=True, base=SLATE, black=BLACK, shine=(), under=None, soot=
     return t.m
 
 
-def steel(name, base, dark, soot, rough=0.34, wear=0.9):
+def steel(name, base, dark, soot, rough=0.34, wear=0.9, metal=0.95):
     """bare / worn steel: brushed along Y, bright contact wear, oily carbon in patches"""
     t = G.NT(name); bs = t.bs; m = t.math; mul = t.mul
     br = t.noise(1.0, 3.0, 0.6, t.mapping((900.0, 24.0, 900.0))); e = mul(t.curv(200.0, 1600.0), wear); rub = t.mr(t.noise(22.0, 5.0, 0.65), 0.35, 0.62)
     col = t.mix(rub, dark, base); col = t.mix(t.mul(br, 0.35), col, tuple(c * 0.6 for c in base)); col = t.mix(mul(e, 0.9), col, (0.62, 0.61, 0.59))
     s = t.mul(t.spheres(soot), t.mr(t.noise(60.0, 5.0, 0.65), 0.28, 0.62)); grime = t.mul(t.mr(t.ao(0.004), 0.85, 0.35), 0.75); s = m('MAXIMUM', s, grime)
     col = t.mix(mul(s, 0.88), col, (0.010, 0.0088, 0.0078)); t.l(col, bs.inputs['Base Color'])
-    t.l(t.mix(s, 0.95, 0.25, 'FLOAT'), bs.inputs['Metallic']); r = t.mix(br, rough - 0.08, rough + 0.14, 'FLOAT'); r = t.mix(e, r, 0.24, 'FLOAT'); t.l(t.mix(s, r, 0.68, 'FLOAT'), bs.inputs['Roughness'])
+    t.l(t.mix(s, metal, 0.25, 'FLOAT'), bs.inputs['Metallic']); r = t.mix(br, rough - 0.08, rough + 0.14, 'FLOAT'); r = t.mix(e, r, 0.24, 'FLOAT'); t.l(t.mix(s, r, 0.68, 'FLOAT'), bs.inputs['Roughness'])
     t.l(t.bump(br, 0.25, 0.00004), bs.inputs['Normal']); return t.m

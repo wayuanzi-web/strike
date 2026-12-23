@@ -209,12 +209,17 @@ def build_mag():
         for a, b in (((0.0460, -0.0180), (0.0800, 0.0180)), ((0.0460, 0.0180), (0.0800, -0.0180)), ((0.0800, -0.0180), (0.1130, 0.0180)), ((0.0800, 0.0180), (0.1130, -0.0180))):
             L_ = math.hypot(b[0] - a[0], b[1] - a[1]); tx, ty = (b[0] - a[0]) / L_, (b[1] - a[1]) / L_; t = np.clip((s - a[0]) * tx + (u - a[1]) * ty, 0, L_)
             d = np.minimum(d, np.maximum(np.hypot(s - a[0] - t * tx, u - a[1] - t * ty) - 0.0021, ax - MHX - 0.0009))
-        return np.maximum(d, MHX - 0.003 - ax)
+        d = np.maximum(d, MHX - 0.003 - ax)
+        d = np.minimum(d, S.extrude(S.rrect2d(x, u, 0.0, MHY - 0.0004, 0.0046, 0.0016, 0.0012), s - 0.0740, 0.0440, 0.0030))                                             # raised spine down the front face
+        return np.minimum(d, S.extrude(S.rrect2d(x, u, 0.0, -MHY + 0.0004, 0.0038, 0.0014, 0.0011), s - 0.0740, 0.0440, 0.0030))
+    def lines(x, y, z): s, u = muv(y, z); return np.maximum(np.minimum(np.abs(s - 0.0300), np.abs(s - 0.0340)) - 0.0006, np.minimum(MHY - 0.0006 - u, MHX - 0.0005 - np.abs(x)))                  # stamped double line under the mouth
+    def lips(x, y, z):                                                                                     # feed lips curling over the top round
+        s, u = muv(y, z); ax = np.abs(x); return np.minimum(S.extrude(S.rrect2d(ax, u, 0.0098, -0.0040, 0.0030, 0.0250, 0.0012), s + 0.0016, 0.0024, 0.0010), S.extrude(S.rrect2d(x, u, 0.0, -MHY + 0.0010, 0.0100, 0.0012, 0.0008), s + 0.0010, 0.0030, 0.0008))
     def base(x, y, z): s, u = muv(y, z); return S.extrude(S.rrect2d(x, u, 0.0, 0.0022, MHX + 0.0026, MHY + 0.0048, 0.0055), s - MS - 0.0020, 0.0070, 0.0022)
     f = S.SU(0.0012, body, ribs)
     def cav(x, y, z): s, u = muv(y, z); return S.extrude(S.rrect2d(x, u, 0.0, 0.0, MHX - 0.0014, MHY - 0.0016, 0.002), s, 0.0110)
     def holes(x, y, z): s, u = muv(y, z); q = np.clip(np.round((s - 0.0520) / 0.0170), 0, 3); return np.maximum(np.hypot(s - 0.0520 - q * 0.0170, u + 0.0235) - 0.0019, 0.0110 - np.abs(x))
-    return S.SD(0.0004, S.SD(0.0004, f, cav), holes)
+    return S.SU(0.0008, S.SD(0.0004, S.SD(0.0004, f, cav), holes, lines), lips)
 
 
 def build_magbase():
@@ -224,13 +229,13 @@ def build_magbase():
 
 
 CASE = [(0.0, 0.0), (0.0054, 0.0), (0.0059, 0.0006), (0.0059, 0.0013), (0.0050, 0.0016), (0.0050, 0.0024), (0.0059, 0.0031), (0.0056, 0.0390), (0.0043, 0.0420), (0.0043, 0.0490)]
-BUL = [(0.0040, 0.0480), (0.0040, 0.0530), (0.0032, 0.0590), (0.0014, 0.0635), (0.0, 0.0640)]
+BUL = [(0.0040, 0.0480), (0.0040, 0.0515), (0.0032, 0.0565), (0.0014, 0.0602), (0.0, 0.0606)]
 
 
 def rounds(prof, n):
     def b(bm):
-        for x, s in ((-0.0028, 0.0016), (0.0036, 0.0104), (-0.0036, 0.0190)):
-            ML.lathe(bm, prof, n, M=Matrix.Translation((x, MYC + s * SA, MZ0 - s * CA)) @ Matrix.Rotation(-MANG, 4, 'X') @ Matrix.Translation((0, -0.0305, 0)), cap0=False, cap1=False)
+        for x, s in ((0.0, 0.0030), (0.0042, 0.0118), (-0.0042, 0.0205)):
+            ML.lathe(bm, prof, n, M=Matrix.Translation((x, MYC + s * SA, MZ0 - s * CA)) @ Matrix.Rotation(MANG, 4, 'X') @ Matrix.Translation((0, -0.0296, 0)), cap0=False, cap1=False)
     return b
 
 
@@ -336,8 +341,8 @@ PARTS = {
     'G_Cheek': dict(f=build_cheek, mat='poly', bmin=(-0.0180, -0.2180, 0.0175), bmax=(0.0180, -0.0665, 0.0390), h=0.00028, tris=70000),
     'G_StockHW': dict(f=build_stockhw, mat='steelBlk', bmin=(-0.0180, -0.2690, -0.1135), bmax=(0.0225, -0.0950, 0.0230), h=0.00028, tris=60000),
     'G_ButtPad': dict(f=build_pad, mat='rubber', bmin=(-0.0215, -0.2920, -0.1180), bmax=(0.0215, -0.2640, 0.0210), h=0.00030, tris=70000),
-    'G_Magazine': dict(f=build_mag, mat='magsteel', bmin=(-0.0155, 0.0870, -0.1470), bmax=(0.0155, 0.1690, -0.0150), h=0.00026, tris=170000, mag=True),
-    'G_MagBase': dict(f=build_magbase, mat='poly', bmin=(-0.0165, 0.0820, -0.1560), bmax=(0.0165, 0.1660, -0.1260), h=0.00026, tris=40000, mag=True),
+    'G_Magazine': dict(f=build_mag, mat='magsteel', bmin=(-0.0155, 0.0870, -0.1470), bmax=(0.0155, 0.1820, -0.0080), h=0.00026, tris=170000, mag=True),
+    'G_MagBase': dict(f=build_magbase, mat='poly', bmin=(-0.0165, 0.0960, -0.1580), bmax=(0.0165, 0.1920, -0.1260), h=0.00026, tris=40000, mag=True),
     'G_MagCases': dict(mesh=rounds(CASE, 20), mat='brass', sharp=40, mag=True),
     'G_MagBullets': dict(mesh=rounds(BUL, 16), mat='copper', sharp=60, mag=True),
     'G_OpticBody': dict(f=build_scope, mat='anodOptic', bmin=(-0.0235, -0.0575, SZ - 0.0235), bmax=(0.0235, 0.1995, SZ + 0.0235), h=0.00026, tris=230000),

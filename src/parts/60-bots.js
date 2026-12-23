@@ -31,12 +31,13 @@ const BOT_GUNS = (function () {
   out.deagle = mk([partBox(0.05, 0.075, 0.24, 0.06, 1.37, -0.52, '#5c6066'), partBox(0.042, 0.11, 0.05, 0.06, 1.29, -0.44, G, 0.2)], -0.65);
   out.assault = mk([partBox(0.06, 0.09, 0.4, 0.16, 1.37, -0.38, G), partBox(0.032, 0.032, 0.32, 0.16, 1.39, -0.72, G), partBox(0.05, 0.06, 0.18, 0.16, 1.375, -0.62, '#5a3018'), partBox(0.04, 0.18, 0.06, 0.16, 1.25, -0.42, G, 0.45), partBox(0.045, 0.09, 0.22, 0.16, 1.34, -0.07, '#5a3018')], -0.87);
   out.bullpup = mk([partBox(0.06, 0.1, 0.5, 0.16, 1.37, -0.3, '#3a424c'), partBox(0.03, 0.03, 0.14, 0.16, 1.39, -0.6, G), partBox(0.04, 0.045, 0.2, 0.16, 1.47, -0.4, '#3a424c'), partBox(0.04, 0.15, 0.06, 0.16, 1.25, -0.22, G, 0.1), partBox(0.035, 0.1, 0.04, 0.16, 1.29, -0.52, G)], -0.68);
+  out.dmr = mk([partBox(0.055, 0.09, 0.32, 0.16, 1.37, -0.34, G), partBox(0.045, 0.045, 0.36, 0.16, 1.39, -0.66, G), partBox(0.022, 0.022, 0.26, 0.16, 1.39, -0.97, '#9a9890'), partBox(0.04, 0.045, 0.24, 0.16, 1.47, -0.32, '#22252a'), partBox(0.045, 0.1, 0.26, 0.16, 1.35, -0.05, '#6e2b20'), partBox(0.035, 0.11, 0.07, 0.16, 1.27, -0.4, G)], -1.06);
   out.lmg = mk([partBox(0.07, 0.1, 0.44, 0.16, 1.37, -0.38, G), partBox(0.03, 0.03, 0.34, 0.16, 1.39, -0.76, G), partBox(0.11, 0.13, 0.12, 0.16, 1.25, -0.4, '#4a4a30'), partBox(0.055, 0.1, 0.24, 0.16, 1.35, -0.06, W), partBox(0.05, 0.05, 0.1, 0.16, 1.47, -0.28, '#2c3036')], -0.93);
   out.pistol.muzzle.x = out.deagle.muzzle.x = 0.06;
   // 近看用的細緻版：直接拿第一人稱那把槍的零件（機匣、槍管、護木、握把、槍托、瞄具、彈匣），縮到真實尺寸、槍口對到原本的位置；
   // 手的握點也照那把槍的握把與護木位置算（59-human 的 HAND_T），所以右手會收回到握把、槍托抵肩
   const GRIP = { rifle: [[0.012, -0.085, 0.03], [-0.005, -0.045, -0.47]], smg: [[0.012, -0.085, 0.03], [-0.005, -0.1, -0.3]], sniper: [[0.012, -0.085, 0.03], [-0.005, -0.06, -0.4]], shotgun: [[0.012, -0.085, 0.03], [-0.005, -0.04, -0.5]],
-    carbine: [[0.012, -0.085, 0.03], [-0.005, -0.05, -0.38]], lmg: [[0.012, -0.085, 0.03], [-0.005, -0.075, -0.46]], assault: [[0.012, -0.085, 0.03], [-0.005, -0.05, -0.45]], bullpup: [[0.012, -0.085, 0.03], [-0.005, -0.09, -0.29]], pistol: [[0.015, -0.075, 0.015], [-0.02, -0.08, 0.0]], deagle: [[0.015, -0.075, 0.015], [-0.02, -0.08, 0.0]] };
+    carbine: [[0.012, -0.085, 0.03], [-0.005, -0.05, -0.38]], lmg: [[0.012, -0.085, 0.03], [-0.005, -0.075, -0.46]], assault: [[0.012, -0.085, 0.03], [-0.005, -0.05, -0.45]], bullpup: [[0.012, -0.085, 0.03], [-0.005, -0.09, -0.29]], dmr: [[0.012, -0.085, 0.03], [-0.005, -0.05, -0.46]], pistol: [[0.015, -0.075, 0.015], [-0.02, -0.08, 0.0]], deagle: [[0.015, -0.075, 0.015], [-0.02, -0.08, 0.0]] };
   const K = 0.72, METAL = new THREE.Color('#2b2e33'), POLY = new THREE.Color('#34362f');
   for (const kind in GRIP) {
     const vm = typeof VMODELS !== 'undefined' && VMODELS[kind]; if (!vm || !vm.userData.muzzle) continue;
@@ -428,7 +429,7 @@ function updateBot(b, dt) {
     }
     const rx = Math.cos(b.yaw), rz = -Math.sin(b.yaw), fx = -Math.sin(b.yaw), fz = -Math.cos(b.yaw);
     const pref = b.wpn.bot.pref; let adv = 0; if (dist > Math.max(pref[1], 12)) adv = 0.7; else if (dist < pref[0]) adv = -0.6;
-    if ((b.wpn.scope || hasTrait(b, 'sniper')) && b.visible) { b.strafe = 0; }
+    if ((b.wpn.scope || b.wpn.long || hasTrait(b, 'sniper')) && b.visible) { b.strafe = 0; }
     if (hasTrait(b, 'entry') && adv === 0 && dist > 9 && leashOK(b, p)) adv = 0.35;
     if (adv > 0 && (!leashOK(b, p) || (game.mode === 'match' && b.team !== ROUND.atk && !BOMB.planted))) adv = 0;
     if (b.suppT > 0) { b.suppT -= dt; b.strafe = 0; }
@@ -654,7 +655,7 @@ function botShoot(b, tg, dist, D) {
   }
   _bd.subVectors(_pt, _be).normalize();
   const moving = Math.hypot(b.phys.vel.x, b.phys.vel.z) > 1 ? 1 : 0;
-  let errDeg = D.base + dist * D.distK + moving * (w.scope ? 6 : 1.0) + (unitSpeed(tg) / RUN_SPEED) * D.pMoveK + b.settle * D.settleK + (b.phys.crouched ? -0.2 : 0) + (b.flinchT > 0 ? 3.5 : 0);
+  let errDeg = D.base + dist * D.distK + moving * (w.scope ? 6 : w.long ? 5 : 1.0) + (unitSpeed(tg) / RUN_SPEED) * D.pMoveK + b.settle * D.settleK + (b.phys.crouched ? -0.2 : 0) + (b.flinchT > 0 ? 3.5 : 0);
   errDeg *= w.bot.err * (w.bot.suppress ? (b.phys.crouched ? 0.85 : moving ? 1.3 : 1.05) : 1);   // 輕機槍：蹲著架穩、走動時更飄
   if (b.blindT > 0) errDeg += 14;
   if (isP && D.mercy) {

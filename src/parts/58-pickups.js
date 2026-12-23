@@ -7,7 +7,7 @@
      軍備競賽、好友對戰、教學：沒有。
    新增一把地圖槍：WEAPONS 裡寫 pickup: true，再加進下面 PT_MATCH／PT_POOL 就好。 */
 const PT_MATCH = ['lmg'];                                   // 對戰的爭奪點從這裡挑一把
-const PT_POOL = [['lmg', 3], ['sniper', 2], ['shotgun', 1.5], ['rifle', 1], ['assault', 1], ['bullpup', 1], ['carbine', 1], ['smg', 0.8], ['deagle', 0.7]];   // 其他模式：[槍, 權重]
+const PT_POOL = [['lmg', 3], ['sniper', 2], ['shotgun', 1.5], ['rifle', 1], ['assault', 1], ['bullpup', 1], ['dmr', 1], ['carbine', 1], ['smg', 0.8], ['deagle', 0.7]];   // 其他模式：[槍, 權重]
 const PT = { list: [], respawn: 25, last: -1 };
 const ptMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 // 光圈＋光柱：光柱照「視線和柱面的夾角」淡掉（正對的地方最亮、兩側邊緣是 0），往上也慢慢淡到 0——看起來是一團柔光，不是玻璃筒
@@ -106,7 +106,7 @@ function assignPointRunners() {
   for (const team of ['A', 'B']) {
     const atk = team === ROUND.atk; let best = null, bd = atk ? 24 : 60;
     for (const b of bots) {
-      if (!b.active || !b.alive || b.team !== team || isCarrier(b) || b.role || (b.primary && b.primary.scope) || hasTrait(b, 'anchor')) continue;
+      if (!b.active || !b.alive || b.team !== team || isCarrier(b) || b.role || (b.primary && (b.primary.scope || b.primary.long)) || hasTrait(b, 'anchor')) continue;
       const g = objectiveGoal(b), q = b.phys.pos;
       const extra = Math.hypot(p.x - q.x, p.z - q.z) + Math.hypot(g.x - p.x, g.z - p.z) - Math.hypot(g.x - q.x, g.z - q.z);
       if (extra < bd) { bd = extra; best = b; }

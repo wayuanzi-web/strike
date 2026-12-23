@@ -37,6 +37,12 @@ const WEAPONS = {
     dmg: 34, rate: 0.092, mag: 30, reserve: 90, reload: 2.85, deploy: 0.42, range: 160, armorPen: 0.73, falloff: 0.962,
     base: 0.16, move: 3.3, air: 6.5, land: 1.3, bloomAdd: 0.46, bloomMax: 3.9, crouch: 0.75, ads: 0.36, adsFov: 44, adsRate: 9, recoilK: 0.92, speed: 1,
     kick: 1.9, vkick: 9.5, snd: { rate: 1.07, vol: 0.86 }, bot: { rate: 0.103, burst: null, err: 0.95, pause: null, pref: [5, 32] } },
+  // 射手步槍：半自動、固定射速上限；身體兩發倒（沒護甲）、戴頭盔爆頭再遠都一發；開鏡站定極準，腰射和跑動很散
+  // scopedBase：開鏡後的基本散佈（跟狙擊槍一樣隨開鏡收進去）；槍上的瞄具直接看出去（2.8 倍視野），不蓋狙擊鏡畫面；long：機器人拿它站著打、守長線
+  dmr: { id: 'dmr', vm: 'dmr', slot: 'primary', name: '朱雀精確射手步槍', short: '射手步槍', price: 3900, reward: 300,
+    dmg: 62, rate: 0.26, semi: true, mag: 15, reserve: 45, reload: 2.7, deploy: 0.75, range: 200, armorPen: 0.78, falloff: 0.99,
+    base: 3.0, scopedBase: 0.12, long: true, move: 9, air: 11, land: 2.6, bloomAdd: 1.1, bloomMax: 3.0, crouch: 0.75, ads: 0.42, adsFov: 27, adsRate: 5.5, recoilK: 1.5, speed: 0.93,
+    kick: 3.4, vkick: 20, snd: { rate: 0.8, vol: 1.05 }, bot: { rate: 0.35, burst: [1, 3], err: 0.65, pause: [0.45, 0.8], pref: [12, 60] } },
   // 輕機槍（地圖撿的，不能買）：100 發彈鏈、走得慢、舉得慢；連射一陣子後座會穩下來，蹲著（架腳架）穩很多
   // pickup：只在地圖的武器點出現；belt：彈鏈供彈（換彈是開蓋、換彈箱、鋪彈鏈、關蓋）；settle：[第幾發開始穩, 第幾發穩定, 穩定後的後座倍率]
   lmg: { id: 'lmg', vm: 'lmg', slot: 'primary', name: '磐式輕機槍', short: '輕機槍', price: 5200, reward: 300, pickup: true, belt: true,
@@ -185,7 +191,7 @@ const reloadDur = () => W.reloadDur || WP.reload;
 function currentSpread() {
   const sp = playerSpeed() / RUN_SPEED, th = INPUT.mode === 'touch' ? 0.4 : 0.34;
   // 狙擊槍：沒開鏡時很散（盲狙），開鏡後幾乎不散，但一動就散
-  const base = WP.scope ? lerp(WP.base, WP.scopedBase, Math.pow(player.adsT, 3)) : WP.base;
+  const base = WP.scopedBase !== undefined ? lerp(WP.base, WP.scopedBase, Math.pow(player.adsT, 3)) : WP.base;
   let s = base + WP.move * Math.max(0, (sp - th) / (1 - th)) + (player.body.onGround ? 0 : WP.air) + W.land + W.bloom;
   if (player.crouch && player.body.onGround) s *= WP.crouch;
   if (!WP.scope) s *= lerp(1, WP.ads, player.adsT);
@@ -402,7 +408,7 @@ const VM_POS = {
   sniper: [new V3(0.2, -0.21, -0.46), new V3(0, -0.11, -0.2)], pistol: [new V3(0.12, -0.13, -0.5), new V3(0, -0.085, -0.44)],
   he: [new V3(0.17, -0.13, -0.44), new V3(0.17, -0.13, -0.44)],
 };
-VM_POS.flash = VM_POS.smoke = VM_POS.molotov = VM_POS.he; VM_POS.carbine = VM_POS.assault = VM_POS.bullpup = VM_POS.rifle; VM_POS.lmg = [new V3(0.2, -0.215, -0.46), new V3(0, -0.12, -0.3)]; VM_POS.deagle = VM_POS.pistol;
+VM_POS.flash = VM_POS.smoke = VM_POS.molotov = VM_POS.he; VM_POS.carbine = VM_POS.assault = VM_POS.bullpup = VM_POS.dmr = VM_POS.rifle; VM_POS.lmg = [new V3(0.2, -0.215, -0.46), new V3(0, -0.12, -0.3)]; VM_POS.deagle = VM_POS.pistol;
 function viewmodelLand(v) { VM.landV -= Math.min(0.5, v * 0.04); }
 function updateViewmodel(dt, lookDX, lookDY) {
   VM_HI.value = S.quality === 'eco' ? 0 : 1;

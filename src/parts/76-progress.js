@@ -54,7 +54,7 @@ function unlock(id) {
 // ---------- 每日挑戰：每天 3 個，用日期當種子（同一天每次打開都一樣） ----------
 const DAILY = [
   { id: 'k_smg', t: '用衝鋒槍擊殺 10 人', n: 10, on: 'kill', ok: (d) => d.w && d.w.id === 'smg' },
-  { id: 'k_rifle', t: '用任何步槍擊殺 15 人', n: 15, on: 'kill', ok: (d) => d.w && (d.w.id === 'rifle' || d.w.id === 'carbine' || d.w.id === 'assault' || d.w.id === 'bullpup') },
+  { id: 'k_rifle', t: '用任何步槍擊殺 15 人', n: 15, on: 'kill', ok: (d) => d.w && (d.w.id === 'rifle' || d.w.id === 'carbine' || d.w.id === 'assault' || d.w.id === 'bullpup' || d.w.id === 'dmr') },
   { id: 'k_sniper', t: '用狙擊槍擊殺 3 人', n: 3, on: 'kill', ok: (d) => d.w && d.w.id === 'sniper' },
   { id: 'k_shotgun', t: '用霰彈槍擊殺 6 人', n: 6, on: 'kill', ok: (d) => d.w && d.w.id === 'shotgun' },
   { id: 'k_pistol', t: '用手槍或重手槍擊殺 5 人', n: 5, on: 'kill', ok: (d) => d.w && d.w.slot === 'secondary' },
