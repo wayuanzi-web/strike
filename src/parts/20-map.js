@@ -20,7 +20,7 @@ const MAPS = {
     wing: { site: 'A', edge: 0.9 },   // 2 對 2：用哪一點、守點反應係數（模擬調過）
     // 武器點 [x, z, 角度]：前兩個是中路爭奪點（對戰用），其他模式全部用；兩隊走過去的距離見 test/pickup.py
     guns: [[1, 17, 0.2], [-1, -19, -0.15], [-15, -10.6, 0], [14, -10.6, 0]],
-    id: 'dawn', name: '曙光倉區', sub: '破曉・倉庫與貨櫃場', floor: 'floor', defEdge: 1.12,   // 守點反應係數：1.0 時攻方 35–39%（各 10 場），調慢守方
+    id: 'dawn', name: '曙光倉區', sub: '破曉・倉庫與貨櫃場', floor: 'floor', defEdge: 1.4,   // 守點反應係數：1.0 時攻方 35–39%（各 10 場）、1.12 時 36%（5 場），調慢守方
     theme: { sun: [0.82, 0.22, 0.28], sunColor: '#ffc792', sunI: 2.5, hemi: ['#c4d0ea', '#8a6e56', 1.45], fog: ['#d9c2b0', 45, 190], exposure: 1.0,
       sky: { zen: '#3f6fa6', mid: '#a9bad6', hor: '#ffc79a', low: '#6b6168', warm: '#ffdba8' }, skyline: 'industrial', skyTop: '#a7a2ad', skyBot: '#6b6772', amb: 'harbor' },
     build() {

@@ -75,7 +75,7 @@ async def main():
                 await botshot(page, f'{OUT}/ga_{TAG}_bot3m.png')
                 # 地上的槍：放在空地上，鏡頭在 1.5 m 外往下看（只畫場景）
                 url = await ev("""() => { const s = window.__strike; for (const b of s.bots) { b.alive = false; b.g.visible = false; }
-                  const d = s.spawnDrop(Object.assign({}, s.WEAPONS['""" + GUN + """']), 30, 90, -28, 0, 8);   /* 複製一份：基本手槍平常不會掉 */ const p = d.mesh.position; for (let i = 0; i < 3; i++) s.step(1/60);
+                  const d = s.spawnDrop(Object.assign({}, s.WEAPONS['""" + GUN + """']), 30, 90, -28, 0, 8);   /* 複製一份：基本手槍平常不會掉 */ const p = d.mesh.position; for (let i = 0; i < 90; i++) s.step(1/60);
                   const c = s.camera; c.position.set(p.x + 0.9, p.y + 1.15, p.z + 0.75); c.lookAt(p.x, p.y, p.z); c.updateMatrixWorld();
                   s.renderer.clear(); s.renderer.render(s.scene, c); window.__dropInfo = [p.x, p.y, p.z, d.mesh.geometry.attributes.position.count, d.mesh.material.type, !!d.mesh.material.map];
                   return s.renderer.domElement.toDataURL('image/png'); }""")
