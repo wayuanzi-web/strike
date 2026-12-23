@@ -54,6 +54,7 @@ function assignPosts() {
   // 錢不夠的回合（存錢、半起）：散開守一定被各個擊破，七成機會賭一邊——只留一個人看另一點，其他人疊在同一點
   const poor = ROUND.eco && (ROUND.eco[def] === 'eco' || ROUND.eco[def] === 'half'), stack = poor && game.sub !== 'wingman' && list.length > 2 && Math.random() < 0.7;
   list.forEach((b, i) => { const s = game.sub === 'wingman' ? WING.site : stack ? (i ? first : first === 'A' ? 'B' : 'A') : i % 2 ? (first === 'A' ? 'B' : 'A') : first; b.post = s; const o = order[s]; b.holdIdx = o[cnt[s]++ % o.length]; b.rotN = -1; });
+  if (stack && def === player.team && ROUND.num > 0) ROUND.tipPlan = `隊友打算：錢不夠，集中守 ${first} 點`;   // 告訴你，另一邊只有一個人看
   // 攻方：打法、分組、誰佯攻
   const P = ROUND.plan, type = P.type = pickTactic(); ROUND.lastTactic = type;
   P.otherSite = P.site === 'A' ? 'B' : 'A';

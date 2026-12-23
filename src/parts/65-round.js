@@ -99,7 +99,7 @@ function endRound(winner, reason, kind = 'elim') {
   progEvent('round', { win: winner === player.team, pistol: ROUND.num === 1 || ROUND.num === ROUND.half + 1, clutch: ROUND.clutch && player.alive });
   const mvp = roundMvp(winner);
   ROUND.over = ROUND.score.A >= ROUND.winTo || ROUND.score.B >= ROUND.winTo;
-  // 經濟：勝方每人 3250（炸掉、拆掉 3500）；敗方連敗補助；攻方裝了彈但輸了每人 +800
+  // 經濟：勝方每人 3250（炸掉、拆掉 3500）；敗方連敗補助；攻方裝了彈但輸了每人 +300（ECON.plantBonus）
   const winPay = kind === 'bomb' || kind === 'defuse' ? ECON.winBomb : ECON.win;
   const losePay = ECON.loss[Math.min(ROUND.loss[loser], ECON.loss.length - 1)] + (loser === ROUND.atk && BOMB.planted ? ECON.plantBonus : 0);
   ROUND.loss[loser]++; ROUND.loss[winner] = Math.max(0, ROUND.loss[winner] - 1);

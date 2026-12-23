@@ -621,7 +621,7 @@ try { const raw = localStorage.getItem('strike.settings'); if (raw) Object.assig
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* iPhone 不支援震動 */ } }
 function saveSettings() { try { localStorage.setItem('strike.settings', JSON.stringify(S)); } catch (e) { /* 存不了也照玩 */ } }
 // 畫質：渲染解析度上限（設計筆記：預設 1.5 倍，省電 1 倍）
-const BUILD = '20261223-0942';   // 建置時換成日期時間
+const BUILD = '20261223-0950';   // 建置時換成日期時間
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
 // 自動：手機從「標準」開始、電腦從「清晰」開始，太卡就自動往下降（見 90-main 的 autoQuality）
 
@@ -6437,6 +6437,7 @@ function assignPosts() {
   // 錢不夠的回合（存錢、半起）：散開守一定被各個擊破，七成機會賭一邊——只留一個人看另一點，其他人疊在同一點
   const poor = ROUND.eco && (ROUND.eco[def] === 'eco' || ROUND.eco[def] === 'half'), stack = poor && game.sub !== 'wingman' && list.length > 2 && Math.random() < 0.7;
   list.forEach((b, i) => { const s = game.sub === 'wingman' ? WING.site : stack ? (i ? first : first === 'A' ? 'B' : 'A') : i % 2 ? (first === 'A' ? 'B' : 'A') : first; b.post = s; const o = order[s]; b.holdIdx = o[cnt[s]++ % o.length]; b.rotN = -1; });
+  if (stack && def === player.team && ROUND.num > 0) ROUND.tipPlan = `隊友打算：錢不夠，集中守 ${first} 點`;   // 告訴你，另一邊只有一個人看
   // 攻方：打法、分組、誰佯攻
   const P = ROUND.plan, type = P.type = pickTactic(); ROUND.lastTactic = type;
   P.otherSite = P.site === 'A' ? 'B' : 'A';
@@ -6941,7 +6942,7 @@ function endRound(winner, reason, kind = 'elim') {
   progEvent('round', { win: winner === player.team, pistol: ROUND.num === 1 || ROUND.num === ROUND.half + 1, clutch: ROUND.clutch && player.alive });
   const mvp = roundMvp(winner);
   ROUND.over = ROUND.score.A >= ROUND.winTo || ROUND.score.B >= ROUND.winTo;
-  // 經濟：勝方每人 3250（炸掉、拆掉 3500）；敗方連敗補助；攻方裝了彈但輸了每人 +800
+  // 經濟：勝方每人 3250（炸掉、拆掉 3500）；敗方連敗補助；攻方裝了彈但輸了每人 +300（ECON.plantBonus）
   const winPay = kind === 'bomb' || kind === 'defuse' ? ECON.winBomb : ECON.win;
   const losePay = ECON.loss[Math.min(ROUND.loss[loser], ECON.loss.length - 1)] + (loser === ROUND.atk && BOMB.planted ? ECON.plantBonus : 0);
   ROUND.loss[loser]++; ROUND.loss[winner] = Math.max(0, ROUND.loss[winner] - 1);
