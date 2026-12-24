@@ -8,9 +8,8 @@
 
 這裡只放遊戲成品。
 
-## 第三方素材
-- 3D 引擎 [three.js](https://threejs.org) r160，MIT 授權，全文在 `licenses/three.txt`
-- 人物以 [MakeHuman](http://www.makehumancommunity.org) 的 CC0 人體資料製作
-- 部分材質與環境光取自 [ambientCG](https://ambientcg.com)、[Poly Haven](https://polyhaven.com)（CC0）
-- 步槍與霰彈槍的槍聲剪自 [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library)（CC0；錄音：Ben Jaszczak、Brian Nelson、Kevin Heras、Matthew Nanney）
-- 曙光倉區的材質整理自 Poly Haven 的掃描材質（CC0）
+## 權利
+Copyright (c) 2026 wayuanzi-web，保留所有權利（見 `LICENSE.txt`）。
+
+第三方的程式、字型與素材依各自的授權，完整名冊在 [`licenses/assets.txt`](licenses/assets.txt)：
+three.js（MIT）、Noto Sans TC 與 Saira Condensed 字型（SIL OFL 1.1），以及 MakeHuman、ambientCG、Poly Haven、The Free Firearm Sound Library 的 CC0 素材。

@@ -1,0 +1,58 @@
+破曉突擊：素材名冊
+每個公開的檔案都列在這裡（test/legal.py 會核對）。「原創」＝本專案自己用程式建模、繪製或撰寫。
+
+【程式】
+index.html                    原創；內嵌的人物資料見下方【人物】
+sw.js                         原創
+manifest.webmanifest          原創
+three.module.min.js           three.js r160，MIT，全文 licenses/three.txt，https://threejs.org
+
+【圖示】
+icon-192.png、icon-512.png、icon-maskable-512.png、apple-touch-icon.png    原創（程式繪製）
+
+【字型】
+assets/fonts/title900.woff2   Noto Sans TC Black，只留遊戲用到的字；SIL OFL 1.1，licenses/noto-sans-tc-OFL.txt
+assets/fonts/num600.woff2     Saira Condensed SemiBold，原檔未修改；SIL OFL 1.1，licenses/saira-condensed-OFL.txt
+assets/fonts/num800.woff2     Saira Condensed ExtraBold，原檔未修改；同上
+
+【槍聲】剪自 The Free Firearm Sound Library，CC0
+錄音：Ben Jaszczak、Brian Nelson、Kevin Heras、Matthew Nanney
+https://opengameart.org/content/the-free-firearm-sound-library
+assets/snd/rifle.mp3
+assets/snd/heavy.mp3
+assets/snd/shotgun.mp3
+其他聲音                      原創（遊戲裡即時合成）
+
+【場景材質】整理自 Poly Haven 的掃描材質，CC0，https://polyhaven.com
+assets/env/brick.webp           red_brick
+assets/env/concrete.webp        concrete_wall_006、concrete_wall_008
+assets/env/floor.webp           concrete_floor_02、concrete_floor_worn_001
+assets/env/paint.webp           green_metal_rust、rusty_metal_02
+assets/env/wood.webp            weathered_brown_planks
+其他場景貼圖與地圖            原創（程式繪製）
+
+【槍械模型】外形原創，名稱虛構，沒有廠牌與標誌
+表面紋理用到 ambientCG 的 Metal009、Plastic010、Plastic012B、Rubber004、Scratches005、
+SurfaceImperfections003、Fingerprints002，CC0，https://ambientcg.com
+assets/guns/ashotgun_fp.glb、assets/guns/ashotgun_tp.glb
+assets/guns/assault_fp.glb、assets/guns/assault_tp.glb
+assets/guns/bullpup_fp.glb、assets/guns/bullpup_tp.glb
+assets/guns/carbine_fp.glb、assets/guns/carbine_tp.glb
+assets/guns/csmg_fp.glb、assets/guns/csmg_tp.glb
+assets/guns/dmr_fp.glb、assets/guns/dmr_tp.glb
+assets/guns/hpistol_fp.glb、assets/guns/hpistol_tp.glb
+assets/guns/lmg_fp.glb、assets/guns/lmg_tp.glb
+assets/guns/pistol_fp.glb、assets/guns/pistol_tp.glb
+assets/guns/rifle_fp.glb、assets/guns/rifle_tp.glb
+assets/guns/shotgun_fp.glb、assets/guns/shotgun_tp.glb
+assets/guns/smg_fp.glb、assets/guns/smg_tp.glb
+assets/guns/sniper_fp.glb、assets/guns/sniper_tp.glb
+
+【人物】臉形由變形目標調出來，不是照任何真人製作
+assets/guns/arms.glb          手的形狀來自 MakeHuman（CC0），手套、袖子與貼圖原創
+index.html 內嵌的身體與臉     MakeHuman 人體資料與變形目標（CC0）
+index.html 內嵌的皮膚、眼睛、眉毛貼圖
+                              MakeHuman 內建素材與社群素材包 skins02、cheek01、nose01（CC0）；
+                              皮膚作者 jartur69、mindfront、onlytheghosts、toigo
+制服、裝備、迷彩、旗幟        原創，不是任何國家或單位的標誌
+http://www.makehumancommunity.org
