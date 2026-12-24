@@ -2,7 +2,7 @@
    只清 strike- 開頭的：同一個網域上還有別的遊戲，別人的離線快取不能動。
    CORE：一定要有才算裝好；EXTRA：先順手抓（手臂、步槍、手槍），少一個也照樣裝好。
    其他槍的模型：用到時由 fetch 收進快取；遊戲載完後會傳 {t:'warm', list} 過來，把還缺的補齊（多半直接從瀏覽器快取拿）。 */
-const CACHE = 'strike-20261224101802';
+const CACHE = 'strike-20261224203043';
 const CORE = ['./', 'index.html', 'three.module.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const VER = {"arms": "155f207f", "ashotgun_fp": "d8873841", "ashotgun_tp": "efc39fff", "assault_fp": "6ce53534", "assault_tp": "f3027e6a", "bullpup_fp": "6dd45565", "bullpup_tp": "9a74c30e", "carbine_fp": "2c6372a8", "carbine_tp": "9d889596", "csmg_fp": "b81fd3ac", "csmg_tp": "ce196319", "deagle_fp": "997dd151", "deagle_tp": "40edf816", "dmr_fp": "17fe9451", "dmr_tp": "367ed1cd", "lmg_fp": "82f0b68e", "lmg_tp": "ad845f63", "pistol_fp": "5ec6f3a8", "pistol_tp": "b0ec1119", "rifle_fp": "a94381a7", "rifle_tp": "de1ccc65", "shotgun_fp": "74d65d19", "shotgun_tp": "ee8cf05a", "smg_fp": "92139c84", "smg_tp": "1c738fcf", "sniper_fp": "6b90fa30", "sniper_tp": "3f64f709"}, gun = (k) => `assets/guns/${k}.glb?v=${VER[k]}`;   // 內容雜湊：沒改過的模型跨版本沿用，不重新下載
 const SND = {"heavy": "bbf6c15b", "rifle": "3eef17cb", "shotgun": "2494ce60"}, snd = Object.keys(SND).map((k) => `assets/snd/${k}.mp3?v=${SND[k]}`);   // 槍聲錄音
