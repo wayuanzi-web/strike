@@ -289,6 +289,7 @@ body.buying #tut { z-index: 8; top: auto; bottom: calc(var(--sb) + 6px); width: 
 body.frenzy #rageTint { opacity: 1; animation: rageGlow 0.9s ease-in-out infinite; }
 @keyframes rageGlow { 50% { opacity: .65; } }
 #banner.rage #bnT { color: #ffd36a; text-shadow: 0 0 16px rgba(255,190,60,.7), 0 2px 4px #000; }
+.ov:not([hidden]) ~ #rageCombo, .ov:not([hidden]) ~ #ruBuild { display: none !important; }   /* 任何選單打開時都收起來，不然會蓋在卡片上 */
 #ruBuild { position: absolute; left: calc(var(--sl) + 124px); top: calc(var(--st) + 62px); display: flex; flex-wrap: wrap; gap: 6px; max-width: 150px; pointer-events: none; }
 #ruBuild b { position: relative; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 5px; background: rgba(14,20,29,.72); border: 1px solid rgba(255,179,71,.55); color: var(--dawn-lt); font: 700 13px/1 var(--f-title); }
 #ruBuild small { position: absolute; right: -4px; bottom: -4px; min-width: 13px; padding: 1px 2px; border-radius: 4px; background: var(--dawn); color: var(--dawn-ink); font: 700 10px/1 var(--f-num); text-align: center; }
@@ -695,7 +696,7 @@ const S = Object.assign({}, DEFAULTS);
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* iPhone 不支援震動 */ } }
 function saveSettings() { saveWrite('strike.settings', S); }
 // 畫質：渲染解析度上限（設計筆記：預設 1.5 倍，省電 1 倍）
-const BUILD = '20261224-2030';   // 建置時換成日期時間
+const BUILD = '20261224-2048';   // 建置時換成日期時間
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
 // 自動：手機從「標準」開始、電腦從「清晰」開始，太卡就自動往下降（見 90-main 的 autoQuality）
 
