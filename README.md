@@ -12,3 +12,5 @@
 - 3D 引擎 [three.js](https://threejs.org) r160，MIT 授權，全文在 `licenses/three.txt`
 - 人物以 [MakeHuman](http://www.makehumancommunity.org) 的 CC0 人體資料製作
 - 部分材質與環境光取自 [ambientCG](https://ambientcg.com)、[Poly Haven](https://polyhaven.com)（CC0）
+- 步槍與霰彈槍的槍聲剪自 [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library)（CC0；錄音：Ben Jaszczak、Brian Nelson、Kevin Heras、Matthew Nanney）
+- 曙光倉區的材質整理自 Poly Haven 的掃描材質（CC0）
