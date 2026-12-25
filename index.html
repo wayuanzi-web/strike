@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#0e141d"><meta name="description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="破曉突擊"><meta property="og:type" content="website"><meta property="og:title" content="破曉突擊"><meta property="og:description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><meta property="og:url" content="https://wayuanzi-web.github.io/strike/"><meta name="twitter:card" content="summary"><title>破曉突擊</title>
-<style>@font-face{font-family:'Saira Condensed';font-weight:600 700;font-display:swap;src:url(assets/fonts/num600.woff2?v=be8748fb) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:800 900;font-display:swap;src:url(assets/fonts/num800.woff2?v=6c288439) format('woff2')}@font-face{font-family:'DS Title';font-weight:900;font-display:swap;src:url(assets/fonts/title900.woff2?v=c518a77d) format('woff2')}</style>
+<style>@font-face{font-family:'Saira Condensed';font-weight:600 700;font-display:swap;src:url(assets/fonts/num600.woff2?v=be8748fb) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:800 900;font-display:swap;src:url(assets/fonts/num800.woff2?v=6c288439) format('woff2')}@font-face{font-family:'DS Title';font-weight:900;font-display:swap;src:url(assets/fonts/title900.woff2?v=8c7fa3ea) format('woff2')}</style>
 <style>
 
 :root {
@@ -137,6 +137,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--dawn); outl
   font-size: calc(var(--u) * 3.6); font-weight: 700; letter-spacing: .08em; touch-action: manipulation; }
 .btn.go { background: var(--dawn); color: var(--dawn-ink); border-color: var(--dawn); }
 .rate { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--mute); font-size: max(11px, calc(var(--u) * 2.6)); line-height: 1.45; }
+#talk { position: absolute; left: calc(var(--sl) + var(--u) * 3); top: calc(var(--st) + var(--u) * 44); display: grid; gap: 3px; justify-items: start; pointer-events: none; }
+#talk p { margin: 0; padding: 2px 8px; border-radius: 6px; background: rgba(0,0,0,.5); color: var(--bone); font-size: max(12px, calc(var(--u) * 2.8)); } #talk b { color: var(--ally); margin-right: 6px; } body.specOn #talk { display: none; }
+body.lefty #talk { left: auto; right: calc(var(--sr) + var(--u) * 3); justify-items: end; }
+.bi.rec { border-color: var(--dawn); box-shadow: 0 0 0 1px var(--dawn), 0 0 14px rgba(255,179,71,.35); position: relative; } .bi.rec small::after { content: '推薦'; margin-left: 6px; padding: 0 5px; border-radius: 4px; background: var(--dawn); color: #1a1408; font-weight: 800; }
+#recoN { margin: 0; color: var(--dawn-lt); font-weight: 700; font-size: max(13px, calc(var(--u) * 3)); }
+#over .card { gap: calc(var(--u) * 1.4); padding-bottom: 0; } #over .row { position: sticky; bottom: 0; width: 100%; justify-content: center; padding: 8px 0 10px; background: linear-gradient(transparent, var(--panel2, #141c27) 35%); }
+#overN { display: grid; gap: 3px; justify-items: center; width: min(100%, 380px); padding: 6px 10px; border-radius: 8px; background: rgba(255,255,255,.06); } #overN small { color: var(--mute); font-size: max(11px, calc(var(--u) * 2.6)); } #overN b { font-size: max(13px, calc(var(--u) * 3.2)); } #overN .pb { width: 100%; }
+.rsm { border: 1px solid var(--dawn); border-radius: 8px; padding: 6px 10px; color: var(--bone); }
+@media (max-height: 460px) { #over #overT { font-size: calc(var(--u) * 8); } #over #overS { font-size: calc(var(--u) * 7); } #over .card { padding-top: 8px; gap: 4px; } }
 .cprt { margin: 10px 0 0; color: var(--mute); font-size: 11px; } .cprt a { color: inherit; }
 .rate b { flex: none; font-family: var(--f-num); font-size: max(15px, calc(var(--u) * 4)); line-height: 1; padding: 6px 7px; border: 1.5px solid var(--dawn); border-radius: 6px; color: var(--dawn); }
 .mnote { margin: 0; color: var(--mute); font-size: max(12px, calc(var(--u) * 2.8)); line-height: 1.5; }
@@ -260,6 +269,7 @@ body.buying #tut { z-index: 8; top: auto; bottom: calc(var(--sb) + 6px); width: 
 
 #tut { position: absolute; left: 50%; top: calc(var(--st) + var(--u) * 14); transform: translateX(-50%); width: min(68vw, 620px); background: rgba(10,15,22,.88); border: 1px solid var(--dawn);
   border-radius: 8px; padding: calc(var(--u) * 1.6) calc(var(--u) * 3); z-index: 4; pointer-events: none; }
+#tut.sh { margin-left: 32px; }
 #tut div { display: flex; align-items: center; gap: calc(var(--u) * 2); }
 #tutN { font-family: var(--f-num); color: var(--mute); font-size: max(12px, calc(var(--u) * 2.8)); } #tutT { font-size: max(15px, calc(var(--u) * 4)); color: var(--dawn-lt); flex: 1; }
 #tutSkip { pointer-events: auto; font-size: max(12px, calc(var(--u) * 2.6)); color: var(--mute); padding: 6px 10px; border: 1px solid var(--line); border-radius: 5px; min-height: 36px; }
@@ -415,7 +425,7 @@ body.lefty #feed { right: auto; left: calc(var(--sl) + var(--u) * 3); top: calc(
     <div id="dirs"></div>
     <div id="xh"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="d"></i></div>
     <div id="hm"><i></i><i></i><i></i><i></i></div>
-    <div id="sv"></div><div id="cap"></div>
+    <div id="sv"></div><div id="cap"></div><div id="talk" aria-live="off"></div>
     <div id="mtop" hidden><div class="tm a"><b id="scA">0</b><span class="pips" id="pipsA"></span></div><div class="clk"><strong id="clk">1:55</strong><small id="rnd">第 1 回合</small></div><div class="tm b"><span class="pips" id="pipsB"></span><b id="scB">0</b></div></div>
     <div id="banner" hidden><strong id="bnT"></strong><span id="bnS"></span></div>
     <div id="board" hidden></div>
@@ -453,11 +463,13 @@ body.lefty #feed { right: auto; left: calc(var(--sl) + var(--u) * 3); top: calc(
     <div class="card">
       <div class="brand"><span class="tag">Dawn Strike</span><h1>破曉突擊</h1><p>炸彈模式：攻方裝炸彈、守方拆彈，回合之間用賺來的錢買槍。</p></div>
       <p class="rate" id="rateNote"><b>15+</b><span>建議 15 歲以上・情節：暴力（作者自評，尚未完成分級登錄）<br>請注意遊戲時間、避免沉迷；遊戲情節為虛構，請勿模仿。</span></p>
-      <p class="mnote hint" id="firstHint" hidden>第一次玩？先試「新手教學」（約 2 分鐘）。</p>
+      <p class="mnote hint" id="firstHint" hidden>第一次玩？先試「新手教學」（約 3 分鐘）。</p>
+      <div class="install rsm" id="rsmBox" hidden><span id="rsmT"></span><button class="btn go" id="rsmGo">接續上一場</button><button class="btn" id="rsmX">放棄</button></div>
       <div class="row"><button class="btn go" id="bMatch">對戰 5v5</button><button class="btn rank" id="bRanked">段位賽</button><button class="btn" id="bStart">練習</button><button class="btn" id="bTut">新手教學</button><button class="btn" id="bStats">戰績</button><button class="btn" id="bSet1">設定</button></div>
       <div class="row modes"><small>更多模式</small><button class="btn rage" id="bRage">狂暴模式</button><button class="btn" id="bWing">2 對 2</button><button class="btn" id="bArms">軍備競賽</button><button class="btn" id="bDM">個人死鬥</button><button class="btn" id="bKoth">搶點 4v4</button><button class="btn" id="bRange">練槍場</button><button class="btn" id="bDuel">好友 1 對 1</button></div>
       <div class="maps" id="mapSel" role="radiogroup" aria-label="地圖"></div>
       <div class="opt mdiff"><span>難度</span><div class="seg" data-k="difficulty"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button></div></div>
+      <div class="opt mdiff"><span>微調</span><div class="seg" data-k="autoDiff"><button data-v="1">自動微調</button><button data-v="0">固定不變</button></div></div>
       <div class="mlv"><b id="mLv">1 級</b><span class="pb"><i id="mXp"></i></span><small id="mDaily"></small><button class="btn" id="bProg">成長・成就・外觀</button><button class="btn" id="bArmory">軍械庫</button></div>
       <div class="install" id="installBox" hidden><span id="installT"></span><button class="btn" id="bInstall" hidden>安裝到主畫面</button></div>
       <div class="install" id="bakBox" hidden><span id="bakT"></span><button class="btn" id="bakGo">備份</button><button class="btn" id="bakX">晚點</button></div>
@@ -518,6 +530,9 @@ body.lefty #feed { right: auto; left: calc(var(--sl) + var(--u) * 3); top: calc(
         <div class="opt"><span>效能</span><div class="row"><button class="btn" id="bPerf">效能報告／跑分</button></div><small class="sh">有卡頓時跑一次，把結果傳給開發者</small></div>
         <h3 class="sg">遊戲</h3>
         <div class="opt"><span>機器人難度</span><div class="seg" data-k="difficulty"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button></div></div>
+        <div class="opt"><span>難度微調</span><div class="seg" data-k="autoDiff"><button data-v="1">自動微調</button><button data-v="0">固定不變</button></div><small class="sh">照你每回合的表現，自動調整敵人的強弱（−3 到 ＋3）。段位賽不套用</small></div>
+        <div class="opt"><span>敵人輪廓</span><div class="seg" data-k="outline"><button data-v="1">加強</button><button data-v="0">一般</button></div><small class="sh">遠處的敵人邊緣亮一點，暗的地方比較看得到；隔牆不會顯示</small></div>
+        <div class="opt"><span>隊友台詞</span><div class="seg" data-k="chat"><button data-v="1">開</button><button data-v="0">關</button></div></div>
       </div>
     </div>
   </div>
@@ -530,10 +545,10 @@ body.lefty #feed { right: auto; left: calc(var(--sl) + var(--u) * 3); top: calc(
   <button id="bRadio" hidden>指令</button>
   <div id="radio" hidden><button id="rFollow">跟我來</button><button id="rA">打 A 點</button><button id="rB">打 B 點</button><button id="rHold">守這裡</button><button id="rFree">自由行動</button><button id="rX">取消</button></div>
   <div id="buy" hidden><div class="card"><header><h2>購買</h2><span id="buyMoney">$ 0</span><div class="row"><button class="btn" id="buyAuto">一鍵購買</button><button class="btn go" id="buyX">好了</button></div></header>
-    <p class="mnote buyNote">準備時間、開打後 20 秒內在出生區可以買。活下來的人下回合保留裝備；陣亡只剩手槍。</p><div id="buyGrid"></div></div></div>
+    <p class="mnote buyNote">準備時間、開打後 20 秒內在出生區可以買。活下來的人下回合保留裝備；陣亡只剩手槍。</p><p id="recoN" hidden></p><div id="buyGrid"></div></div></div>
   <button id="bBoard" aria-label="計分板" hidden><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M9 4v16"/></svg></button>
   <div id="over" class="ov" hidden><div class="card"><h2 id="overT">勝利</h2><div id="overS">7 : 0</div><p id="overM"></p><p id="overY"></p>
-    <div id="overR" hidden></div><p id="overC"></p><p id="overX"></p>
+    <div id="overR" hidden></div><p id="overC"></p><p id="overX"></p><div id="overN" hidden></div>
     <div class="row"><button class="btn go" id="bRageCont" hidden>從第 1 波繼續</button><button class="btn go" id="bAgain">再來一場</button><button class="btn" id="bMenu">回選單</button></div></div></div>
   <div id="rageOpt" class="ov" hidden><div class="card"><h2>狂暴模式</h2>
     <div class="opt"><span>玩法</span><div class="seg" id="rageUpSeg"><button data-g="1">升級：每波三選一（新）</button><button data-g="0">經典：武器全免費</button></div></div>
@@ -651,7 +666,7 @@ function angDiff(a, b) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; wh
  
 const numFontThen = (fn) => { const F = document.fonts, q = '800 40px "Saira Condensed"'; if (!F || !F.load || F.check(q)) return; F.load(q, 'AB 0123').then((L) => { if (L.length) fn(); }).catch(() => {   }); };
  
-const DEFAULTS = { rageGod: false, rageUp: true, sens: 1.0, adsSens: 0.6, autoFire: true, aimAssist: true, followRecoil: true, difficulty: 'normal', quality: 'auto', sound: true, gunSnd: 'real', mapLook: 'fine', showFps: false, blood: false, map: 'dawn', lefty: false, btnScale: '1', vibrate: true,
+const DEFAULTS = { rageGod: false, rageUp: true, sens: 1.0, adsSens: 0.6, autoFire: true, aimAssist: true, followRecoil: true, difficulty: 'normal', autoDiff: true, chat: true, outline: true, quality: 'auto', sound: true, gunSnd: 'real', mapLook: 'fine', showFps: false, blood: false, map: 'dawn', lefty: false, btnScale: '1', vibrate: true,
   adsMode: 'toggle', crouchMode: 'toggle', curve: 'linear', joyMode: 'float', runLock: true, gyro: 'off', gyroSens: 1.0, gyroInv: false, killcam: true, soundViz: false, captions: false, hrtf: true, palette: 'default', nick: '', lbOn: false, lbId: '', lbUrl: '', layout: null };
  
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -698,7 +713,7 @@ const S = Object.assign({}, DEFAULTS);
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) {   } }
 function saveSettings() { saveWrite('strike.settings', S); }
  
-const BUILD = '20261224-2119';    
+const BUILD = '20261225-0250';    
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
  
 
@@ -710,14 +725,15 @@ const isTouch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
  
  
 const DIFF = {
-  easy:   { react: 0.9,  base: 1.8,  distK: 0.055, dmg: 0.45, burst: [2, 4], pause: [0.5, 0.9],  pMoveK: 3.0, headMul: 2,   warn: 1, turn: 3.5, maxShooters: 1, settleK: 3.0, mercy: true },
-  normal: { react: 0.64, base: 1.5,  distK: 0.044, dmg: 0.56, burst: [3, 4], pause: [0.4, 0.75], pMoveK: 2.8, headMul: 2.5, warn: 1, turn: 4.5, maxShooters: 2, settleK: 2.8, mercy: true },
-  hard:   { react: 0.42, base: 1.1,  distK: 0.035, dmg: 0.72, burst: [3, 5], pause: [0.3, 0.55], pMoveK: 2.2, headMul: 3,   warn: 0, turn: 6.5, maxShooters: 3, settleK: 2.4, mercy: false },
+  easy:   { react: 0.9,  base: 1.8,  distK: 0.055, dmg: 0.45, burst: [2, 4], pause: [0.5, 0.9],  pMoveK: 3.0, headMul: 2,   warn: 1, turn: 3.5, maxShooters: 1, settleK: 3.0, mercy: 1, pk: 13 },
+  normal: { react: 0.64, base: 1.5,  distK: 0.044, dmg: 0.56, burst: [3, 4], pause: [0.4, 0.75], pMoveK: 2.8, headMul: 2.5, warn: 1, turn: 4.5, maxShooters: 2, settleK: 2.8, mercy: 0.5, pk: 16 },
+  hard:   { react: 0.42, base: 1.1,  distK: 0.035, dmg: 0.72, burst: [3, 5], pause: [0.3, 0.55], pMoveK: 2.2, headMul: 3,   warn: 0, turn: 6.5, maxShooters: 3, settleK: 2.4, mercy: 0, pk: 19 },
 };
  
-DIFF.ally = Object.assign({}, DIFF.normal, { mercy: false, warn: 0 });
+DIFF.ally = Object.assign({}, DIFF.normal, { mercy: 0, warn: 0, pk: 0 });
 DIFF.allyHard = Object.assign({}, DIFF.ally, { react: 0.52, base: 1.25, distK: 0.038, turn: 5.8 });
 DIFF.ally = Object.assign(DIFF.ally, { react: 0.7, base: 1.55, distK: 0.045, dmg: 0.52 });    
+ 
  
 
 
@@ -5263,13 +5279,14 @@ function patchHumanMat(m, rim, camo) {
   m.userData.hitsU = { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 0, 0)) }; m.userData.hitN = 0;    
   m.userData.headTU = { value: mhHeadTex(0) }; m.userData.headNU = { value: mhHeadTex(0, 1) }; m.userData.blinkU = { value: 0 }; m.userData.gazeU = { value: new THREE.Vector2() }; m.userData.browU = { value: new THREE.Vector4(0.1, 0.07, 0.05, 0) };    
   const MH_AT = typeof MH_ATLAS !== 'undefined' ? MH_ATLAS : [640, 1344, 1088];
+  m.userData.outU = { value: 0 };    
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uRim = U; C.forEach((u, i) => { sh.uniforms['uC' + i] = u; }); sh.uniforms.uHits = m.userData.hitsU; sh.uniforms.uCamoK = m.userData.camoK;
+    sh.uniforms.uRim = U; sh.uniforms.uOut = m.userData.outU; C.forEach((u, i) => { sh.uniforms['uC' + i] = u; }); sh.uniforms.uHits = m.userData.hitsU; sh.uniforms.uCamoK = m.userData.camoK;
     sh.uniforms.uCamoT = { value: CAMO_TEX }; sh.uniforms.uSkin = m.userData.skinU; sh.uniforms.uLampH = m.userData.lampU; sh.uniforms.uFl = LIGHT_U.uFl;
     sh.uniforms.uFaceT = { value: FACE_TEX }; sh.uniforms.uFaceM = { value: FACE_MH }; sh.uniforms.uHeadT = m.userData.headTU; sh.uniforms.uHeadN = m.userData.headNU; sh.uniforms.uBlink = m.userData.blinkU; sh.uniforms.uGaze = m.userData.gazeU; sh.uniforms.uBrow = m.userData.browU; sh.uniforms.uBrowT = { value: mhBrowTex() };
     sh.vertexShader = 'attribute float aCamo;\nattribute vec2 aRM;\nattribute vec2 aUvH;\nattribute vec3 aBlink;\nuniform float uBlink;\nvarying vec2 vUvH;\nvarying float vCamo;\nvarying vec3 vRest;\nvarying vec3 vRN;\nvarying vec3 vHw;\nvarying vec2 vRM;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += aBlink * uBlink;\nvCamo = aCamo; vRest = position; vRN = normal; vRM = aRM; vUvH = aUvH;')
       .replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvHw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = `uniform vec4 uHits[6]; uniform vec4 uCamoK; uniform vec3 uRim; uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform sampler2D uCamoT; uniform vec3 uSkin; uniform vec3 uLampH; uniform sampler2D uFaceT; uniform sampler2D uFaceM; uniform sampler2D uHeadT; uniform sampler2D uHeadN; uniform vec2 uGaze; uniform sampler2D uBrowT; uniform vec4 uBrow;
+    sh.fragmentShader = `uniform vec4 uHits[6]; uniform vec4 uCamoK; uniform vec3 uRim; uniform float uOut; uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform sampler2D uCamoT; uniform vec3 uSkin; uniform vec3 uLampH; uniform sampler2D uFaceT; uniform sampler2D uFaceM; uniform sampler2D uHeadT; uniform sampler2D uHeadN; uniform vec2 uGaze; uniform sampler2D uBrowT; uniform vec4 uBrow;
 varying vec2 vUvH; varying float vCamo; varying vec3 vRest; varying vec3 vRN; varying vec3 vHw; varying vec2 vRM;
 ${FL_GLSL}
 float clothH(vec3 p, vec3 n) {
@@ -5382,7 +5399,9 @@ vec3 bumpN(vec3 n, vec3 vp, float h, float k) {
       .replace('#include <opaque_fragment>', `{ float clm = (1.0 - step(1.5, vCamo)) * step(-0.9, vCamo) * step(0.6, vRM.x) * (1.0 - step(0.5, vRM.y));
   float nv = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
   outgoingLight += (reflectedLight.indirectDiffuse * 1.3 + reflectedLight.directDiffuse * 0.35) * pow(nv, 3.0) * clm; }
-outgoingLight += uRim * pow(1.0 - abs(dot(normalize(normal), vec3(0.0, 0.0, 1.0))), 3.0) * 0.26 * smoothstep(1.5, 5.0, -vViewPosition.z);
+outgoingLight += uRim * pow(1.0 - abs(dot(normalize(normal), vec3(0.0, 0.0, 1.0))), 3.0) * 0.26 * smoothstep(5.0, 14.0, vViewPosition.z);
+if (uOut < 0.0) outgoingLight *= 1.0 + uOut * smoothstep(8.0, 22.0, vViewPosition.z) * smoothstep(0.1, 0.6, 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))));
+if (uOut > 0.0) outgoingLight += uRim * uRim / max(max(uRim.r * uRim.r, uRim.b * uRim.b), 0.01) * uOut * smoothstep(8.0, 22.0, vViewPosition.z) * smoothstep(0.4, 0.9, 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))));
 if (vCamo > 4.5 && vCamo < 5.5) { vec3 eR = reflect(-normalize(vViewPosition), normalize(normal));
   outgoingLight += vec3(1.0, 0.97, 0.92) * (min(pow(max(dot(eR, normalize(vec3(0.22, 0.1, 0.97))), 0.0), 150.0) * 3.0, 1.1) + pow(max(dot(eR, normalize(vec3(-0.4, 0.15, 0.9))), 0.0), 60.0) * 0.3); }
 #if NUM_DIR_LIGHTS > 0
@@ -6334,9 +6353,12 @@ function damageBot(b, dmg, part, dir, attacker = player, weapon = null) {
   if (byPlayer) { hudHit(part === 'head' ? 'head' : 'hit'); sfx(part === 'head' ? 'head' : 'hit'); hitFeedback('hit', b, part === 'head', b.helmet !== false && b.armor > 0); }
    
   humanHit(b, part, dir, dmg);    
+  const nerve = byPlayer && b.team !== player.team ? adNerve(b) : 1;    
+   
+  if (nerve < 1 && b.state === 'combat' && b.target !== player && Math.random() < 1 - nerve && canSeeUnit(b, player)) { b.target = player; b.lastSeen.copy(player.body.pos); b.visible = true; b.react = Math.max(0.2, adaptDiff(botDiff(b)).react * 0.7); b.warnLeft = 0; }
   b.hitPart = part; b.hitSide = dir ? Math.sign(dir.x * -Math.cos(b.yaw) - dir.z * -Math.sin(b.yaw)) || 1 : 1;    
-  b.flinchT = part === 'head' ? 0.6 : 0.35; b.tagT = 1.5; b.hitAnim = part === 'head' ? 0.2 : 0.15; b.hitHead = part === 'head'; b.settle = Math.min(1, b.settle + 0.5); if (b.burst > 1) b.burst = 1;
-  if (game.mode !== 'rage' && b.hp < 55 && (b.coverUsed || 0) < 2 && b.state === 'combat' && Math.random() < 0.75) { if (seekCover(b, attacker)) return; }
+  b.flinchT = (part === 'head' ? 0.6 : 0.35) * nerve; b.tagT = 1.5; b.hitAnim = part === 'head' ? 0.2 : 0.15; b.hitHead = part === 'head'; b.settle = Math.min(1, b.settle + 0.5 * nerve); if (b.burst > 1 && Math.random() < nerve) b.burst = 1;
+  if (game.mode !== 'rage' && b.hp < 55 && (b.coverUsed || 0) < 2 && b.state === 'combat' && Math.random() < 0.75 * nerve) { if (seekCover(b, attacker)) return; }
    
   if (b.state !== 'combat' && b.state !== 'plant' && b.state !== 'defuse' && leashOK(b, attacker.body.pos)) {
     b.lastSeen.copy(attacker.body.pos); b.state = 'search'; b.searchT = 8; setPath(b, b.lastSeen.x, b.lastSeen.z);
@@ -6377,13 +6399,14 @@ function tryFlank(b, tgt) {
  
 function botDiff(b) {
   if (game.sub === 'ranked' && RK.diff) return b.team !== player.team ? RK.diff : RK.ally;    
-  return b.team !== player.team ? (game.mode === 'rage' ? rageDiff() : DIFF[S.difficulty] || DIFF.normal) : S.difficulty === 'hard' ? DIFF.allyHard : DIFF.ally;
+  if (b.team !== player.team && game.mode === 'rage') return rageDiff();
+  return adBlend(b.team === player.team);
 }
 
 const _wish = new V3();
 function updateBot(b, dt) {
   if (!b.active) return;
-  const p = b.phys.pos, D = botDiff(b);
+  const p = b.phys.pos, D0 = botDiff(b), Dp = b.team !== player.team ? adaptDiff(D0) : D0, D = b.target === player ? Dp : D0;
   if (!b.alive) {
     b.deadT += dt; b.respawnT -= dt;
     if (b.g.visible) humanPose(b, dt);    
@@ -6421,7 +6444,7 @@ function updateBot(b, dt) {
         b.useT = 0;
          
         const need = Math.abs(angDiff(b.yaw, Math.atan2(-(tgt.body.pos.x - p.x), -(tgt.body.pos.z - p.z))));
-        b.react = D.react * rand(0.8, 1.25) * (b.state === 'search' ? 0.85 : 1) + need / Math.PI * 0.45; b.settle = 1;
+        b.react = (tgt.isPlayer ? Dp : D0).react * rand(0.8, 1.25) * (b.state === 'search' ? 0.85 : 1) + need / Math.PI * 0.45; b.settle = 1;
          
         if (b.state === 'hold' && b.holdObj) { const ed = b.team !== ROUND.atk && (game.sub === 'wingman' && MAP.wing ? MAP.wing.edge : MAP.defEdge) || 1; b.react *= (hasTrait(b, 'anchor') ? 0.5 : 0.6) * ed; b.settle = 0.45; }
         b.state = 'combat'; b.strafeT = 0; b.burst = 0; b.pauseT = 0; b.warnLeft = tgt.isPlayer ? D.warn : 0;
@@ -6429,7 +6452,7 @@ function updateBot(b, dt) {
       } else if (!was || prev !== tgt) {
          
         const hid = b.lostT;
-        b.react = Math.max(b.react, D.react * (hid > 0.4 || prev !== tgt ? 0.8 : 0.45)); b.settle = Math.max(b.settle, hid > 0.4 ? 1 : 0.6);
+        b.react = Math.max(b.react, (tgt.isPlayer ? Dp : D0).react * (hid > 0.4 || prev !== tgt ? 0.8 : 0.45)); b.settle = Math.max(b.settle, hid > 0.4 ? 1 : 0.6);
         if (hid > 1.5 && tgt.isPlayer) b.warnLeft = D.warn;
       }
     }
@@ -6679,7 +6702,7 @@ function botShoot(b, tg, dist, D) {
   let forceMiss = false;
   if (isP) {
     if (b.warnLeft > 0) { b.warnLeft--; forceMiss = true; }
-    if (D.mercy && b.offT > 0 && b.offT < 1.0) forceMiss = true;
+    if (b.offT > 0 && b.offT < D.mercy) forceMiss = true;
   }
   if (forceMiss) {
     const side = Math.random() < 0.5 ? -1 : 1, rx = Math.cos(b.yaw), rz = -Math.sin(b.yaw), off = rand(0.6, 0.95);
@@ -6687,12 +6710,12 @@ function botShoot(b, tg, dist, D) {
   }
   _bd.subVectors(_pt, _be).normalize();
   const moving = Math.hypot(b.phys.vel.x, b.phys.vel.z) > 1 ? 1 : 0;
-  let errDeg = D.base + dist * D.distK + moving * (w.scope ? 6 : w.long ? 5 : 1.0) + (unitSpeed(tg) / RUN_SPEED) * D.pMoveK + b.settle * D.settleK + (b.phys.crouched ? -0.2 : 0) + (b.flinchT > 0 ? 3.5 : 0);
+  let errDeg = D.base + dist * D.distK + moving * (w.scope ? 6 : w.long ? 5 : 1.0) + (unitSpeed(tg) / RUN_SPEED) * D.pMoveK + b.settle * D.settleK + (b.phys.crouched ? -0.2 : 0) + (b.flinchT > 0 ? 3.5 * (D.nerve === undefined ? 1 : D.nerve) : 0);
   errDeg *= w.bot.err * (w.bot.suppress ? (b.phys.crouched ? 0.85 : moving ? 1.3 : 1.05) : 1);    
   if (b.blindT > 0) errDeg += 14;
   if (isP && D.mercy) {
-    if (b.offT > 0) errDeg *= 1.6;
-    const hpK = player.hp < 40 ? 1 + (40 - player.hp) / 40 * 0.5 : 1, streakK = 1 + Math.min(player.deathStreak || 0, 3) * 0.12;
+    if (b.offT > 0) errDeg *= 1 + 0.6 * D.mercy;
+    const hpK = player.hp < 40 ? 1 + (40 - player.hp) / 40 * 0.5 * D.mercy : 1, streakK = 1 + Math.min(player.deathStreak || 0, 3) * 0.12 * D.mercy;
     errDeg *= hpK * streakK;
   }
   if (forceMiss) errDeg = Math.min(errDeg, 1.2);
@@ -6702,7 +6725,7 @@ function botShoot(b, tg, dist, D) {
 }
  
 function botRays(b, D, yaw0, pitch0, forceMiss) {
-  const w = b.wpn, n = w.pellets || 1;
+  const w = b.wpn, n = w.pellets || 1; if (b.team !== player.team) D = adaptDiff(D);    
   b.g.updateMatrixWorld();
   const mz = b.fl.getWorldPosition(_v3);
   const hits = new Map(); let lastEnd = null;
@@ -6731,7 +6754,7 @@ function botRays(b, D, yaw0, pitch0, forceMiss) {
   for (const [u, e] of hits) {
     if (u === player) {
       let dmg = e.dmg;
-      if (D.mercy && player.hp > 50 && player.hp - dmg <= 0) dmg = player.hp - 1;    
+      if (D.mercy >= 0.5 && player.hp > 50 && player.hp - dmg <= 0) dmg = player.hp - 1;    
       damagePlayer(dmg, b, e.part, w);
     } else damageBot(u, e.dmg, e.part, _bd.clone(), b, w);
   }
@@ -7066,6 +7089,7 @@ function botBuy(b, mode) {
  
 const ORDER_TEXT = { follow: '跟我來', A: (atk) => (atk ? '打 A 點' : '守 A 點'), B: (atk) => (atk ? '打 B 點' : '守 B 點'), hold: '守這裡', free: '自由行動' };
 function giveOrder(type) {
+  if (TUT.radio) { TUT.ordered = true; hudTip(`你：${typeof ORDER_TEXT[type] === 'function' ? ORDER_TEXT[type](true) : ORDER_TEXT[type]}`, 1.6); sfx('ping'); closeRadio(); return; }
   if (game.mode !== 'match' || !player.alive) return;
   const atk = ROUND.atk === player.team, allies = bots.filter((b) => b.active && b.alive && b.team === player.team);
   if (type === 'free') ROUND.order = null;
@@ -7082,7 +7106,7 @@ function giveOrder(type) {
   closeRadio();
 }
 function openRadio() {
-  if (game.mode !== 'match' || !player.alive || game.state !== 'play') return;
+  if ((game.mode !== 'match' && !TUT.radio) || !player.alive || game.state !== 'play') return;
   const atk = ROUND.atk === player.team;
   $('rA').textContent = ORDER_TEXT.A(atk); $('rB').textContent = ORDER_TEXT.B(atk);
   $('radio').hidden = false;
@@ -7104,7 +7128,7 @@ const SHOP = [
   { id: 'he', cat: '投擲物', n: NADES.he }, { id: 'flash', cat: '投擲物', n: NADES.flash }, { id: 'smoke', cat: '投擲物', n: NADES.smoke }, { id: 'molotov', cat: '投擲物', n: NADES.molotov },
 ];
 const shopPrice = (it, u) => it.w ? it.w.price : it.n ? it.n.price : it.id === 'helm' && armorOf(u).vest && armorOf(u).armor >= 100 ? 350 : it.price;
-const freeBuy = () => game.mode !== 'match';
+const freeBuy = () => game.mode !== 'match' && !TUT.pay;
 function addMoney(u, n, why) {
   if (game.mode !== 'match' || !n) return;
   u.money = clamp((u.money || 0) + n, 0, ECON.max);
@@ -7119,7 +7143,7 @@ function inBuyZone() {
 }
 function buyOpen() {
   if (!player.alive || game.state !== 'play' || game.sub === 'arms' || RU.on) return false;    
-  if (freeBuy()) return true;
+  if (freeBuy() || TUT.pay) return true;
   if (ROUND.phase === 'freeze') return true;
   return ROUND.phase === 'live' && ROUND.length - ROUND.t < ECON.buyLive && !BOMB.planted && inBuyZone();
 }
@@ -7164,7 +7188,7 @@ function autoBuy() {
 const buyEl = $('buy');
 function renderBuy() {
   if (buyEl.hidden) return;
-  buyHead();
+  buyHead(); recoShow();
   for (const b of buyEl.querySelectorAll('[data-buy]')) {
     const it = SHOP.find((x) => x.id === b.dataset.buy), why = cantBuy(it);
     b.disabled = !!why; b.querySelector('em').textContent = why || (freeBuy() ? '免費' : '$ ' + shopPrice(it, player));
@@ -7224,7 +7248,7 @@ function startMatch() {
   Object.assign(ROUND, wing ? WING_ROUND : STD_ROUND);
   loadTeamSpawns(); if (wing) wingSetup();
   ROUND.score = { A: 0, B: 0 }; ROUND.num = 0; ROUND.over = false; ROUND.history = []; ROUND.atk = game.sub === 'ranked' ? RK.startAtk : 'A'; ROUND.loss = { A: 0, B: 0 }; ROUND.swapped = false; ROUND.log = [];
-  player.kills = player.deaths = player.heads = 0; player.deathStreak = 0; statMatchStart(); gainReset(); ROUND.pistolW = 0;
+  player.kills = player.deaths = player.heads = 0; player.deathStreak = 0; ROUND.adL0 = adLv(); talkReset(); statMatchStart(); gainReset(); ROUND.pistolW = 0;
   for (const u of matchUnits()) { u.money = ECON.start; u.keep = false; if (u !== player) resetBotGear(u); }
   player.alive = false;
   startRound();
@@ -7234,11 +7258,12 @@ function swapSides() {
   for (const u of matchUnits()) { u.money = ECON.start; u.keep = false; if (u !== player) resetBotGear(u); }
 }
 function startRound() {
+  rsmSave();    
    
   for (const u of matchUnits()) u.keep = !!u.alive && ROUND.num > 0;
   let halftime = false;
   if (ROUND.num === ROUND.half) { swapSides(); halftime = true; }
-  ROUND.num++; ROUND.phase = 'freeze'; ROUND.t = ROUND.freeze; ROUND.liveT = 0; ROUND.rk = {}; ROUND.myK = 0; ROUND.clutch = false;
+  ROUND.num++; ROUND.phase = 'freeze'; ROUND.t = ROUND.freeze + (newbie() && (ROUND.num <= 2 || ROUND.num === ROUND.half + 1) ? 7 : 0); ROUND.liveT = 0; ROUND.rk = {}; ROUND.myK = 0; ROUND.clutch = false;
   SHOOT_TOKENS.clear(); TEAM_INTEL.A.t = TEAM_INTEL.B.t = -99;
   clearNades(); resetBomb();
   const sideOf = (team) => (team === ROUND.atk ? TEAM_SPAWN.atk : TEAM_SPAWN.def);
@@ -7274,6 +7299,7 @@ function startRound() {
   const pre = ROUND.num === 1 ? `「${MAP.name}」${game.sub === 'ranked' ? `段位賽・對手 ${RK.opp} 分` : game.sub === 'wingman' ? '2 對 2' : ''}　` : '';
   hudBanner(halftime ? '換邊' : `第 ${ROUND.num} 回合`, pre + (last ? '決勝回合　' + role : role), 3);
   if (player.alive) openBuy();
+  if (!RSM.busy) say(['full', 'force'].includes(ROUND.eco[player.team]) || pistolRound ? 'start' : 'save', null, 0.8, 0);
 }
  
 function onUnitDied(u) {
@@ -7281,6 +7307,7 @@ function onUnitDied(u) {
   if (game.mode !== 'match') return;
   dropBomb(u);
   if (ROUND.phase !== 'live') return;
+  talkDown(u);
   const atk = ROUND.atk, def = otherTeam(atk);
    
   if (u !== player && u.team === player.team && player.alive && aliveCount(player.team) === 1 && aliveCount(otherTeam(player.team)) >= 2) ROUND.clutch = true;
@@ -7291,7 +7318,7 @@ function endRound(winner, reason, kind = 'elim') {
   if (ROUND.phase !== 'live' && ROUND.phase !== 'freeze') return;
   ROUND.phase = 'end'; ROUND.endT = 5;
   const loser = otherTeam(winner);
-  ROUND.score[winner]++;
+  ROUND.score[winner]++; adaptRound(winner === player.team);
   ROUND.history.push(winner);
   ROUND.log.push({ n: ROUND.num, w: winner, kind, atk: ROUND.atk, site: BOMB.site, planted: BOMB.planted, t: +ROUND.liveT.toFixed(1), tactic: ROUND.plan && ROUND.plan.type, eco: Object.assign({}, ROUND.eco) });
   closeRadio();
@@ -7308,13 +7335,13 @@ function endRound(winner, reason, kind = 'elim') {
   hudBanner(title, reason + `　${ROUND.score.A} : ${ROUND.score.B}` + halfNote + (mvp ? `\n回合 MVP：${mvp.name}（${mvp.k} 殺）` : ''), 4.5, winner === player.team ? 'win' : 'lose');
   ROUND.mvp = mvp;
   sfx(winner === player.team ? 'win' : 'lose');
-  closeBuy();
+  closeBuy(); say(winner === player.team ? 'win' : 'lose', null, 0.75, 0);
 }
 function updateRound(dt) {
   if (game.mode !== 'match') return;
   if (ROUND.phase === 'freeze') {
     ROUND.t -= dt;
-    if (ROUND.t <= 0) { ROUND.phase = 'live'; ROUND.t = ROUND.length; hudBanner('開始！', '', 1.2); sfx('go'); closeBuy(); assignPointRunners(); if (ROUND.tip && player.alive) hudTip(ROUND.tip, 3.5); if (ROUND.plan && ROUND.plan.type === 'rush') ROUND.plan.exec = true; }
+    if (ROUND.t <= 0) { ROUND.phase = 'live'; ROUND.t = ROUND.length; hudBanner('開始！', '', 1.2); sfx('go'); closeBuy(); rsmLive(); assignPointRunners(); if (ROUND.tip && player.alive) hudTip(ROUND.tip, 3.5); if (ROUND.plan && ROUND.plan.type === 'rush') ROUND.plan.exec = true; }
   } else if (ROUND.phase === 'live') {
     ROUND.liveT += dt;
     if (!BOMB.planted) {
@@ -7337,7 +7364,7 @@ function spectateTarget() {
 }
 function nextSpectate() { game.spec = (game.spec || 0) + 1; }
 function showMatchOver() {
-  ROUND.phase = 'over'; game.state = 'over';
+  ROUND.phase = 'over'; game.state = 'over'; rsmClear();
   const win = ROUND.score.A > ROUND.score.B;
   const all = [{ name: '你', team: 'A', kills: player.kills, deaths: player.deaths, heads: player.heads, me: true }].concat(bots.filter((b) => b.active));
   const mvp = all.filter((u) => u.team === (win ? 'A' : 'B')).sort((a, b) => (b.kills - b.deaths * 0.3) - (a.kills - a.deaths * 0.3))[0];
@@ -7345,6 +7372,7 @@ function showMatchOver() {
   $('overS').textContent = `${ROUND.score.A} : ${ROUND.score.B}`;
   $('overM').textContent = mvp ? `本場最有價值：${mvp.name}（${mvp.kills} 殺 ${mvp.deaths} 死）` : '';
   $('overY').textContent = `你：${player.kills} 殺 · ${player.deaths} 死 · ${player.heads} 爆頭`;
+  $('overY').hidden = !!(mvp && mvp.me);    
   const ovR = $('overR'); ovR.hidden = true; ovR.innerHTML = '';
   if (game.sub === 'wingman') {
     statModeEnd('wingman', win); const M = STATS.modes.wingman;
@@ -7415,9 +7443,11 @@ function plantBomb(u) {
    
   const intel = TEAM_INTEL[u.team === 'A' ? 'B' : 'A']; intel.t = game.t; intel.pos.copy(BOMB.pos);
   if (typeof onBombPlanted === 'function') onBombPlanted();
+  if (u.team === player.team) say('plant', u === player ? null : u, 1, 0);
 }
 function defuseBomb(u) {
   BOMB.state = 'defused'; BOMB.defuser = u; if (u === player) statDefuse();
+  if (game.mode === 'tutorial') { sfx('win', 0.5); return; }
   addMoney(u, ECON.defuse, '拆彈');
   endRound(u.team, '炸彈拆除', 'defuse');
 }
@@ -7467,6 +7497,7 @@ function updateBomb(dt) {
  
 function useAction() {
   const p = player.body.pos;
+  if (game.mode === 'tutorial' && TUT.defuse) return player.alive && BOMB.state === 'planted' && Math.hypot(p.x - BOMB.pos.x, p.z - BOMB.pos.z) < 1.7 ? 'defuse' : '';
   if (game.mode === 'tutorial') return player.alive && INV.bomb && isCarrier(player) && player.body.onGround && siteAt(p.x, p.y, p.z) ? 'plant' : '';
   if (game.mode === 'match' && player.alive && ROUND.phase === 'live') {
     if (INV.bomb && isCarrier(player) && player.body.onGround && siteAt(p.x, p.y, p.z)) return 'plant';
@@ -7555,7 +7586,7 @@ function switchMap(id) {
   SUN_DIR.fromArray(MAP.theme.sun).normalize();    
   rebuildMapMeshes(); applyTheme();
   buildNav(); loadSites(); loadTeamSpawns(); buildSiteMarks();
-  radarBase = null; bakeIndex();
+  radarBase = null; bakeIndex(); applyPalette();
   for (const b of bots) { b.path = null; b.goalTag = null; }
   warmGPU();
   game.mapLoadMs = Math.round(performance.now() - t0);
@@ -7567,6 +7598,7 @@ function switchMap(id) {
 const STATS_KEY = 'strike.stats';
 function emptyStats() {
   return { v: 1, matches: 0, wins: 0, losses: 0, roundsW: 0, roundsL: 0, kills: 0, deaths: 0, heads: 0, shots: 0, hits: 0,
+    adapt: { x: 0, n: 0 },    
     plants: 0, defuses: 0, mvp: 0, bestKills: 0, practiceKills: 0, tutorialDone: false, maps: {}, weapons: {}, recent: [],
     modes: { dm: { n: 0, w: 0, best: 0 }, koth: { n: 0, w: 0 }, range: { n: 0, bestMs: 0, bestAcc: 0 }, rage: { n: 0, w: 0, bestWave: 0, bestKills: 0, bestCombo: 0, lastWave: 0 }, rageup: { n: 0, w: 0, bestWave: 0, bestKills: 0, bestT: 0 },
       wingman: { n: 0, w: 0 }, arms: { n: 0, w: 0, best: 0 } },
@@ -7582,7 +7614,7 @@ function cleanStats(d) {
   const maps = out.maps, wp = out.weapons, names = new Set(Object.values(WEAPONS).concat(Object.values(NADES)).map((w) => w.short).concat('其它')); out.maps = {}; out.weapons = {};
   for (const id of MAP_ORDER) if (isObj(maps[id])) out.maps[id] = { played: numOr0(maps[id].played), won: numOr0(maps[id].won) };
   for (const k of Object.keys(wp)) if (names.has(k) && numOr0(wp[k]) > 0) out.weapons[k] = wp[k];
-  out.recent = out.recent.slice(0, 10).map((r) => ({ t: strOr(r.t, 12), map: mapOr(r.map), a: numOr0(r.a), b: numOr0(r.b), win: !!r.win, k: numOr0(r.k), d: numOr0(r.d), h: numOr0(r.h), diff: ['easy', 'normal', 'hard'].includes(r.diff) ? r.diff : 'normal' }));
+  out.adapt.x = clamp(out.adapt.x, -3, 3); out.recent = out.recent.slice(0, 10).map((r) => ({ t: strOr(r.t, 12), map: mapOr(r.map), a: numOr0(r.a), b: numOr0(r.b), win: !!r.win, k: numOr0(r.k), d: numOr0(r.d), h: numOr0(r.h), diff: ['easy', 'normal', 'hard'].includes(r.diff) ? r.diff : 'normal' }));
   const R = out.ranked; R.season = /^\d{4}-\d{1,2}$/.test(R.season) ? R.season : '';
   R.hist = R.hist.slice(0, 10).map((h) => ({ d: numOr0(h.d), win: !!h.win, map: mapOr(h.map), opp: numOr0(h.opp), ab: !!h.ab }));
   R.seasons = R.seasons.filter((q) => /^\d{4}-\d{1,2}$/.test(q.id)).slice(0, 12).map((q) => ({ id: q.id, final: numOr0(q.final), peak: numOr0(q.peak), w: numOr0(q.w), n: numOr0(q.n), placed: !!q.placed }));
@@ -7652,7 +7684,7 @@ onTap($('statX'), closeStats);
 onTap($('statClear'), () => {
    
   if (performance.now() - clearArm > 3000) { clearArm = performance.now(); $('statClear').textContent = '再按一次清除（等級、成就也會清掉）'; return; }
-  const done = STATS.tutorialDone; STATS = emptyStats(); STATS.tutorialDone = done; ensureProg(); saveStats(); logClear(); applyCosmetics(); syncMenuLevel(); renderStats(); $('statClear').textContent = '已清除'; clearArm = 0;
+  const done = STATS.tutorialDone; STATS = emptyStats(); STATS.tutorialDone = done; STATS.adapt.x = -1; ensureProg(); saveStats(); logClear(); applyCosmetics(); syncMenuLevel(); renderStats(); $('statClear').textContent = '已清除'; clearArm = 0;
 });
 
 
@@ -7701,28 +7733,35 @@ const TUT_STEPS = [
     start() { TUT.pistol = false; }, done() { if (INV.cur === 'secondary') TUT.pistol = true; return TUT.pistol && INV.cur === 'primary'; } },
   { title: '丟手榴彈', text: () => isKb() ? '按 G 拿出手榴彈，按左鍵丟出去（往上看會丟比較遠）' : '按「投擲」拿出手榴彈，按開火鍵丟出去（往上看會丟比較遠）',
     start() { INV.he = 1; TUT.thrown = false; }, done() { if (nadesLive.length) TUT.thrown = true; return TUT.thrown && INV.he === 0; } },
-  { title: '購買', text: () => isKb() ? '按 B 打開購買選單，買一把衝鋒槍（教學裡免費）' : '按左上角「購買」，買一把衝鋒槍（教學裡免費）',
-    start() {}, done: () => INV.primary && INV.primary.def === WEAPONS.smg },
-  { title: '裝炸彈', text: () => isKb() ? `你帶著炸彈：走到光柱（包點 A 的黃框裡），按住 E 裝彈` : `你帶著炸彈：走到光柱（包點 A 的黃框裡），按住「裝彈」3 秒`,
-    start() { closeBuy(); giveBomb(player); const s = SITES.A, pp = s.plants[0]; TUT.target.set(pp[0], 0, pp[1]); hudTip('', 0.01); },
+  { title: '看錢買槍', text: () => `左下角是你的錢：殺敵、贏回合會變多，輸了也有補助。${isKb() ? '按 B' : '按左上角「購買」'}，用 $1,900 買一把主武器`,
+    start() { TUT.pay = true; player.money = 1900; stashCur(); INV.primary = null; INV.vest = INV.helmet = false; INV.armor = 0; INV.cur = '__'; equip('secondary', true); },
+    done() { if (INV.primary) return true; if ((player.money || 0) < 1100) { player.money = 1900; hudTip('錢不夠買主武器了，再給你一次', 2); } return false; } },
+  { title: '指揮隊友', text: () => isKb() ? '按 Z 打開指令，選一個（對戰時隊友會照做）' : '按左上「指令」，選一個（對戰時隊友會照做）',
+    start() { TUT.pay = false; closeBuy(); TUT.radio = true; TUT.ordered = false; }, done: () => TUT.ordered },
+  { title: '裝炸彈', mark: true, text: () => isKb() ? `你帶著炸彈：走到光柱（包點 A 的黃框裡），按住 E 裝彈` : `你帶著炸彈：走到光柱（包點 A 的黃框裡），按住「裝彈」3 秒`,
+    start() { TUT.radio = false; closeRadio(); closeBuy(); giveBomb(player); const s = SITES.A, pp = s.plants[0]; TUT.target.set(pp[0], 0, pp[1]); hudTip('', 0.01); },
     done: () => BOMB.state === 'planted' },
+  { title: '拆炸彈', mark: true, text: () => isKb() ? '換你當守方：靠近炸彈按住 E，5 秒拆掉（沒有拆彈器要 10 秒）' : '換你當守方：靠近炸彈按住「拆彈」，5 秒拆掉（沒有拆彈器要 10 秒）',
+    start() { TUT.defuse = true; INV.kit = true; INPUT.use = false; player.useT = 0; TUT.target.copy(BOMB.pos); if (BOMB.state !== 'planted') { const pp = SITES.A.plants[0]; BOMB.state = 'planted'; BOMB.pos.set(pp[0], 0, pp[1]); bombMesh.position.copy(BOMB.pos); bombMesh.visible = true; TUT.target.copy(BOMB.pos); } },
+    done: () => BOMB.state === 'defused' },
 ];
+function tutFlags() { TUT.pay = TUT.radio = TUT.defuse = false; }
 function startTutorial() {
   game.mode = 'tutorial'; setupBots('tutorial'); clearNades(); resetBomb();
   INV.primary = INV.secondary = null; INV.he = INV.flash = INV.smoke = 0;
   spawnPlayer(MAP.playerSpawns[0]); player.kills = player.deaths = player.heads = 0;
-  TUT.on = true; TUT.i = -1; TUT.dummy = null;
+  tutFlags(); TUT.on = true; TUT.i = -1; TUT.dummy = null;
   enterPlay(); $('tip').hidden = true; tipT = 0; $('tut').hidden = false; tutNext();
 }
 function tutNext() {
   TUT.i++; TUT.okT = 0; TUT.t = 0;
   for (const b of bots) if (b.dummy && b !== TUT.dummy) { b.alive = false; b.g.visible = false; }
   if (TUT.i >= TUT_STEPS.length) { tutFinish(); return; }
-  const st = TUT_STEPS[TUT.i]; st.start();
+  const st = TUT_STEPS[TUT.i]; st.start(); $('tut').classList.toggle('sh', !!TUT.radio);    
   $('tutN').textContent = `${TUT.i + 1} / ${TUT_STEPS.length}`; $('tutT').textContent = st.title; $('tutX').textContent = st.text();
 }
 function tutFinish() {
-  TUT.on = false; beacon.visible = false; $('tut').hidden = true; $('tutArrow').hidden = true;
+  tutFlags(); TUT.on = false; beacon.visible = false; $('tut').hidden = true; $('tutArrow').hidden = true;
   STATS.tutorialDone = true; saveStats(); resetBomb(); progEvent('tutorial');
   hudBanner('教學完成！', '可以開始對戰了', 3, 'win'); sfx('win');
   $('tutDone').hidden = false; resetTouchState(); closeBuy(); overClean(); $('touch').hidden = true;
@@ -7734,7 +7773,7 @@ function updateTutorial(dt) {
   const st = TUT_STEPS[TUT.i]; if (!st) return;
   TUT.t += dt;
    
-  const tg = TUT.dummy && TUT.dummy.alive && (TUT.i === 2 || TUT.i === 5) ? TUT.dummy.phys.pos : (TUT.i === 0 || TUT.i === 1 || TUT.i === 9) ? TUT.target : null;
+  const tg = TUT.dummy && TUT.dummy.alive && (TUT.i === 2 || TUT.i === 5) ? TUT.dummy.phys.pos : (TUT.i === 0 || TUT.i === 1 || TUT_STEPS[TUT.i].mark) ? TUT.target : null;
   beacon.visible = !!tg && TUT.okT === 0;
   if (tg) { beacon.position.set(tg.x, 3.5, tg.z); beacon.material.opacity = 0.25 + 0.15 * Math.sin(game.t * 4); }
    
@@ -8443,7 +8482,7 @@ const rageMaxAlive = (w) => Math.min(S.quality === 'eco' ? 9 : 13, 5 + w);
 const rageHp = (w) => 100 * (1 + 0.14 * (w - 1));
 function rageDiffFor(w) {
   const k = Math.min(1, (w - 1) / 9);
-  return Object.assign({}, DIFF.hard, { react: lerp(0.62, 0.32, k), base: lerp(1.5, 0.9, k), dmg: lerp(0.34, 0.8, k), maxShooters: w < 4 ? 2 : w < 8 ? 3 : 4, mercy: false, warn: w >= 3 ? 0 : 1 });
+  return Object.assign({}, DIFF.hard, { react: lerp(0.62, 0.32, k), base: lerp(1.5, 0.9, k), dmg: lerp(0.34, 0.8, k), maxShooters: w < 4 ? 2 : w < 8 ? 3 : 4, mercy: 0, pk: 0, warn: w >= 3 ? 0 : 1 });
 }
  
 const rageDiff = () => RAGE.diff || DIFF.hard;
@@ -8685,7 +8724,7 @@ const RU_WAVES = [null,
   { n: 22, a: 7, hp: 1, elite: 0.25, t: '大混戰' },
   { n: 16, a: 7, hp: 1, elite: 0.2, boss: 2, t: '最後一波：兩隻魔王' }];
  
-function ruDiff(w) { const k = (w - 1) / (RU_END - 1); return Object.assign({}, DIFF.hard, { react: lerp(0.85, 0.45, k), base: lerp(1.8, 1.15, k), dmg: lerp(0.3, 0.6, k), maxShooters: w < 4 ? 1 : w < 7 ? 2 : 3, mercy: false, warn: w < 6 ? 1 : 0 }); }
+function ruDiff(w) { const k = (w - 1) / (RU_END - 1); return Object.assign({}, DIFF.hard, { react: lerp(0.85, 0.45, k), base: lerp(1.8, 1.15, k), dmg: lerp(0.3, 0.6, k), maxShooters: w < 4 ? 1 : w < 7 ? 2 : 3, mercy: 0, pk: 0, warn: w < 6 ? 1 : 0 }); }
 const ruWave = () => RU_WAVES[clamp(RAGE.wave, 1, RU_END)];
 
  
@@ -9006,7 +9045,7 @@ function equipCosmetic(kind, id) {
 const TOASTS = []; let toastT = 0;
 function toast(text, cls = '') { TOASTS.push([text, cls]); if (TOASTS.length > 4) TOASTS.shift(); if (toastT <= 0) nextToast(); }
 function nextToast() { const el = $('toast'); const t = TOASTS.shift(); if (!t) { el.hidden = true; return; } el.textContent = t[0]; el.className = t[1]; el.hidden = false; toastT = 2.6; }
-function updateToast(dt) { if (toastT > 0) { toastT -= dt; if (toastT <= 0) nextToast(); } }
+function updateToast(dt) { updateTalk(); if (toastT > 0) { toastT -= dt; if (toastT <= 0) nextToast(); } }
 
  
 const KC = { buf: [], on: false, t: 0, frames: null, killer: null, avatar: null, k: 0 };
@@ -9051,7 +9090,7 @@ function killcamRender(draw) {
 const killcamActive = () => KC.on && KC.t >= 0;
 
  
-function roundKill(u) { if (game.mode !== 'match' || ROUND.phase !== 'live') return; ROUND.rk = ROUND.rk || {}; ROUND.rk[u.name] = (ROUND.rk[u.name] || 0) + 1; }
+function roundKill(u) { if (game.mode !== 'match' || ROUND.phase !== 'live') return; ROUND.rk = ROUND.rk || {}; ROUND.rk[u.name] = (ROUND.rk[u.name] || 0) + 1; talkKill(u); }
 function roundMvp(winner) {
   const rk = ROUND.rk || {}, units = matchUnits().filter((u) => u.team === winner);
   let best = null, bk = 0; for (const u of units) { const k = rk[u.name] || 0; if (k > bk) { bk = k; best = u; } }
@@ -9119,6 +9158,7 @@ function overXpLine() {
   const L = levelOf(P().xp), parts = GAIN.list.map(([w, n, k]) => `${w}${k > 1 ? '×' + k : ''} +${n}`).join('、');
   const D = ensureDaily(), dd = D.items.filter((x) => x.done).length;
   $('overX').innerHTML = `<b>+${GAIN.total} 經驗</b>　${L.lv > GAIN.lv0 ? `升到 ${L.lv} 級！` : `${L.lv} 級（${L.need ? L.into + '/' + L.need : '滿級'}）`}<br><small>${parts || '—'}・每日挑戰 ${dd}/3</small>`;
+  overNext();
 }
 applyCosmetics(); syncMenuLevel();
 $('kc').addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); killcamStop(); });
@@ -9169,8 +9209,8 @@ function rankBadge(rating, placed, px = 64) {
   return `<svg class="rbadge" width="${px}" height="${px * 7 / 6}" viewBox="0 0 60 70" aria-label="${t.name}"><path d="${shield}" fill="${C[0]}" stroke="${C[1]}" stroke-width="2.5"/>${g}</svg>`;
 }
  
-const DIFF_ELITE = Object.assign({}, DIFF.hard, { react: 0.3, base: 0.85, distK: 0.03, dmg: 0.82, turn: 8, maxShooters: 4, settleK: 2.0 });
-const RANK_ANCH = [[600, DIFF.easy], [1000, DIFF.normal], [1600, DIFF.hard], [2600, DIFF_ELITE]];
+const DIFF_ELITE = Object.assign({}, DIFF.hard, { react: 0.3, base: 0.85, distK: 0.03, dmg: 0.82, turn: 8, maxShooters: 4, settleK: 2.0, pk: 22 });
+const RANK_ANCH = [[600, DIFF.easy], [1000, DIFF.normal], [1400, DIFF.hard], [2200, DIFF_ELITE]];
 function lerpDiff(a, b, k) {
   const o = {};
   for (const key in a) { const x = a[key], y = b[key]; o[key] = typeof x === 'number' ? lerp(x, y, k) : Array.isArray(x) ? x.map((v, i) => Math.round(lerp(v, y[i], k))) : (k < 0.5 ? x : y); }
@@ -9181,7 +9221,7 @@ function diffForRating(r) {
   for (let i = 0; i < A.length - 1; i++) if (r <= A[i + 1][0]) return lerpDiff(A[i][1], A[i + 1][1], (r - A[i][0]) / (A[i + 1][0] - A[i][0]));
   return lerpDiff(A[A.length - 1][1], A[A.length - 1][1], 0);
 }
-const allyForRating = (r) => lerpDiff(DIFF.ally, DIFF.allyHard, clamp((r - 1000) / 800, 0, 1));
+const allyForRating = (r) => lerpDiff(DIFF.ally, DIFF.allyHard, clamp((r - 1000) / 400, 0, 1));
 const RK = { live: false, opp: 0, diff: null, ally: null, map: '', startAtk: 'A', veto: null, last: null, timers: [] };
  
 function rankDelta(win, roundDiff, placing) {
@@ -9198,7 +9238,7 @@ function rankApply(win, roundDiff, abandon) {
   r.hist.unshift({ d, win, map: RK.map || MAP.id, opp: RK.opp, ab: !!abandon }); r.hist = r.hist.slice(0, 10);
   const ta = tierOf(r.rating);
   RK.last = { before, after: r.rating, d, win, abandon: !!abandon, placedNow: !wasPlaced && r.placed >= PLACE_N, placing: r.placed < PLACE_N, up: wasPlaced && ta.idx > tb.idx, down: wasPlaced && ta.idx < tb.idx, tier: ta.name };
-  RK.live = false;
+  RK.live = false; rsmClear();
   saveStats();
   if (RK.last.placedNow) progEvent('ranked', { placed: true });
   return RK.last;
@@ -9212,9 +9252,9 @@ function renderRankOpt() {
     <strong class="rknum">${placed ? r.rating : `${r.placed} / ${PLACE_N}`}</strong><small>${placed ? `本季最高 ${r.peak}` : `再打 ${PLACE_N - r.placed} 場定級賽就會顯示段位`}</small></div></div>
     <p class="mnote">${seasonName(r.season)}・本季 ${r.played} 場 ${r.wins} 勝・每月 1 日換季（分數往 1000 拉回一半、重打定級）</p>
     <div class="rkcols"><section><h3>最近變化</h3><ul class="rkhist">${hist}</ul></section>${past ? `<section><h3>過去賽季</h3><ul class="rkpast">${past}</ul></section>` : ''}</div>
-    <p class="mnote">對手強度跟著你的分數走（不用選難度）；贏強隊加多、輸弱隊扣多，回合差另外加減。中途離開算輸、多扣 10 分。</p>`;
+    <p class="mnote">對手強度跟著你的分數走（不用選難度）；贏強隊加多、輸弱隊扣多，回合差另外加減。中途離開算輸、多扣 10 分；當機或重新整理可以接著打，但中斷的那一回合算輸。</p>`;
 }
-function openRanked() { rankSeasonCheck(); renderRankOpt(); $('rankOpt').hidden = false; }
+function openRanked() { { const d = rsmRead(); if (d && d.sub === 'ranked') { rsmForfeit(d); syncResume(); } } rankSeasonCheck(); renderRankOpt(); $('rankOpt').hidden = false; }
  
 function rankTimer(fn, ms) { RK.timers.push(setTimeout(fn, ms)); }
 function openVeto() {
@@ -9422,11 +9462,14 @@ const PALETTES = {
   cb: { ally: '#5aa8ff', enemy: '#ffd23a', radarA: '#4a9cff', radarE: '#ffcc22', tracerE: '#ffe070', tracerA: '#8cc4ff', rimE: [1.6, 1.35, 0.2], rimA: [0.35, 0.6, 1.4] },
   hc: { ally: '#ffffff', enemy: '#ff3df0', radarA: '#ffffff', radarE: '#ff3df0', tracerE: '#ff70f4', tracerA: '#ffffff', rimE: [2.2, 0.4, 2.0], rimA: [1.2, 1.2, 1.2] },
 };
+ 
+const OUTLINE = { dawn: 1.2, rail: 1.8, night: 2.4, market: -0.75, site: -0.75 };
 const pal = () => PALETTES[S.palette] || PALETTES.default;
 function applyPalette() {
   const P = pal(), r = document.documentElement.style;
   r.setProperty('--ally', P.ally); r.setProperty('--enemy', P.enemy);
   for (const b of bots) if (b.mat && b.mat.userData.rimU) {
+    if (b.mat.userData.outU) b.mat.userData.outU.value = b.baseTeam === 'B' && S.outline ? OUTLINE[MAP.id] || 0 : 0;
     if (b.baseTeam === 'B') b.mat.userData.rimU.value.setRGB(...P.rimE);
     else if (P.rimA) b.mat.userData.rimU.value.setRGB(...P.rimA);
   }
@@ -10550,8 +10593,8 @@ function hudUpdate(dt) {
 let lastGear = '';
 function hudGear(dt) {
   const m = game.mode === 'match';
-  hid($('money'), !m || !!game.specBot);
-  if (m) { const mt = '$ ' + (player.money || 0); if (hv($('moneyN'), 't', mt)) $('moneyN').textContent = mt; hid($('bombIco'), !INV.bomb || !player.alive); hid($('kitIco'), !INV.kit || !player.alive); }
+  hid($('money'), !(m || TUT.pay) || !!game.specBot);
+  if (m || TUT.pay) { const mt = '$ ' + (player.money || 0); if (hv($('moneyN'), 't', mt)) $('moneyN').textContent = mt; hid($('bombIco'), !INV.bomb || !player.alive); hid($('kitIco'), !INV.kit || !player.alive); }
   if (cashT > 0) { cashT -= dt; if (cashT < 0.5) $('cash').style.opacity = Math.max(0, cashT * 2); }
   const nm = W.isNade ? NADES[INV.nade].name : WP.name;
   const nh = NADE_ORDER.filter((k) => INV[k] > 0).map((k) => NADES[k].short[0] + INV[k]).join(' ');
@@ -10566,7 +10609,7 @@ function hudGear(dt) {
   hid($('useBox'), !ubox);
   hid($('bBuy'), !buyOpen() || !$('buy').hidden);
   if (!$('buy').hidden) buyHead();
-  hid($('bRadio'), !(m && player.alive && game.state === 'play') || !$('radio').hidden);
+  hid($('bRadio'), !((m || TUT.radio) && player.alive && game.state === 'play') || !$('radio').hidden);
   tgl($('bNade'), 'on', W.isNade); sty($('bNade'), 'opacity', NADE_ORDER.some((k) => INV[k] > 0) ? '' : '.4');
   hid($('scope'), !(WP.scope && !W.isNade && player.alive && player.adsT > 0.85));
   const fl = player.flashT > 0 ? clamp(player.flashT / 1.2, 0, 1) : 0; sty($('flashOv'), 'opacity', fl.toFixed(2));
@@ -10592,7 +10635,7 @@ function syncSettingsUI() {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
   }
-  $('fps').hidden = !S.showFps;
+  $('fps').hidden = !S.showFps; syncAdaptUI();
 }
 $('sSens').addEventListener('input', (e) => { S.sens = +e.target.value; saveSettings(); syncSettingsUI(); });
 $('sAds').addEventListener('input', (e) => { S.adsSens = +e.target.value; saveSettings(); syncSettingsUI(); });
@@ -10609,7 +10652,8 @@ function pickSeg(seg, b) {
     if (k === 'lefty' || k === 'btnScale') applyHand();
     if (k === 'joyMode' || k === 'runLock') { INPUT.runLock = false; setJoyIdle(); }
     if (k === 'gyro' && S.gyro !== 'off') askGyro();
-    if (k === 'palette') applyPalette();
+    if (k === 'palette' || k === 'outline') applyPalette();
+    if (k === 'chat' && !S.chat) talkReset();
     if (k === 'blood' && !S.blood) clearBlood();
     if (k === 'mapLook' && FINE_MAPS.includes(MAP.id) && FINE.on !== fineWant()) { bakeIndex(); rebuildMapMeshes(); }
   }
@@ -10947,6 +10991,161 @@ $('lbNick').addEventListener('change', () => { S.nick = ($('lbNick').value || ''
 
 
 
+
+ 
+const AD_MAX = 3, AD_UP = 1.5, AD_DOWN = 2.5, AD_GOAL = 0.52, AD_CACHE = new Map();
+ 
+if (!STATS.matches && !STATS.adapt.n) STATS.adapt.x = -1;
+const adOn = () => S.autoDiff && game.sub !== 'ranked' && ['match', 'dm', 'koth', 'practice'].includes(game.mode);
+const adLv = () => clamp(Math.round(STATS.adapt.x), -AD_MAX, AD_MAX);
+const adText = (l) => (l > 0 ? `＋${l}` : l < 0 ? `−${-l}` : '±0');
+ 
+const AD_NEXT = { easy: () => DIFF.normal, normal: () => DIFF.hard, hard: () => DIFF_ELITE }, AD_PREV = { easy: () => DIFF.easy, normal: () => DIFF.easy, hard: () => DIFF.normal }, AD_BLEND = {};
+function adBlend(ally) {
+  const d = DIFF[S.difficulty] && AD_NEXT[S.difficulty] ? S.difficulty : 'normal', L = adOn() ? adLv() : 0, base = ally ? (d === 'hard' ? DIFF.allyHard : DIFF.ally) : DIFF[d];
+  if (!L || (ally && (L < 0 || d === 'hard'))) return base;
+  const k = d + L + (ally ? 'a' : ''); if (AD_BLEND[k]) return AD_BLEND[k];
+  return (AD_BLEND[k] = ally ? lerpDiff(DIFF.ally, DIFF.allyHard, L / AD_MAX * 0.6) : lerpDiff(base, L > 0 ? AD_NEXT[d]() : AD_PREV[d](), Math.abs(L) / AD_MAX * 0.7));
+}
+ 
+function adaptDiff(D) {
+  if (D.ad) return D; const L = (D.pk || 0) * (game.mode === 'practice' ? 0.4 : 1) + (adOn() ? adLv() * (adLv() > 0 ? AD_UP : AD_DOWN) : 0); if (!L) return D;
+  let m = AD_CACHE.get(D); if (!m) AD_CACHE.set(D, (m = {}));
+  return m[L] || (m[L] = Object.assign({}, D, { ad: true, react: D.react * Math.pow(0.92, L), base: D.base * Math.pow(0.91, L), distK: D.distK * Math.pow(0.93, L), dmg: Math.min(1, D.dmg * (1 + 0.08 * L)),    
+    mercy: clamp(D.mercy - 0.15 * L, 0, 1), settleK: D.settleK * Math.pow(0.95, L), maxShooters: clamp(D.maxShooters + Math.round(L / 4), 1, 5), warn: L >= 3 ? 0 : D.warn, nerve: clamp(1 - 0.08 * L, 0.2, 1.3) }));
+}
+const adNerve = (b) => { const D = adaptDiff(botDiff(b)); return !D || D.nerve === undefined ? 1 : D.nerve; };
+ 
+const adPerf = (k, alive, win) => Math.min(k, 4) * 0.1 + (alive ? 0.1 : 0) + (win ? 0.6 : 0);
+function adaptRound(win) {
+  if (!adOn() || game.mode !== 'match') return;
+  const A = STATS.adapt, fast = A.n < 20 ? 1.6 : 1;    
+  A.x = clamp(A.x + clamp(adPerf(ROUND.myK || 0, player.alive, win) - AD_GOAL, -0.55, 0.9) * 0.3 * fast, -AD_MAX, AD_MAX); A.n++;
+}
+function syncAdaptUI() { const t = `自動微調 ${adText(adLv())}`; for (const b of document.querySelectorAll('[data-k="autoDiff"] [data-v="1"]')) if (b.textContent !== t) b.textContent = t; }
+function adaptOver() {
+  if (!adOn() || game.mode !== 'match' || ROUND.adL0 === undefined) return '';
+  const a = ROUND.adL0, b = adLv(); syncAdaptUI();
+  return b === a ? `自動難度 ${adText(b)}` : `自動難度 ${adText(a)} → ${adText(b)}（${b > a ? '你打得很順，敵人會準一點' : '敵人會手軟一點'}）`;
+}
+
+ 
+const RSM_KEY = 'strike.match', RSM_AGE = 24 * 3600e3;
+const rsmGun = (it) => (it ? [it.def.id, it.ammo, it.reserve] : null);
+const rsmItem = (a, slot) => { const w = Array.isArray(a) && Object.prototype.hasOwnProperty.call(WEAPONS, a[0]) ? WEAPONS[a[0]] : null; return w && w.slot === slot ? { def: w, ammo: clamp(numOr0(a[1]) | 0, 0, w.mag), reserve: clamp(numOr0(a[2]) | 0, 0, w.reserve) } : null; };
+const RSM = { cur: null, busy: false };
+function rsmSave() {
+  if (RSM.busy || game.mode !== 'match') return;
+  stashCur(); const M = { ...MSTAT, shots: W.shots - MSTAT.shots0, hits: W.hits - MSTAT.hits0 };
+  RSM.cur = { v: 1, t: Date.now(), live: false, sub: game.sub, map: MAP.id, diff: S.difficulty,
+    R: { num: ROUND.num, score: { ...ROUND.score }, atk: ROUND.atk, loss: { ...ROUND.loss }, history: ROUND.history.slice(), log: ROUND.log.slice(), swapped: ROUND.swapped, pistolW: ROUND.pistolW || 0, adL0: ROUND.adL0 },
+    me: { keep: !!player.alive && ROUND.num > 0, money: player.money, k: player.kills, d: player.deaths, h: player.heads, p: rsmGun(INV.primary), s: rsmGun(INV.secondary), n: NADE_ORDER.map((q) => INV[q]), vest: INV.vest, helmet: INV.helmet, armor: INV.armor, kit: INV.kit },
+    b: bots.filter((b) => b.active).map((b) => ({ i: b.i, tm: b.team, keep: !!b.alive && ROUND.num > 0, money: b.money, k: b.kills, d: b.deaths, h: b.heads, p: b.primary && b.primary.id, s: b.secondary && b.secondary.id, vest: b.vest, helmet: b.helmet, armor: b.armor, kit: b.kit, n: { ...b.nades } })),
+    M, G: { list: GAIN.list.map((g) => g.slice()), total: GAIN.total, lv0: GAIN.lv0 }, rk: game.sub === 'ranked' ? { opp: RK.opp, map: RK.map, startAtk: RK.startAtk } : null };
+  saveWrite(RSM_KEY, RSM.cur);
+}
+function rsmLive() { if (RSM.cur && !RSM.busy) { RSM.cur.live = true; if (game.sub === 'ranked') saveWrite(RSM_KEY, RSM.cur); } }
+function rsmClear() { RSM.cur = null; try { for (const x of ['', '.a', '.b']) localStorage.removeItem(RSM_KEY + x); } catch (e) {   } SAVE.n[RSM_KEY] = 0; }
+ 
+function rsmRead() {
+  const d = saveRead(RSM_KEY, (q) => isObj(q) && q.v === 1 && isObj(q.R) && isObj(q.me) && Array.isArray(q.b));
+  if (!d || !MAP_ORDER.includes(d.map) || !['', 'ranked', 'wingman'].includes(d.sub) || !isObj(d.R.score) || !isObj(d.R.loss) || !isObj(d.M) || !isObj(d.G)) return null;
+  const win = d.sub === 'wingman' ? 6 : 7, sc = [d.R.score.A, d.R.score.B, d.R.num];
+  if (!sc.every((n) => Number.isInteger(n) && n >= 0) || sc[0] >= win || sc[1] >= win || sc[0] + sc[1] !== sc[2] || !['A', 'B'].includes(d.R.atk)) return null;
+  if (d.sub === 'ranked' && !(isObj(d.rk) && Number.isFinite(d.rk.opp))) return null;
+  return d;
+}
+function rsmResume(d) {
+  RSM.busy = true;
+  try {
+    if (MAP.id !== d.map) { S.map = d.map; saveSettings(); switchMap(d.map); syncMapMenu(); }
+    if (d.sub !== 'ranked' && ['easy', 'normal', 'hard'].includes(d.diff)) { S.difficulty = d.diff; saveSettings(); syncSettingsUI(); }
+    if (d.sub === 'ranked') { RK.map = d.rk.map; RK.startAtk = d.rk.startAtk === 'B' ? 'B' : 'A'; }
+    startGame(d.sub === 'ranked' ? 'ranked-go' : d.sub || 'match'); closeBuy();
+    if (d.sub === 'ranked') { RK.opp = d.rk.opp; RK.diff = diffForRating(RK.opp); }
+    const R = d.R; ROUND.num = R.num; ROUND.score = { A: R.score.A, B: R.score.B }; ROUND.atk = R.atk; ROUND.loss = { A: numOr0(R.loss.A), B: numOr0(R.loss.B) }; ROUND.swapped = !!R.swapped; ROUND.pistolW = numOr0(R.pistolW);
+    ROUND.history = (Array.isArray(R.history) ? R.history : []).filter((x) => x === 'A' || x === 'B'); ROUND.log = (Array.isArray(R.log) ? R.log : []).filter((x) => isObj(x) && isObj(x.eco)); if (R.adL0 !== undefined) ROUND.adL0 = numOr0(R.adL0);
+    const m = d.me; player.alive = !!m.keep; player.money = clamp(numOr0(m.money), 0, ECON.max); player.kills = numOr0(m.k); player.deaths = numOr0(m.d); player.heads = numOr0(m.h);
+    INV.primary = rsmItem(m.p, 'primary'); INV.secondary = rsmItem(m.s, 'secondary') || newItem(WEAPONS.pistol); NADE_ORDER.forEach((q, i) => { INV[q] = clamp(numOr0(m.n && m.n[i]), 0, NADES[q].max); });
+    INV.vest = !!m.vest; INV.helmet = !!m.helmet; INV.armor = clamp(numOr0(m.armor), 0, 100); INV.kit = !!m.kit; INV.cur = '__'; equip(bestSlot(), true);
+    for (const q of d.b) { const b = bots.find((x) => x.active && x.i === q.i && x.team === q.tm); if (!b) continue; const gun = (id, slot) => (Object.prototype.hasOwnProperty.call(WEAPONS, id) && WEAPONS[id].slot === slot ? WEAPONS[id] : null);
+      b.alive = !!q.keep; b.money = clamp(numOr0(q.money), 0, ECON.max); b.kills = numOr0(q.k); b.deaths = numOr0(q.d); b.heads = numOr0(q.h); b.primary = gun(q.p, 'primary'); b.secondary = gun(q.s, 'secondary'); b.vest = !!q.vest; b.helmet = !!q.helmet; b.armor = clamp(numOr0(q.armor), 0, 100); b.kit = !!q.kit; for (const n of NADE_ORDER) b.nades[n] = clamp(numOr0(q.n && q.n[n]), 0, 2); }
+    Object.assign(MSTAT, { kills: numOr0(d.M.kills), deaths: numOr0(d.M.deaths), heads: numOr0(d.M.heads), plants: numOr0(d.M.plants), defuses: numOr0(d.M.defuses), shots0: W.shots - numOr0(d.M.shots), hits0: W.hits - numOr0(d.M.hits), weapons: {} });
+    if (isObj(d.M.weapons)) for (const k of Object.keys(d.M.weapons)) if (!BAD_KEY.test(k)) MSTAT.weapons[k] = numOr0(d.M.weapons[k]);
+    GAIN.total = numOr0(d.G.total); GAIN.lv0 = numOr0(d.G.lv0) || 1; GAIN.list = (Array.isArray(d.G.list) ? d.G.list : []).filter((g) => Array.isArray(g) && typeof g[0] === 'string').map((g) => [esc(g[0].slice(0, 12)), numOr0(g[1]), numOr0(g[2])]);
+  } finally { RSM.busy = false; }
+  startRound();
+  if (d.sub === 'ranked' && d.live) { endRound('B', '中斷的那一回合算輸', 'time'); }    
+  else { openBuy(); hudTip('接續上一場', 2.5); }
+}
+ 
+function rsmForfeit(d) {
+  rankSeasonCheck();
+  RK.opp = d.rk.opp; RK.map = d.rk.map; RK.live = true; const L = rankApply(false, -7, true); rsmClear(); toast(`上一場段位賽沒打完，算輸（${L.d} 分）`);
+}
+ 
+function syncResume() {
+  let d = game.state === 'menu' ? rsmRead() : null; const el = $('rsmBox');
+  if (d && Date.now() - numOr0(d.t) > RSM_AGE) { if (d.sub === 'ranked') rsmForfeit(d); else rsmClear(); d = null; }
+  RSM.offer = d; el.hidden = !d; if (!d) return;
+  $('rsmT').textContent = `${d.sub === 'ranked' ? '段位賽' : d.sub === 'wingman' ? '2 對 2' : '對戰'}・${MAPS[d.map].name}　${d.R.score.A} : ${d.R.score.B}　第 ${d.R.num + 1} 回合${d.sub === 'ranked' ? '（放棄算輸）' : ''}`;
+}
+onTap($('rsmGo'), () => { const d = RSM.offer; if (d) { $('rsmBox').hidden = true; rsmResume(d); } });
+onTap($('rsmX'), () => { const d = RSM.offer; if (!d) return; if (d.sub === 'ranked') rsmForfeit(d); else rsmClear(); syncResume(); });
+
+ 
+const newbie = () => STATS.matches < 3 && game.mode === 'match' && game.sub !== 'ranked';
+function recoBuy() {
+  const m = player.money || 0, out = [], can = (id) => { const it = SHOP.find((x) => x.id === id); return it && !cantBuy(it); };
+  if (!INV.primary) { for (const id of m >= 2900 + 650 ? ['rifle'] : m >= 2700 + 650 ? ['carbine'] : m >= 1250 + 650 ? ['smg'] : []) if (can(id)) { out.push(id); break; } }
+  if (!out.length) { if (!INV.helmet && m >= 1000 && INV.primary && can('helm')) out.push('helm'); else if (!INV.vest && can('vest')) out.push('vest'); else if (ROUND.atk !== player.team && can('kit')) out.push('kit'); else if (INV.primary && can('flash')) out.push('flash'); else if (INV.primary && can('smoke')) out.push('smoke'); }
+  return out;
+}
+const RECO_WHY = { rifle: '步槍打得遠、傷害夠', carbine: '便宜又準的步槍', smg: '便宜、近距離好用', helm: '頭和身體都有保護', vest: '中槍比較撐得住', kit: '拆彈快一倍', flash: '衝進去前先丟', smoke: '擋住敵人視線' };
+function recoShow() {
+  const on = newbie() && !buyEl.hidden, ids = on ? recoBuy() : [];
+  for (const b of buyEl.querySelectorAll('[data-buy]')) b.classList.toggle('rec', ids.includes(b.dataset.buy));
+  const n = $('recoN'); n.hidden = !on; if (on) { const it = ids[0] && SHOP.find((x) => x.id === ids[0]), nm = it && (it.w ? it.w.name : it.n ? it.n.name : it.name); n.textContent = it ? `推薦先買：${nm}（${RECO_WHY[it.id]}）` : (player.money || 0) < 1900 && !INV.primary ? '錢先存著，下回合就買得起好槍' : '裝備夠了，按「好了」'; }
+}
+
+ 
+function nextGoal() {
+  const L = levelOf(P().xp), c = [], add = (k, t, now, need) => { if (need > 0 && now < need) c.push({ k, t, now, need, r: now / need }); };
+  if (game.sub === 'ranked') { const r = RKS(); if (r.placed < PLACE_N) return { t: `再打 ${PLACE_N - r.placed} 場就定級`, now: r.placed, need: PLACE_N, r: r.placed / PLACE_N }; const T = tierOf(r.rating), N = RANK_TIERS[T.idx + 1]; if (N) return { t: `再 ${N[0] - r.rating} 分升到「${N[1]}」`, now: r.rating - T.min, need: N[0] - T.min, r: (r.rating - T.min) / (N[0] - T.min) }; }
+  if (game.mode === 'rage' && RU.on) { const b = STATS.modes.rageup; if (!b.w) return { t: `撐過第 ${Math.min(RU_END, b.bestWave + 1)} 波（目前最遠第 ${b.bestWave} 波）`, now: b.bestWave, need: RU_END, r: b.bestWave / RU_END }; }
+  for (const it of ensureDaily().items) if (!it.done) { const t = DAILY.find((x) => x.id === it.id); add('daily', `每日挑戰：${dailyText(it)}（+150 經驗）`, it.p, t.n); }
+  if (L.need) { let lv = L.lv + 1; const u = unlocksAt(lv); add('lv', `再 ${L.need - L.into} 經驗升到 ${lv} 級${u.length ? `，解鎖${u[0]}` : ''}`, L.into, L.need); }
+  const A = P().ach, q = P().c; if (!A.matches10) add('ach', '成就「老兵」：打完 10 場對戰', STATS.matches, 10); if (!A.kills100) add('ach', '成就「百人斬」：累積擊殺 100 人', q.kills, 100); if (!A.sniper10) add('ach', '成就「鷹眼」：狙擊槍擊殺 10 人', q.sniper, 10);
+  if (!A.all_maps) { const w = MAP_ORDER.filter((id) => STATS.maps[id] && STATS.maps[id].won > 0), rest = MAP_ORDER.filter((id) => !w.includes(id)); if (w.length) add('ach', `成就「四方征戰」：還差在「${MAPS[rest[0]].name}」贏一場`, w.length, MAP_ORDER.length); }
+  return c.sort((a, b) => b.r - a.r)[0] || null;
+}
+function overNext() {
+  const el = $('overN'), g = nextGoal(), ad = adaptOver(); el.hidden = !g && !ad;
+  el.innerHTML = (g ? `<small>下一個目標</small><b>${esc(g.t)}</b><span class="pb"><i style="width:${Math.round(g.r * 100)}%"></i></span>` : '') + (ad ? `<small>${ad}</small>` : '');
+}
+
+ 
+const CHAT = {
+  曉鷹: { start: ['跟緊我，我開路。', '這回合我第一個進。', '別慢吞吞，走！'], save: ['沒錢也照衝。', '手槍也能打。'], kill: ['倒一個！', '換你們了！', '痛快！'], multi: ['還有誰？', '我停不下來了！'], you: ['漂亮！這個我認。', '你比我還衝嘛。'], down: ['我先躺，你們上！', '可惡，差一點。'], last: ['剩你了，放手打！'], plant: ['裝好了，守住！'], win: ['就是這樣！', '再來一回合！'], lose: ['下回合討回來。', '我衝太快了，算我的。'] },
+  青嵐: { start: ['我找高一點的位置。', '長距離交給我。', '保持安靜，先看。'], save: ['這回合省著點。', '手槍，近一點再開。'], kill: ['命中。', '一個。', '目標倒下。'], multi: ['兩個了。', '別急，一個一個來。'], you: ['好槍法。', '這一槍，乾淨。'], down: ['我的位置被抓到了。', '他看到我了，小心。'], last: ['只剩你。慢慢來，聽腳步。'], plant: ['炸彈放好了，我看遠的。'], win: ['照計畫。', '不錯。'], lose: ['換個角度再試。', '他們猜到了。'] },
+  石竹: { start: ['我守後面，放心。', '穩著打，不急。', '位置站好就贏一半。'], save: ['錢存著，下回合再說。', '這回合能拖就拖。'], kill: ['守住了。', '別想過來。'], multi: ['門都沒有。', '這裡我說了算。'], you: ['穩。', '老練。'], down: ['我這邊破了，回來補。', '擋不住了。'], last: ['別慌，一個一個打。'], plant: ['裝好了，別離太遠。'], win: ['守得好。', '穩穩的。'], lose: ['沒關係，錢還夠。', '下回合我換個位置。'] },
+  白鷺: { start: ['煙和閃光我來丟。', '需要什麼跟我說！', '進點前等我的閃光。'], save: ['我把錢留著，下次幫你們丟煙。', '小心點，大家都沒護甲。'], kill: ['打到了！', '我也會開槍的！'], multi: ['哇，兩個！', '今天手感好好！'], you: ['太強了吧！', '這個要錄下來！'], down: ['對不起，我倒了！', '小心那邊！'], last: ['靠你了！加油！'], plant: ['裝好了，我掩護！'], win: ['太好了！', '大家都很棒！'], lose: ['沒事沒事，下一回合！', '我煙丟早了，抱歉。'] },
+};
+const TALK = { t: -9, last: '', q: [] };
+function say(kind, who, chance = 1, gap = 5) {
+  if (!S.chat || game.mode !== 'match' || game.state !== 'play' || game.t - TALK.t < gap || Math.random() > chance) return false;
+  const L = bots.filter((b) => b.active && b.team === player.team && CHAT[b.name] && (who ? b === who : b.alive)); if (!L.length) return false;
+  const b = pick(L), o = CHAT[b.name][kind].filter((x) => x !== TALK.last), t = pick(o.length ? o : CHAT[b.name][kind]);
+  TALK.t = game.t; TALK.last = t; const el = $('talk'), p = document.createElement('p'); p.innerHTML = `<b>${esc(b.name)}</b>${t}`; el.appendChild(p); while (el.children.length > 2) el.firstChild.remove(); TALK.q.push([p, game.t + 3.4]);
+  return true;
+}
+function updateTalk() { while (TALK.q.length && (game.t > TALK.q[0][1] || game.state === 'menu')) TALK.q.shift()[0].remove(); }
+function talkReset() { TALK.t = -9; TALK.q = []; $('talk').textContent = ''; }
+function talkKill(u) { if (u === player) { if ((ROUND.rk[u.name] || 0) >= 2) say('you', null, 0.7, 4); } else if (u.team === player.team) say((ROUND.rk[u.name] || 0) >= 2 ? 'multi' : 'kill', u, 0.45, 6); }
+function talkDown(u) { if (u === player || u.team !== player.team) return; if (player.alive && aliveCount(player.team) === 1 && aliveCount(otherTeam(player.team)) > 0) { TALK.t = -9; say('last', u); } else say('down', u, 0.4, 6); }
+
+
+
 const LOG_KEY = 'strike.log', LOG_MAX = 150, LOG_ERR_MAX = 20;
 const LOG = { games: [], errs: [], bakN: 0, bakT: 0 };
 let logCur = null, logPlay0 = 0;
@@ -11186,7 +11385,7 @@ function enterPlay() {
   audioInit();
   try { const el = document.documentElement; const r = el.requestFullscreen && el.requestFullscreen({ navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) {   }
   try { const r = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (r && r.catch) r.catch(() => {}); } catch (e) {   }
-  game.state = 'play'; logStart();
+  game.state = 'play'; $('overY').hidden = false; logStart();
   $('menu').hidden = true; $('over').hidden = true; $('hud').hidden = false; $('bPause').hidden = false; $('touch').hidden = !isTouch;
   document.body.classList.toggle('match', game.mode === 'match');
   setJoyIdle();
@@ -11195,7 +11394,7 @@ function enterPlay() {
  
 function startGame(mode = 'practice') {
   if (mode === 'tutorial') { clearNades(); resetBomb(); closeBuy(); startTutorial(); return; }
-  TUT.on = false; beacon.visible = false; $('tut').hidden = true;
+  tutFlags(); closeRadio(); TUT.on = false; beacon.visible = false; $('tut').hidden = true;
   clearNades(); resetBomb(); closeBuy(); INV.primary = INV.secondary = null; INV.he = INV.flash = INV.smoke = INV.molotov = 0; INV.kit = false;
   if (mode === 'ranked') { backToMenu(); openRanked(); return; }    
   game.lastMode = mode === 'ranked-go' ? 'ranked' : mode; leaveMode();
@@ -11241,11 +11440,11 @@ function syncMenuHints() {
 function backToMenu() {
   logEnd('quit'); bakNote();
   if (game.mode === 'duel' && NET.on) netSend({ t: 'end', win: true });    
-  clearNades(); resetBomb(); closeBuy(); leaveMode(); TUT.on = false; beacon.visible = false; $('tut').hidden = true; $('tutDone').hidden = true; syncMenuHints(); syncMenuLevel(); KC.on = false; $('kc').hidden = true;
+  clearNades(); resetBomb(); closeBuy(); leaveMode(); tutFlags(); talkReset(); TUT.on = false; beacon.visible = false; $('tut').hidden = true; $('tutDone').hidden = true; syncMenuHints(); syncMenuLevel(); KC.on = false; $('kc').hidden = true;
   closeRadio(); hid($('bRadio'), true); hid($('bBuy'), true); tgl(document.body, 'specOn', false);
   game.state = 'menu'; $('over').hidden = true; $('pause').hidden = true; $('dead').hidden = true; $('hud').hidden = true; $('bPause').hidden = true; $('bBoard').hidden = true; $('touch').hidden = true;
   game.mode = 'practice'; setupBots('practice'); bots.filter((b) => b.active).forEach((b, i) => { const s = BOT_SPAWNS[i]; botSpawn(b, s[0], s[1]); });
-  player.alive = false; $('menu').hidden = false;
+  player.alive = false; $('menu').hidden = false; syncAdaptUI(); syncResume();
 }
 function pauseGame() {
   if (game.state !== 'play') return;
@@ -11428,7 +11627,7 @@ $('boot').hidden = true; $('menu').hidden = false; PERF.bootMs = Math.round(perf
 requestAnimationFrame(frame);
 
  
-window.__strike = { rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
+window.__strike = { adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
   setView(yaw, pitch) { player.yaw = yaw; player.pitch = pitch; }, traceShot, rayWorld, findPath, damageBot, PART_MUL, mapMeshes, checkWinding, DECOR, ROUND, startMatch, aliveCount, setupBots, onUnitDied, spectateTarget,
   SHOOT_TOKENS, PT, DROPS, setupPoints, spawnDrop, takeDrop, pickableDrop, playerDropGun, RAGE_ARSENAL, SHOP, gaNeed, gaNeedTP, GA_LIVE, GA_BUF, GA_STEP, gaWanted, rageCycleWeapon, armsArm, recoilMul, currentSpread, BOT_GUNS, weaponDamage,
   INV, WEAPONS, GUN_ON, soonSwap, NADES, BOMB, TUT, applyHand, giveOrder, teamEcoMode, stage2Of, TACTICS, PERF, perfReport, runBench, frameStats, STATS: () => STATS, renderStats, SITES, MAPS, switchMap, menuBackdrop, MAP_ORDER, getMap: () => MAP, TEAM_SPAWN, PLAYER_SPAWNS, BOT_SPAWNS, lineClear, nearestNode, buildNav, SMOKES, buyItem, autoBuy, equip, giveWeapon, throwNade, botThrow, plantBomb, giveBomb, endRound, siteAt, useAction, objectiveGoal, botArm, nadesLive, openLayoutEdit, closeLayoutEdit, ED, applyLayout, onGyro, HOLD, T, GYRO, askGyro, joyHome, lookBy, hitDamage, wearArmor, FIRES, DROPS, spawnDrop, playerDropGun, playerDropBomb, clearNades, dropGoalFor, nearDrop, MODE, startMode, endMode, rangeResult, zoneCount, dmRanking, inZone,
