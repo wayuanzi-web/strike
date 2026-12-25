@@ -722,7 +722,7 @@ const S = Object.assign({}, DEFAULTS);
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) {   } }
 function saveSettings() { saveWrite('strike.settings', S); }
  
-const BUILD = '20261225-1710';    
+const BUILD = '20261225-1946';    
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
  
 
@@ -767,7 +767,7 @@ const MAPS = {
     guns: [[1, 17, 0.2], [-1, -19, -0.15], [-15, -10.6, 0], [14, -10.6, 0]],
     id: 'dawn', name: '曙光倉區', sub: '破曉・倉庫與貨櫃場', floor: 'floor', defEdge: 1.4,    
     theme: { sun: [0.82, 0.22, 0.28], sunColor: '#ffc792', sunI: 2.5, hemi: ['#c4d0ea', '#8a6e56', 1.45], fog: ['#d9c2b0', 45, 190], exposure: 1.0,
-      sky: { zen: '#3f6fa6', mid: '#a9bad6', hor: '#ffc79a', low: '#6b6168', warm: '#ffdba8' }, skyline: 'industrial', skyTop: '#a7a2ad', skyBot: '#6b6772', amb: 'harbor' },
+      sky: { zen: '#3f6fa6', mid: '#a9bad6', hor: '#ffc79a', low: '#6b6168', warm: '#ffdba8' }, skyline: 'port', skyTop: '#a7a2ad', skyBot: '#6b6772', amb: 'harbor' },
     build() {
    
   B(-37, 26, 37, 27, 0, 5, 'outer'); B(-37, -27, 37, -26, 0, 5, 'outer');
@@ -1448,7 +1448,7 @@ function siteArrows() {
     }
   }
 }
-function rebuildDecor() { DECOR.length = 0; FINE.on = fineWant(); FINE.props.length = 0; FINE.shade.length = 0; decorBoxes(); MAP.decor(D); if (FINE.on) fineDawn(); siteArrows(); }
+function rebuildDecor() { DECOR.length = 0; FINE.on = fineWant(); FINE.props.length = 0; FINE.shade.length = 0; decorBoxes(); MAP.decor(D); if (FINE.on) fineDawn(); siteArrows(); if (FINE.on) fineFull(); }
  
 function decorDawn(D) {
    
@@ -1836,12 +1836,13 @@ function* buildMapMeshesG(aniso) {
   const BOUND = { x0: -37, x1: 37, z0: -27, z1: 27 };
    
   const FACES = [[0, 1, 2, 1], [0, -1, 2, 1], [1, 1, 0, 2], [2, 1, 0, 1], [2, -1, 0, 1]];
-  const all = BOXES.map((b) => ({ b, decor: false })).concat(DECOR.map((b) => ({ b, decor: true })));
+  const FACES_U = FACES.concat([[1, -1, 0, 2]]), all = DECOR.map((b) => ({ b, decor: true })).concat(BOXES.map((b) => ({ b, decor: false })));    
   for (const { b, decor } of all) {
     yield; const mat = MAT_OF[b.c] || 'concrete', g0 = G(mat);
-    const base = new THREE.Color((FINE.on && FINE_TINT[b.c]) || TINT[b.c] || '#999999'), tint = 1 + (hash1(Math.round(b.min[0] * 7 + b.min[2] * 13 + b.max[1] * 17)) - 0.5) * 0.08;
+    const base = new THREE.Color((FINE.on && fineTintOf(b)) || TINT[b.c] || '#999999'), tint = 1 + (hash1(Math.round(b.min[0] * 7 + b.min[2] * 13 + b.max[1] * 17)) - 0.5) * 0.08;
     const size = [b.max[0] - b.min[0], b.max[1] - b.min[1], b.max[2] - b.min[2]];
-    for (const [ax, sg, ua, va] of FACES) {
+    const under = decor && FINE.on && b.min[1] > 1.6 && size[0] > 0.035 && size[2] > 0.035;    
+    for (const [ax, sg, ua, va] of under ? FACES_U : FACES) {
        
       if (ax === 0 && sg > 0 && b.max[0] >= BOUND.x1 - 0.001) continue;
       if (ax === 0 && sg < 0 && b.min[0] <= BOUND.x0 + 0.001) continue;
@@ -1893,14 +1894,14 @@ function* buildMapMeshesG(aniso) {
       f.g.M[k] = (f.ax0 + 1 + i * f.tw) / LW; f.g.M[k + 1] = (f.ay0 + 1 + j * f.th) / LH;
     }
   }
-  yield; if (FINE.on) fineMeshes(G, lmFaces, LW, LH);
+  yield; if (FINE.on) { const cut = {}; for (const m in groups) cut[m] = groups[m].I.length; fineMeshes(G, lmFaces, LW, LH); for (const m in cut) if (m !== 'decal') groups[m].I = groups[m].I.slice(cut[m]).concat(groups[m].I.slice(0, cut[m])); }
   const SETTINGS = MAP_WEAR = { glass: [0, 0], lamp: [0, 0], concrete: [0.5, 0.25], brick: [0.35, 0.3], floor: [0.0, 0.0], container: [0.9, 0.2], wood: [0.7, 0.2], metal: [0.6, 0.25], plaster: [0.35, 0.4], cobble: [0, 0], gravel: [0, 0] };
   const meshes = [];
   for (const [m, g] of Object.entries(groups)) {
     yield; const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(g.P, 3));
-    geo.setAttribute('normal', new THREE.Float32BufferAttribute(g.N, 3));
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(g.C, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(Int16Array.from(g.N, (v) => Math.round(v * 32767)), 3, true));    
+    geo.setAttribute('color', new THREE.BufferAttribute(Uint16Array.from(g.C, (v) => Math.round(clamp(v, 0, 1) * 65535)), 3, true));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(g.U, 2));
     geo.setAttribute('aLight', new THREE.Float32BufferAttribute(g.L, 4));
     geo.setAttribute('aLm', new THREE.Float32BufferAttribute(g.M, 2));
@@ -1908,8 +1909,8 @@ function* buildMapMeshesG(aniso) {
     geo.setAttribute('aSize', new THREE.Float32BufferAttribute(g.Z, 3));
     geo.setIndex(g.I); geo.computeBoundingSphere();
     const mat = new THREE.MeshLambertMaterial(m === 'decal' ? { vertexColors: true, map: fineDecalTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } : { vertexColors: true, map: tex[m] || getTex(m, aniso) });
-    const st = SETTINGS[m] || [0.5, 0.2]; patchMapMaterial(mat, st[0], st[1], m === 'container', m);
-    const mesh = new THREE.Mesh(geo, mat); mesh.name = 'map-' + m; mesh.matrixAutoUpdate = false;
+    const st = SETTINGS[m] || [0.5, 0.2]; patchMapMaterial(mat, st[0], st[1], m === 'container', m); if (m === 'decal') fineDecalShader(mat);
+    const mesh = new THREE.Mesh(geo, mat); mesh.name = 'map-' + m; mesh.matrixAutoUpdate = false; mesh.renderOrder = m === 'decal' ? 0 : m === 'floor' ? 3 : m === 'concrete' ? 2 : 1;    
     meshes.push(mesh);
   }
   window.__mapTiming = { textures: Math.round(t1 - t0), bake: Math.round(performance.now() - t1) };
@@ -1942,6 +1943,31 @@ function buildSkyline(style, topC, botC) {
     ring(60, 60, 110, (x, z) => { const w = 6 + rnd() * 9, d = 6 + rnd() * 9, h = 6 + rnd() * 9; box(x - w / 2, z - d / 2, x + w / 2, z + d / 2, h); box(x - w / 2, z - d / 2, x + w / 2, z + d / 2, h + 2.5, h, Math.min(w, d) * 0.45); });
     for (const [x, z] of [[-90, 55], [70, -80]]) { box(x - 3, z - 3, x + 3, z + 3, 26); box(x - 3, z - 3, x + 3, z + 3, 34, 26, 2.8); }
     ring(14, 220, 260, (x, z) => { const w = 90 + rnd() * 60; box(x - w / 2, z - w / 3, x + w / 2, z + w / 3, 25 + rnd() * 30, 0, w * 0.3); });
+  } else if (style === 'port') {
+     
+    const hz = new THREE.Color('#c9b9b4'), sd = SUN_DIR;
+    const quad = (p, col, k = 1) => { const s = P.length / 3, e = [0, 1, 2].map((i) => p[1][i] - p[0][i]), f = [0, 1, 2].map((i) => p[3][i] - p[0][i]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n) || 1, cx = (p[0][0] + p[2][0]) / 2, cz = (p[0][2] + p[2][2]) / 2, out = Math.sign(n[0] * cx + n[2] * cz) || 1;
+      const lit = 0.86 + 0.3 * Math.max(0, -out * (n[0] * sd.x + n[2] * sd.z) / l), far = clamp((Math.hypot(cx, cz) - 55) / 130, 0, 0.8);
+      for (const v of p) { P.push(...v); c.set(col).multiplyScalar(k * lit).lerp(hz, far + 0.12 * clamp(1 - v[1] / 12, 0, 1)); C.push(c.r, c.g, c.b); } I.push(s, s + 1, s + 2, s, s + 2, s + 3); };
+    const bx = (x0, z0, x1, z1, y0, y1, col, k) => { for (const q of [[[x0, z0], [x1, z0]], [[x1, z0], [x1, z1]], [[x1, z1], [x0, z1]], [[x0, z1], [x0, z0]]]) quad([[q[0][0], y0, q[0][1]], [q[1][0], y0, q[1][1]], [q[1][0], y1, q[1][1]], [q[0][0], y1, q[0][1]]], col, k); quad([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], col, (k || 1) * 1.06); };
+    const beam = (a, b, w, col) => { const d = [0, 1, 2].map((i) => b[i] - a[i]), h = Math.hypot(d[0], d[2]) || 1, s = [-d[2] / h * w / 2, 0, d[0] / h * w / 2], v = Math.abs(d[1]) > h * 3 ? [w / 2, 0, 0] : [0, w / 2, 0]; for (const o of [s, v]) quad([a.map((q, i) => q - o[i]), b.map((q, i) => q - o[i]), b.map((q, i) => q + o[i]), a.map((q, i) => q + o[i])], col); };
+    const cyl = (x, z, r0, r1, y0, y1, col, k, N = 10) => { for (let i = 0; i < N; i++) { const a = i / N * 6.2832, e = (i + 1) / N * 6.2832; quad([[x + Math.cos(a) * r0, y0, z + Math.sin(a) * r0], [x + Math.cos(e) * r0, y0, z + Math.sin(e) * r0], [x + Math.cos(e) * r1, y1, z + Math.sin(e) * r1], [x + Math.cos(a) * r1, y1, z + Math.sin(a) * r1]], col, k); } };
+    const wallc = ['#77727a', '#82766f', '#6d7480', '#8a7d74'], conts = ['#8a4a3a', '#3f6470', '#7a7a4a', '#5a5f78', '#94714a'];
+    for (let k = 0; k < 40; k++) {
+      const a = k / 40 * 6.2832 + rnd() * 0.08, r = 82 + rnd() * 75, x = Math.cos(a) * r * 1.2, z = Math.sin(a) * r, w = 14 + rnd() * 16, d = 12 + rnd() * 12, h = 8 + rnd() * 11, col = wallc[k % 4], x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2; bx(x0, z0, x1, z1, 0, h, col);
+      if (k % 3 === 0) for (let i = 0; i < 4; i++) { const q0 = x0 + w * i / 4, q1 = x0 + w * (i + 1) / 4; for (const zz of [z0, z1]) quad([[q0, h, zz], [q1, h, zz], [q1, h + 0.1, zz], [q0, h + 2.6, zz]], col, 0.95); quad([[q0, h, z0], [q0, h, z1], [q0, h + 2.6, z1], [q0, h + 2.6, z0]], '#4a5160'); }    
+      else bx(x0 + w * 0.2, z0 + d * 0.2, x0 + w * 0.45, z0 + d * 0.5, h, h + 2 + rnd() * 2, col, 0.9);
+      for (let y = 2.6; y < h - 1.4; y += 3) for (const zz of [z0 - 0.1, z1 + 0.1]) { const n = Math.floor(w / 3.4); for (let i = 0; i < n; i++) quad([[x0 + 0.8 + i * 3.4, y, zz], [x0 + 3.1 + i * 3.4, y, zz], [x0 + 3.1 + i * 3.4, y + 1.3, zz], [x0 + 0.8 + i * 3.4, y + 1.3, zz]], '#3d4552', 1); }
+      for (let y = 2.6; y < h - 1.4; y += 3) for (const xx of [x0 - 0.1, x1 + 0.1]) quad([[xx, y, z0 + 1], [xx, y, z1 - 1], [xx, y + 1.3, z1 - 1], [xx, y + 1.3, z0 + 1]], '#444c59', 1);
+      if (k % 6 === 1) { const H1 = h + 16 + rnd() * 12; cyl(x, z, 1.5, 1.05, 0, H1, '#8a7f7a', 1, 8); for (const q of [0.82, 0.93]) cyl(x, z, 1.32, 1.26, H1 * q, H1 * (q + 0.045), '#9a4436', 1, 8); }
+    }
+    for (let k = 0; k < 26; k++) { const a = k / 26 * 6.2832 + 0.1, x = Math.cos(a) * 74 * 1.12, z = Math.sin(a) * 62, n = 1 + Math.floor(rnd() * 4), al = Math.abs(Math.cos(a)) > 0.6; if (k % 5 === 4) { for (const o of [-5.5, 5.5]) { cyl(x + (al ? 0 : o), z + (al ? o : 0), 4.6, 4.6, 0, 9.5, '#a39c96', 1, 12); cyl(x + (al ? 0 : o), z + (al ? o : 0), 4.6, 0.4, 9.5, 11, '#a39c96', 1.05, 12); } continue; }
+      for (let j = 0; j < 3; j++) for (let y = 0; y < Math.max(1, n - (j === 1 ? 0 : 1)); y++) { const o = (j - 1) * 6.4; bx(x - (al ? 1.3 : 3) + (al ? 0 : o), z - (al ? 3 : 1.3) + (al ? o : 0), x + (al ? 1.3 : 3) + (al ? 0 : o), z + (al ? 3 : 1.3) + (al ? o : 0), y * 2.6 + 2.6, y * 2.6 + 5.2, conts[Math.floor(rnd() * 5)], 0.85); } }
+    for (const [x, z, s, m] of [[-58, 74, 1, '#7d6a6c'], [-20, 86, 1, '#6d7480'], [78, -70, -1, '#7d6a6c'], [36, -84, -1, '#6d7480'], [104, 26, 1, '#7a7078']]) {    
+      for (const dx of [-8, 8]) { for (const dz of [-6, 6]) beam([x + dx, 0, z + dz], [x + dx, 30, z + dz], 1.3, m); beam([x + dx, 12, z - 6], [x + dx, 12, z + 6], 1.1, m); beam([x + dx, 12, z - 6], [x + dx, 30, z + 6], 0.6, m); beam([x + dx, 30, z - 14], [x + dx, 30, z + 14], 1.2, m); }
+      for (const h of [12, 30]) for (const dz of [-6, 6]) beam([x - 8, h, z + dz], [x + 8, h, z + dz], 1.3, m); for (const dx of [-1.6, 1.6]) beam([x + dx, 31, z - s * 16], [x + dx, 31, z + s * 36], 1, m);
+      beam([x, 30, z + s * 6], [x, 46, z + s * 2], 1.1, m); beam([x, 30, z - s * 6], [x, 46, z + s * 2], 0.9, m); for (const q of [18, 34, -14]) beam([x, 46, z + s * 2], [x, 31.5, z + s * q], 0.35, m); bx(x - 2.4, z - s * 12 - 3, x + 2.4, z - s * 12 + 3, 31, 35, m); bx(x - 1.4, z + s * 20 - 1.4, x + 1.4, z + s * 20 + 1.4, 28, 30.4, '#5a4a4c');
+    }
   } else if (style === 'rail') {
      
     ring(40, 80, 150, (x, z) => { const w = 8 + rnd() * 14, h = 15 + rnd() * 45; box(x - w / 2, z - w / 2, x + w / 2, z + w / 2, h); });
@@ -2215,24 +2241,58 @@ function fineDawn() {
 }
 
  
-const FDEC = { A1: [0, 0, 256, 128], A0: [256, 0, 256, 128], B1: [512, 0, 256, 128], B0: [768, 0, 256, 128], L0: [0, 128, 512, 96], L1: [512, 128, 512, 96], N0: [0, 224, 256, 32], N1: [256, 224, 256, 32], N2: [512, 224, 256, 32], W: [768, 224, 256, 32] };
+const FDEC = { A1: [0, 0, 256, 128], A0: [256, 0, 256, 128], B1: [512, 0, 256, 128], B0: [768, 0, 256, 128], AA: [2, 6, 116, 116], BB: [514, 6, 116, 116], ARR: [114, 14, 126, 100],
+  L0: [0, 128, 512, 96], L1: [512, 128, 512, 96], N0: [0, 224, 256, 32], N1: [256, 224, 256, 32], N2: [512, 224, 256, 32], W: [768, 224, 256, 32],
+  STREAK: [0, 256, 256, 256], STREAK2: [256, 256, 256, 256], GRIME: [512, 256, 256, 256], BLOT: [768, 256, 256, 256], CRACK: [0, 512, 256, 256], CRACK2: [256, 512, 256, 256], PATCH: [512, 512, 256, 256],
+  HATCH: [768, 512, 256, 64], BAND: [768, 576, 256, 32], TIRE: [768, 608, 256, 64], GRATE: [768, 672, 256, 64],
+  SIGN: [0, 768, 512, 56], G1: [512, 768, 256, 64], G2: [768, 768, 256, 64], D01: [0, 832, 228, 64], D02: [256, 832, 228, 64], D03: [512, 832, 228, 64], D04: [768, 832, 228, 64],
+  FRAG: [0, 896, 256, 128], LOT: [256, 896, 256, 128], UP: [512, 896, 128, 128], Na: [640, 896, 64, 64], Nb: [704, 896, 64, 64], Nc: [768, 896, 64, 64], Nd: [640, 960, 64, 64], Ne: [704, 960, 64, 64], Nf: [768, 960, 64, 64] };
+const FDN = 1024;    
 function fineDecalTex() {
   if (FINE.decalTex) return FINE.decalTex;
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256; const c = cv.getContext('2d'), paint = () => {
-  c.clearRect(0, 0, 1024, 256); c.fillStyle = '#fff'; c.textBaseline = 'middle';
-  const F = '900 118px "Saira Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif';
-  for (const [k, ch, dir] of [['A1', 'A', 1], ['A0', 'A', 0], ['B1', 'B', 1], ['B0', 'B', 0]]) {
-    const [x] = FDEC[k]; c.save(); c.translate(x, 0); c.font = F; c.textAlign = 'center'; c.fillText(ch, dir ? 62 : 194, 70);
-    c.translate(dir ? 174 : 82, 64); c.scale(dir ? 1 : -1, 1); c.beginPath(); c.moveTo(-58, -15); c.lineTo(8, -15); c.lineTo(8, -42); c.lineTo(62, 0); c.lineTo(8, 42); c.lineTo(8, 15); c.lineTo(-58, 15); c.fill(); c.restore();
-    c.globalCompositeOperation = 'destination-out'; c.fillRect(x + (dir ? 58 : 190), 0, 7, 128); c.globalCompositeOperation = 'source-over';    
-  }
-  c.textAlign = 'center'; c.font = '800 80px "Saira Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif'; c.fillText('N O R T H K E Y', 256, 178); c.fillText('T I D E · 9  L I N E', 768, 178);
-  c.font = '700 29px "Saira Condensed","Arial Narrow",Arial,sans-serif'; c.fillText('NKYU 204 718 3', 128, 241); c.fillText('TDNU 551 062 9', 384, 241); c.fillText('22G1  30 480 KG', 640, 241); c.fillText('CAUTION 2.6 m', 896, 241);
-  const im = c.getImageData(0, 0, 1024, 256), d = im.data, n = fbm(256, 311, 8, 4), n2 = fbm(256, 317, 32, 3);    
-  for (let y = 0; y < 256; y++) for (let x = 0; x < 1024; x++) { const i = (y * 1024 + x) * 4 + 3, v = n[y * 256 + (x & 255)] * 0.6 + n2[y * 256 + ((x >> 1) & 255)] * 0.4; d[i] *= clamp((0.74 - v) * 8, 0.12, 0.9); }
-  c.putImageData(im, 0, 0); };
-  paint(); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = MAX_ANISO; numFontThen(() => { paint(); t.needsUpdate = true; }); return (FINE.decalTex = t);
+  const N = FDN, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d', { willReadFrequently: true }), out = new Uint8Array(N * N), FF = '"Saira Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif';
+  const n1 = fbm(256, 311, 8, 4), n2 = fbm(256, 317, 32, 3), at = (n, x, y) => n[(y & 255) * 256 + (x & 255)];
+  const paint = () => {
+    c.clearRect(0, 0, N, N); c.fillStyle = c.strokeStyle = '#fff'; c.textBaseline = 'middle'; c.lineCap = c.lineJoin = 'round';
+    for (const [k, ch, dir] of [['A1', 'A', 1], ['A0', 'A', 0], ['B1', 'B', 1], ['B0', 'B', 0]]) {
+      const [x] = FDEC[k]; c.save(); c.translate(x, 0); c.font = '900 118px ' + FF; c.textAlign = 'center'; c.fillText(ch, dir ? 62 : 194, 70);
+      c.translate(dir ? 174 : 82, 64); c.scale(dir ? 1 : -1, 1); c.beginPath(); c.moveTo(-58, -15); c.lineTo(8, -15); c.lineTo(8, -42); c.lineTo(62, 0); c.lineTo(8, 42); c.lineTo(8, 15); c.lineTo(-58, 15); c.fill(); c.restore();
+      c.globalCompositeOperation = 'destination-out'; c.fillRect(x + (dir ? 58 : 190), 0, 7, 128); c.globalCompositeOperation = 'source-over';    
+    }
+    const T = (id, s, px, w = 800, dy = 0) => { const [x, y, ww, hh] = FDEC[id]; c.textAlign = 'center'; c.font = `${w} ${px}px ${FF}`; c.fillText(s, x + ww / 2, y + hh / 2 + 2 + dy, ww - 8); };
+    T('L0', 'N O R T H K E Y', 80); T('L1', 'T I D E · 9  L I N E', 80); T('N0', 'NKYU 204 718 3', 29, 700); T('N1', 'TDNU 551 062 9', 29, 700); T('N2', '22G1  30 480 KG', 29, 700); T('W', 'CAUTION 2.6 m', 29, 700);
+    T('SIGN', 'NORTHKEY  LOGISTICS', 52); T('G1', 'GATE  1', 62, 900); T('G2', 'GATE  2', 62, 900); for (let i = 1; i < 5; i++) T('D0' + i, 'DOCK 0' + i, 56, 900);
+    c.lineWidth = 5; c.strokeRect(6, 902, 244, 116); T('FRAG', 'FRAGILE', 58, 900, -20); T('FRAG', 'HANDLE WITH CARE', 25, 700, 32); T('LOT', 'LOT 118-C', 56, 900, -22); T('LOT', 'NET 42 KG · 3/9', 28, 700, 30);
+    for (const x of [548, 604]) { c.beginPath(); c.moveTo(x, 910); c.lineTo(x + 22, 944); c.lineTo(x + 8, 944); c.lineTo(x + 8, 990); c.lineTo(x - 8, 990); c.lineTo(x - 8, 944); c.lineTo(x - 22, 944); c.fill(); } c.fillRect(522, 1000, 108, 8);
+    'abcdef'.split('').forEach((q, i) => T('N' + q, '0' + (i + 1), 58, 900));
+    c.save(); c.beginPath(); c.rect(768, 512, 256, 64); c.clip(); for (let x = -64; x < 256; x += 64) { c.beginPath(); c.moveTo(768 + x, 576); c.lineTo(768 + x + 32, 576); c.lineTo(768 + x + 96, 512); c.lineTo(768 + x + 64, 512); c.fill(); } c.restore();    
+    c.fillRect(768, 578, 256, 28);
+    for (let x = 0; x < 256; x += 16) { c.fillRect(768 + x + 4, 678, 8, 52); }    
+    for (let x = 0; x < 256; x += 16) for (const [y, s] of [[612, 1], [632, -1], [652, 1]]) { c.beginPath(); c.moveTo(768 + x, y + (s > 0 ? 0 : 14)); c.lineTo(768 + x + 9, y + (s > 0 ? 0 : 14)); c.lineTo(768 + x + 14, y + (s > 0 ? 14 : 0)); c.lineTo(768 + x + 5, y + (s > 0 ? 14 : 0)); c.fill(); }    
+    let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;    
+    const crack = (x, y, a, len, w, X, Y) => { c.lineWidth = w; c.beginPath(); c.moveTo(x, y); for (let i = 0; i < len; i++) { a += (rnd() - 0.5) * 0.9; x += Math.cos(a) * 7; y += Math.sin(a) * 7; if (x < X + 6 || x > X + 250 || y < Y + 6 || y > Y + 250) break; c.lineTo(x, y); if (w > 1 && rnd() < 0.13) { c.stroke(); crack(x, y, a + (rnd() < 0.5 ? 0.8 : -0.8), len * 0.5, w * 0.6, X, Y); c.lineWidth = w; c.beginPath(); c.moveTo(x, y); } } c.stroke(); };
+    crack(12, 640, 0.1, 40, 2.6, 0, 512); crack(130, 640, 2.2, 22, 1.8, 0, 512); crack(270, 530, 0.8, 46, 2.4, 256, 512); crack(400, 640, -1.2, 18, 1.6, 256, 512);
+    const d = c.getImageData(0, 0, N, N).data;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      let a = d[(y * N + x) * 4 + 3] / 255; const u = (x & 255) / 255, v = (y & 255) / 255, k1 = at(n1, x, y), k2 = at(n2, x, y);
+      if (y >= 256 && y < 512) {    
+        const e = Math.min(1, u * 6, (1 - u) * 6), q = x >> 8;
+        if (q < 2) { const s = n1[((q * 90 + 31) & 255) * 256 + ((x * 2) & 255)] * 0.55 + n2[((q * 50) & 255) * 256 + (x & 255)] * 0.45, L = clamp((s - 0.42) * 4.5, 0, 1.15); a = clamp((L - v) * 2.4, 0, 1) * Math.min(1, v * 14) * e * (0.26 + 0.3 * k2); }
+        else if (q === 2) a = Math.pow(v, 1.7) * (0.25 + 0.75 * k1) * 0.62 * (v > 0.985 ? 0.7 : 1);    
+        else { const r = Math.hypot(u - 0.5, v - 0.5) * 2 + (k1 - 0.5) * 0.7; a = clamp((0.86 - r) * 2.6, 0, 1) * (0.28 + 0.3 * k2); }
+      } else if (x >= 512 && x < 768 && y >= 512 && y < 768) { const r = Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5)) * 2 + (k2 - 0.5) * 0.07; a = clamp((0.95 - r) * 22, 0, 1) * (0.42 + 0.16 * k2) + (Math.abs(r - 0.94) < 0.02 ? 0.25 : 0); }    
+      else if (y >= 512 && x < 512 && y < 768) a *= 0.35 + 0.35 * k1;    
+      else if (y >= 608 && y < 672 && x >= 768) a *= clamp((k1 * 0.6 + k2 * 0.4 - 0.36) * 2.6, 0, 0.5);    
+      else if (y >= 672 && y < 736 && x >= 768) a *= 0.92;
+      else a *= clamp((0.74 - (k1 * 0.6 + k2 * 0.4)) * 8, 0.12, 0.9);    
+      out[(N - 1 - y) * N + x] = clamp(a, 0, 1) * 255;
+    }
+  };
+  paint(); const t = new THREE.DataTexture(out, N, N, THREE.RedFormat); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = MAX_ANISO; t.needsUpdate = true;
+  numFontThen(() => { paint(); t.needsUpdate = true; }); return (FINE.decalTex = t);
 }
+ 
+function fineDecalShader(mat) { const base = mat.onBeforeCompile; mat.onBeforeCompile = (sh) => { base(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 sampledDiffuseColor = vec4(1.0); diffuseColor.a *= texture2D(map, vMapUv).r;').replace('diffuseColor.rgb *= 0.9 + 0.2 * texture2D(map, vMapUv * 6.0).r;', ''); }; mat.customProgramCacheKey = () => 'fine_decal'; }
 
  
 const FCONT = /^(rust|teal|olive)$/, FC_POST = 0.15, FC_BOT = 0.15, FC_TOP = 0.11;
@@ -2286,7 +2346,7 @@ function fineMeshes(G, faces, LW, LH) {
     const [x, y, ww, hh] = FDEC[id], sg = f.n[f.ax], ltr = f.ax === 0 ? sg < 0 : sg > 0, c = new THREE.Color('#d9d4c8');
     const at = (u) => { if (!prof) return 0; for (let i = 0; i + 1 < prof.length; i++) if (u <= prof[i + 1][0]) return lerp(prof[i][1], prof[i + 1][1], (u - prof[i][0]) / (prof[i + 1][0] - prof[i][0])); return 0; };
     const cuts = [u0, u0 + w]; if (prof) for (const [u] of prof) if (u > u0 && u < u0 + w) cuts.push(u); cuts.sort((a, b) => a - b);
-    for (let i = 0; i + 1 < cuts.length; i++) { const a = cuts[i], e = cuts[i + 1], da = at(a) - 0.004, de = at(e) - 0.004, T = (u, v) => [(x + (ltr ? u - u0 : u0 + w - u) / w * ww) / 1024, 1 - (y + (1 - (v - v0) / h) * hh) / 256], n = [0, 0, 0], l = Math.hypot(e - a, de - da); n[f.ax] = sg * (e - a) / l; n[f.ua] = (de - da) / l;
+    for (let i = 0; i + 1 < cuts.length; i++) { const a = cuts[i], e = cuts[i + 1], da = at(a) - 0.004, de = at(e) - 0.004, T = (u, v) => [(x + (ltr ? u - u0 : u0 + w - u) / w * ww) / 1024, 1 - (y + (1 - (v - v0) / h) * hh) / FDN], n = [0, 0, 0], l = Math.hypot(e - a, de - da); n[f.ax] = sg * (e - a) / l; n[f.ua] = (de - da) / l;
       quad('decal', [pt(a, v0, da), pt(e, v0, de), pt(e, v0 + h, de), pt(a, v0 + h, da)], n, c, [T(a, v0), T(e, v0), T(e, v0 + h), T(a, v0 + h)], null, [lm(a, v0), lm(e, v0), lm(e, v0 + h), lm(a, v0 + h)]); }
   }
    
@@ -2305,7 +2365,7 @@ function fineMeshes(G, faces, LW, LH) {
   }
    
   for (const b of BOXES) {
-    if (b.c !== 'crate') continue; const c = tint('crate'), sz = b.max.map((v, i) => v - b.min[i]), seed = Math.round(b.min[0] * 11 + b.min[2] * 17 + b.min[1] * 5);
+    if (b.c !== 'crate') continue; const c = col.set(fineTintOf(b)).clone(), sz = b.max.map((v, i) => v - b.min[i]), seed = Math.round(b.min[0] * 11 + b.min[2] * 17 + b.min[1] * 5);
     for (const [ax, sg, ua, va] of [[0, 1, 2, 1], [0, -1, 2, 1], [2, 1, 0, 1], [2, -1, 0, 1], [1, 1, 0, 2]]) {
       const pl = sg > 0 ? b.max[ax] : b.min[ax], ctr = b.min.map((v, k) => (v + b.max[k]) / 2); ctr[ax] = pl + sg * 0.05; if (inBox(...ctr, b)) continue;
       const n = [0, 0, 0]; n[ax] = sg; const lu = sz[ua], lv = sz[va], w = Math.min(0.1, lu * 0.11), t = 0.022, L = light(ctr, n);
@@ -2321,14 +2381,132 @@ function fineMeshes(G, faces, LW, LH) {
    
   for (const p of FINE.props) {
     if (p.k === 'cyl') { const mt = MAT_OF[p.c] || 'metal'; bar([p.x, p.y0, p.z], [p.x, p.y1, p.z], p.r0, tint(p.c), p.n, p.r1, mt === 'floor' || mt === 'plaster' ? 'metal' : mt, true); }
-    else if (p.k === 'bar') bar(p.a, p.b, p.w / 2, tint(p.c), 4);
+    else if (p.k === 'bar') bar(p.a, p.b, p.w / 2, tint(p.c), p.n || 4, p.w / 2, 'metal', !!p.cap);
+    else if (p.k === 'dec') {    
+      const [x, y, w, h] = FDEC[p.id], n = p.n, flat = n[1] > 0.5, r = p.r / 57.2958, U = flat ? [Math.cos(r), 0, -Math.sin(r)] : [n[2], 0, -n[0]], V = flat ? [-Math.sin(r), 0, -Math.cos(r)] : [0, 1, 0], c = new THREE.Color(p.c), dark = c.r + c.g + c.b < 0.2;
+      const nu = dark ? 1 : Math.ceil(p.w / 1.1), nv = dark ? 1 : Math.ceil(p.h / 1.1), off = flat ? 0 : 0.006, at = (a, e) => [0, 1, 2].map((k) => p.p[k] + n[k] * off + U[k] * (a - 0.5) * p.w + V[k] * (e - 0.5) * p.h), G2 = [];
+      const L0 = dark ? [1, 1, 0, 0] : null; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const q = at(i / nu, j / nv); G2.push([q, [(x + 1 + (w - 2) * i / nu) / FDN, 1 - (y + 1 + (h - 2) * (1 - j / nv)) / FDN], L0 || light(q, n)]); }
+      for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const k = j * (nu + 1) + i, Q = [G2[k], G2[k + 1], G2[k + nu + 2], G2[k + nu + 1]]; quad('decal', Q.map((q) => q[0]), n, c, Q.map((q) => q[1]), Q.map((q) => q[2])); }
+    } else if (p.k === 'roof') {    
+      const N = Math.round((p.x1 - p.x0) / 0.16), c = tint('shed'), L1 = light([(p.x0 + p.x1) / 2, p.y + 0.1, (p.z0 + p.z1) / 2], [0, 1, 0]), L2 = [0, 0.75, 0, 0];
+      for (let i = 0; i < N; i++) { const a = lerp(p.x0, p.x1, i / N), e = lerp(p.x0, p.x1, (i + 1) / N), ya = p.y + (i % 2 ? 0.035 : 0), ye = p.y + (i % 2 ? 0 : 0.035), s = i % 2 ? 1 : 0.82, l = Math.hypot(e - a, 0.035), nx = -(ye - ya) / l, ny = (e - a) / l, P = [[a, ya, p.z0], [e, ye, p.z0], [e, ye, p.z1], [a, ya, p.z1]], UV = [[a / 2, p.z0 / 2], [e / 2, p.z0 / 2], [e / 2, p.z1 / 2], [a / 2, p.z1 / 2]];
+        quad('metal', P, [nx, ny, 0], c, UV, L1, null, null, s); quad('metal', P.map((q) => [q[0], q[1] - 0.004, q[2]]), [-nx, -ny, 0], c, UV, L2, null, null, s * 0.9); }
+    }
     else if (p.k === 'wire') { const N = p.sag > 0.3 ? 10 : 1, c = tint('dark'), at = (t) => [lerp(p.a[0], p.b[0], t), lerp(p.a[1], p.b[1], t) - p.sag * 4 * t * (1 - t), lerp(p.a[2], p.b[2], t)]; for (let i = 0; i < N; i++) bar(at(i / N), at((i + 1) / N), p.w, c, 3); }
     else if (p.k === 'weed') { const c = new THREE.Color('#5d6a35').lerp(new THREE.Color('#8d8248'), hash1(p.seed * 3)), L = light([p.x, 0.15, p.z], [0, 1, 0]);
       for (let i = 0; i < 6; i++) { const a = hash1(p.seed * 17 + i) * 6.28, l = (0.12 + hash1(p.seed * 5 + i) * 0.2) * p.s, r = 0.012, dx = Math.cos(a), dz = Math.sin(a), x = p.x + dx * 0.03, z = p.z + dz * 0.03, T = [x + dx * l * 0.6, l, z + dz * l * 0.6], P = [[x - dz * r, 0, z + dx * r], [x + dz * r, 0, z - dx * r], T, T]; for (const n of [[dx, 0.4, dz], [-dx, 0.4, -dz]]) quad('metal', P, n, c, [[0, 0], [0.01, 0], [0.01, 0.1], [0, 0.1]], L, null, null, 1.1); } }
   }
    
   for (const k of SPRAY_PICKS) { const id = k.id + (k.dir > 0 ? '1' : '0'), [x, y, w, h] = FDEC[id], W = 1.7, H = 0.85, n = [k.nx, 0, k.nz], c = new THREE.Color('#d8d2c4'), P = [[-W / 2, 1.25], [W / 2, 1.25], [W / 2, 1.25 + H], [-W / 2, 1.25 + H]].map(([a, v]) => [k.cx + k.rx * a + k.nx * 0.006, v, k.cz + k.rz * a + k.nz * 0.006]);
-    quad('decal', P, n, c, [[x, y + h], [x + w, y + h], [x + w, y], [x, y]].map((q) => [q[0] / 1024, 1 - q[1] / 256]), P.map((p) => light(p, n))); }
+    quad('decal', P, n, c, [[x, y + h], [x + w, y + h], [x + w, y], [x, y]].map((q) => [q[0] / FDN, 1 - q[1] / FDN]), P.map((p) => light(p, n))); }
+}
+
+
+
+Object.assign(MAT_OF, { ysteel: 'container', gsteel: 'container' }); Object.assign(TINT, { ysteel: '#a07a2a', gsteel: '#566b66' });
+const CRATE_TINT = ['#b18c60', '#b18c60', '#a08c70', '#6e7048', '#8f7452', '#b99a6c'];
+const crateKind = (b) => Math.floor(hash1(Math.round(b.min[0] * 13 + b.min[2] * 29 + b.min[1] * 7) + 3) * CRATE_TINT.length) % CRATE_TINT.length;
+const fineTintOf = (b) => (b.c === 'crate' && MAP.id === 'dawn' ? CRATE_TINT[crateKind(b)] : FINE_TINT[b.c]);
+ 
+const fineDec = (id, p, n, w, h, c = '#d8d2c4', r = 0) => FINE.props.push({ k: 'dec', id, p, n, w, h, c, r });
+const SOOT = '#0d0b09', RUSTY = '#2a1509', WORN_Y = '#c89a2c', WORN_W = '#cfcabd';
+
+function fineFull() {
+  if (MAP.id !== 'dawn') return;
+  const H = (a, b = 0) => hash1(a * 131 + b * 17 + 7);
+  const nearSpray = (x, z, d) => SPRAY_PICKS.some((k) => Math.hypot(k.cx - x, k.cz - z) < d);
+   
+  const ring = (b, e, y0, y1, c) => D(b.min[0] - e, b.min[2] - e, b.max[0] + e, b.max[2] + e, y0, y1, c);
+  for (const b of BOXES) {
+    const [x0, y0, z0] = b.min, [x1, y1, z1] = b.max, lx = x1 - x0, lz = z1 - z0, alongX = lx > lz, L = Math.max(lx, lz);
+     
+    const slab = (t0, t1, e, h0, h1, c) => (alongX ? D(t0, z0 - e, t1, z1 + e, h0, h1, c) : D(x0 - e, t0, x1 + e, t1, h0, h1, c)), s0 = alongX ? x0 : z0, s1 = alongX ? x1 : z1;
+     
+    const both = (id, t, y, w, h, c) => { for (const sg of [-1, 1]) fineDec(id, alongX ? [t, y, sg > 0 ? z1 : z0] : [sg > 0 ? x1 : x0, y, t], alongX ? [0, 0, sg] : [sg, 0, 0], w, h, c); };
+    if (b.c === 'low' && y1 - y0 < 1.5) {                  
+      ring(b, 0.022, y1 - 0.075, y1 + 0.006, 'trim'); if (y0 < 0.1) ring(b, 0.04, 0, 0.1, 'low');
+      const N = Math.max(1, Math.round(L / 1.1)); for (let i = 1; i < N; i++) { const t = s0 + L * i / N; slab(t - 0.007, t + 0.007, 0.002, y0 + 0.1, y1 - 0.075, 'dark'); }
+      for (let t = s0; t < s1 - 0.3; t += 1) both('HATCH', Math.min(t + 0.5, s1 - 0.5), y1 - 0.2, Math.min(1, L), 0.2, WORN_Y);
+      both('GRIME', (s0 + s1) / 2, y0 + 0.28, L, 0.5, SOOT);
+    } else if (b.c === 'low') {                             
+      const N = Math.max(2, Math.round(L / 2.4)); for (let i = 0; i <= N; i++) { const t = clamp(s0 + L * i / N, s0 + 0.1, s1 - 0.1); slab(t - 0.1, t + 0.1, 0.055, 0, y1 + 0.03, 'trim'); }
+      slab(s0 - 0.05, s1 + 0.05, 0.075, y1 - 0.02, y1 + 0.07, 'trim'); slab(s0, s1, 0.03, 0, 0.16, 'low'); for (const h of [0.95, 1.85]) slab(s0, s1, 0.002, h, h + 0.014, 'dark');
+      for (let i = 0; i < N; i++) { const t = s0 + L * (i + 0.5) / N, r = H(i, Math.round(s0)); both('GRIME', t, 0.45, L / N - 0.2, 0.62, SOOT); if (r < 0.6) both(r < 0.3 ? 'STREAK' : 'STREAK2', t + (r - 0.3), y1 - 0.75, 1.2, 1.5, SOOT); if (r > 0.75) both('CRACK', t, 1.3, 1.1, 1.1, SOOT); }
+    } else if (b.c === 'pillar') {                          
+      ring(b, 0.05, 0, 0.3, 'trim'); ring(b, 0.045, y1 - 0.16, y1 + 0.02, 'trim');
+      for (const x of [x0, x1]) for (const z of [z0, z1]) D(x - (x === x0 ? 0.012 : 0.075), z - (z === z0 ? 0.012 : 0.075), x + (x === x0 ? 0.075 : 0.012), z + (z === z0 ? 0.075 : 0.012), 0.3, 1.7, 'dark');
+      for (const [n, p, w] of [[[1, 0, 0], [x1, 1.1, (z0 + z1) / 2], lz], [[-1, 0, 0], [x0, 1.1, (z0 + z1) / 2], lz], [[0, 0, 1], [(x0 + x1) / 2, 1.1, z1], lx], [[0, 0, -1], [(x0 + x1) / 2, 1.1, z0], lx]]) { fineDec('HATCH', p, n, w - 0.16, 0.3, WORN_Y); fineDec('STREAK', [p[0], y1 - 0.9, p[2]], n, w * 0.9, 1.5, SOOT); }
+    } else if (b.c === 'wall') {                            
+      const tall = y1 > 3; slab(s0 - (tall ? 0 : 0.045), s1 + (tall ? 0 : 0.045), 0.045, 0, 0.36, 'trim'); slab(s0, s1, 0.03, y1 - 0.34, y1 - 0.26, 'wall'); slab(s0, s1, 0.055, y1 - 0.26, y1, 'wall');
+      const N = Math.max(1, Math.round(L / 3)), mid = alongX ? (z0 + z1) / 2 : (x0 + x1) / 2;
+      for (let i = 0; i <= N; i++) { const t = clamp(s0 + L * i / N, s0 + 0.23, s1 - 0.23); if (!nearSpray(alongX ? t : mid, alongX ? mid : t, 1.35)) slab(t - 0.22, t + 0.22, 0.05, 0.36, y1 - 0.26, 'wall'); }
+      if (tall) for (let i = 0; i < N; i++) { const t = s0 + L * (i + 0.5) / N, w = Math.min(0.78, L / N / 2 - 0.4), a = 2.42, e = 3.4; if (w < 0.4) continue;
+        slab(t - w, t + w, 0.012, a, e, 'win'); slab(t - w - 0.09, t + w + 0.09, 0.075, a - 0.09, a, 'trim'); slab(t - w - 0.09, t + w + 0.09, 0.03, e, e + 0.14, 'lintel');
+        for (const q of [-w, -w / 3, w / 3, w]) slab(t + q - 0.018, t + q + 0.018, 0.03, a, e, 'gsteel'); for (const q of [a, (a + e) / 2 - 0.015, e - 0.03]) slab(t - w, t + w, 0.03, q, q + 0.03, 'gsteel');
+        const r = H(i, Math.round(s0 * 3 + (alongX ? z0 : x0)));    
+        if (r < 0.3) for (const [q, j] of [[a + 0.12, 0.03], [a + 0.42, -0.02], [a + 0.7, 0.05]]) slab(t - w - 0.06 + j, t + w + 0.05 + j, 0.05, q, q + 0.19, 'stall');
+        else for (let j = 0; j < 6; j++) if (H(i * 7 + j, Math.round(s0) + 90) < 0.28) slab(t - w + (j % 3) * w / 1.5 + 0.02, t - w + (j % 3 + 1) * w / 1.5 - 0.02, 0.016, j < 3 ? a + 0.03 : (a + e) / 2 + 0.015, j < 3 ? (a + e) / 2 - 0.015 : e - 0.03, 'tire');
+        both('STREAK2', t, a - 0.6, w * 1.9, 1, SOOT); }
+      for (let i = 0; i < Math.round(L / 1.8); i++) both('GRIME', s0 + L * (i + 0.5) / Math.round(L / 1.8), 0.72, L / Math.round(L / 1.8), 0.8, SOOT);
+    } else if (b.c === 'lintel') {                          
+      const out = Math.sign(alongX ? z0 + z1 : x0 + x1), pl = (alongX ? (out > 0 ? z1 : z0) : (out > 0 ? x1 : x0)) + out * 0.27;
+      slab(s0, s0 + 0.05, 0.02, 0, 3, 'gsteel'); slab(s1 - 0.05, s1, 0.02, 0, 3, 'gsteel'); slab(s0, s1, 0.02, 2.95, 3.02, 'gsteel');
+      for (const e of [0, 1]) for (const [a, q] of [[s0 - 0.02, s0 + 0.09], [s1 - 0.09, s1 + 0.02]]) { const o = e ? (alongX ? z1 : x1) : (alongX ? z0 : x0), f = e ? 1 : -1; if (alongX) D(a, o - f * 0.03, q, o + f * 0.05, 0, 3.05, 'ysteel'); else D(o - f * 0.03, a, o + f * 0.05, q, 0, 3.05, 'ysteel'); }    
+      const P = (t, y) => (alongX ? [t, y, pl] : [pl, y, t]); FINE.props.push({ k: 'bar', a: P(s0 - 0.1, 3.38), b: P(s1 + 0.1, 3.38), w: 0.44, c: 'shed', n: 10, cap: true });
+      for (const t of [s0 - 0.14, s1 + 0.1]) (alongX ? D(t, Math.min(z0, pl - 0.25), t + 0.05, Math.max(z1, pl + 0.25), 3.1, 3.66, 'dark') : D(Math.min(x0, pl - 0.25), t, Math.max(x1, pl + 0.25), t + 0.05, 3.1, 3.66, 'dark'));
+      const c = (s0 + s1) / 2, fl = alongX ? [c, 0, (z0 + z1) / 2] : [(x0 + x1) / 2, 0, c];
+      for (const o of [-1.1, 1.1]) for (let t = s0 + 0.5; t < s1; t += 1) fineDec('HATCH', alongX ? [t, 0.009, fl[2] + o] : [fl[0] + o, 0.009, t], [0, 1, 0], 1, 0.42, WORN_Y, alongX ? 0 : 90);
+    } else if (b.c === 'crate') {
+      const kd = crateKind(b), e = 0.027, s = 0.11;
+      if (kd === 3) for (const x of [x0, x1]) for (const z of [z0, z1]) for (const y of [y0, y1]) D(x - (x === x0 ? e : s), z - (z === z0 ? e : s), x + (x === x0 ? s : e), z + (z === z0 ? s : e), y === y0 ? y : y - s, y === y0 ? y + s : y + e, 'dark');    
+      const id = kd === 3 ? 'LOT' : kd % 2 ? 'FRAG' : 'UP', cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = Math.min(lx, lz) * (id === 'UP' ? 0.36 : 0.62), y = y0 + (y1 - y0) * 0.62, col = kd === 3 ? '#c9c2a6' : '#241a12';
+      for (const [n, p] of [[[1, 0, 0], [x1 + 0.018, y, cz]], [[-1, 0, 0], [x0 - 0.018, y, cz]], [[0, 0, 1], [cx, y, z1 + 0.018]], [[0, 0, -1], [cx, y, z0 - 0.018]]]) if (H(Math.round(p[0] * 9), Math.round(p[2] * 9)) < 0.6) fineDec(id, p, n, w, w * FDEC[id][3] / FDEC[id][2], col);
+    } else if (b.c === 'shed') {                            
+      ring(b, 0.22, y1, y1 + 0.1, 'shed'); ring(b, 0.24, y1 + 0.1, y1 + 0.13, 'dark'); ring(b, 0.04, 0, 0.22, 'trim'); ring(b, 0.012, 1.1, 1.18, 'dark');
+      for (const x of [x0, x1]) for (const z of [z0, z1]) D(x - 0.05, z - 0.05, x + 0.05, z + 0.05, 0.2, y1, 'dark');
+      const door = (z) => { D(x1, z - 0.55, x1 + 0.03, z + 0.55, 0, 2.2, 'ysteel'); D(x1 + 0.03, z - 0.47, x1 + 0.045, z + 0.47, 0.04, 2.12, 'gsteel'); D(x1 + 0.045, z + 0.32, x1 + 0.09, z + 0.36, 1, 1.12, 'dark'); D(x1 + 0.045, z - 0.3, x1 + 0.05, z + 0.3, 1.45, 1.9, 'win'); }; door(-19);
+      for (const x of [-29.4, -27, -24.6]) { D(x - 0.7, z1, x + 0.7, z1 + 0.03, 1.3, 2.3, 'gsteel'); D(x - 0.64, z1 + 0.03, x - 0.03, z1 + 0.036, 1.36, 2.24, 'win'); D(x + 0.03, z1 + 0.03, x + 0.64, z1 + 0.036, 1.36, 2.24, 'win'); }
+      fineDec('SIGN', [-27, 2.88, z1], [0, 0, 1], 4.6, 0.5, '#d6d0c2'); for (let x = -30; x < -23; x += 2) fineDec('GRIME', [x, 0.6, z1], [0, 0, 1], 2, 0.8, RUSTY); for (const z of [-22, -20, -18]) fineDec('GRIME', [x1, 0.6, z], [1, 0, 0], 2, 0.8, RUSTY);
+    }
+  }
+   
+  for (let x = 12.9; x < 24; x += 1.62) { if (Math.abs(x - 18.57) < 1) continue; D(x - 0.16, -19, x + 0.16, -18.87, 1.25, 2.02, 'tire'); D(x - 0.19, -19, x + 0.19, -18.975, 1.2, 2.07, 'dark'); }
+  for (let k = 1; k <= 7; k++) { const x = 12 - 0.5 * k, y = 2.4 - 0.3 * k; D(x - 0.006, -24, x + 0.05, -21, y - 0.04, y + 0.004, 'ysteel'); }
+  D(12, -19.06, 24, -18.99, 2.36, 2.406, 'dark'); for (const x of [14, 18, 22]) fineDec('STREAK', [x, 1.35, -19], [0, 0, 1], 1.6, 1.8, SOOT);
+  const shutter = (P, c, w, y0, y1) => {    
+    P(c - w, c + w, 0, 0.05, y0, y1, 'gsteel'); for (let y = y0 + 0.12; y < y1 - 0.1; y += 0.3) P(c - w, c + w, 0.05, 0.07, y, y + 0.22, 'gsteel');
+    for (const s of [-1, 1]) P(c + s * w - 0.07, c + s * w + 0.07, 0, 0.11, y0, y1, 'ysteel'); P(c - w - 0.07, c + w + 0.07, 0, 0.2, y1, y1 + 0.24, 'gsteel'); P(c - w, c + w, 0.05, 0.09, y0, y0 + 0.08, 'dark'); };
+  const south = (c0, c1, d0, d1, h0, h1, c) => D(c0, -26 + d0, c1, -26 + d1, h0, h1, c), north = (c0, c1, d0, d1, h0, h1, c) => D(c0, 26 - d1, c1, 26 - d0, h0, h1, c);
+  shutter(south, 15.2, 1.3, 2.4, 4.6); shutter(south, 22, 1.3, 2.4, 4.6); fineDec('D02', [17.4, 3.7, -26], [0, 0, 1], 1.5, 0.42); fineDec('D03', [19.8, 3.7, -26], [0, 0, 1], 1.5, 0.42);
+  shutter(south, 0, 2.1, 0, 3.6); fineDec('D01', [3.9, 2.6, -25.98], [0, 0, 1], 1.7, 0.48); shutter(north, -12, 2.1, 0, 3.6); fineDec('D04', [-8.6, 2.6, 25.98], [0, 0, -1], 1.7, 0.48);
+   
+  for (const sg of [-1, 1]) {
+    const P = (c0, c1, d0, d1, h0, h1, c) => D(sg * (36 - d0), c0, sg * (36 - d1), c1, h0, h1, c);
+    P(-3.6, 3.6, 0, 0.1, 0, 4.1, 'gsteel'); for (let z = -3.5; z < 3.5; z += 0.28) P(z, z + 0.13, 0.1, 0.125, 0.25, 3.9, 'gsteel');
+    for (const h of [0.12, 1.95, 3.88]) P(-3.6, 3.6, 0.1, 0.15, h, h + 0.14, 'dark'); for (const z of [-3.62, -0.07, 3.48]) P(z, z + 0.14, 0.1, 0.15, 0.1, 4.05, 'dark'); P(-5.6, 5.6, 0, 0.18, 4.1, 4.24, 'dark'); P(-3.9, -3.6, 0, 0.14, 0, 4.1, 'ysteel'); P(3.6, 3.9, 0, 0.14, 0, 4.1, 'ysteel');
+    fineDec(sg < 0 ? 'G1' : 'G2', [sg * 35.87, 2.95, 0], [-sg, 0, 0], 3.2, 0.8, WORN_W); for (const z of [-2.6, 0, 2.6]) fineDec('GRIME', [sg * 35.87, 0.7, z], [-sg, 0, 0], 2.6, 0.9, RUSTY);
+  }
+   
+  fineDec('AA', [18, 1.95, 25.98], [0, 0, -1], 2.4, 2.4, WORN_Y); fineDec('BB', [18.57, 1.2, -18.995], [0, 0, 1], 1.5, 1.55, WORN_Y);
+  for (const [n, len, at] of [[[0, 0, -1], 72, (t) => [t, 25.985]], [[0, 0, 1], 72, (t) => [t, -25.985]], [[-1, 0, 0], 52, (t) => [35.985, t]], [[1, 0, 0], 52, (t) => [-35.985, t]]]) {
+    const dockWall = (t) => n[2] > 0 && t > 11.5 && t < 24.5, gate = (t) => n[0] !== 0 && Math.abs(t) < 4.4;
+    for (let t = -len / 2 + 1; t < len / 2; t += 2) { const [x, z] = at(t); if (dockWall(t) || gate(t)) continue; if (!(n[2] > 0 && Math.abs(t) < 3) && !(n[2] < 0 && (Math.abs(t + 12) < 3 || Math.abs(t - 18) < 2))) fineDec('BAND', [x, 1.62, z], n, 2, 0.26, n[2] < 0 || n[0] < 0 ? '#39605f' : '#7a4a36'); fineDec('GRIME', [x, 0.75, z], n, 2, 0.95, SOOT); }
+    for (let i = 0; i < len / 3; i++) { const t = -len / 2 + 1.5 + i * 3 + (H(i, n[0] * 3 + n[2]) - 0.5), [x, z] = at(t), r = H(i, 40 + n[0] * 5 + n[2] * 2); if (gate(t)) continue;
+      if (r < 0.5) fineDec(r < 0.25 ? 'STREAK' : 'STREAK2', [x, 3.9, z], n, 1.4 + r * 2, 2.1, r < 0.12 ? RUSTY : SOOT); else if (r > 0.8 && !dockWall(t)) fineDec(r > 0.9 ? 'CRACK' : 'CRACK2', [x, 2.7, z], n, 1.7, 1.7, SOOT); }
+  }
+   
+  const up = [0, 1, 0], clear = (x, z, r) => !BOXES.some((b) => b !== BOXES[0] && b.min[1] < 0.2 && x + r > b.min[0] && x - r < b.max[0] && z + r > b.min[2] && z - r < b.max[2]);
+  for (const [x0, z0, x1, z1] of [[-34, -1.2, -19, -0.6], [-14, -16.6, 11, -17.2], [-34, 16.4, -13, 15.6], [8, 9.6, 34, 10.6], [19, -11.6, 34, -4], [-21, -25, -13, -15.5]]) { const L = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(-(z1 - z0), x1 - x0), N = Math.round(L / 3);
+    for (const o of [-0.85, 0.85]) for (let i = 0; i < N; i++) { const t = (i + 0.5) / N, x = x0 + (x1 - x0) * t + Math.sin(a) * o, z = z0 + (z1 - z0) * t + Math.cos(a) * o; if (clear(x, z, 0.3)) fineDec('TIRE', [x, 0.0095, z], up, L / N, 0.34, SOOT, a * 57.2958); } }
+  for (let k = 0; k < 70; k++) { const x = (H(k, 1) - 0.5) * 68, z = (H(k, 2) - 0.5) * 48, r = H(k, 3), s = 1.4 + H(k, 4) * 2; if (!clear(x, z, s / 2)) continue; fineDec(r < 0.36 ? 'CRACK' : r < 0.62 ? 'CRACK2' : r < 0.82 ? 'BLOT' : 'PATCH', [x, 0.0085 + k * 0.00002, z], up, s, s * (r > 0.82 ? 0.7 : 1), SOOT, H(k, 5) * 360); }
+  for (let i = 0; i < 13; i++) { const x = -24 + i * 4; if (clear(x, 23.9, 0.5)) fineDec('N' + String.fromCharCode(97 + i % 6), [x, 0.0095, 23.75], up, 0.8, 0.8, WORN_Y, 180); }
+  for (const [x, z, r] of [[-21, 5.2, 0], [-21, -5.4, 0], [13, 4, 0], [22, 6.2, 180], [-8, -16, 0], [30, -9, 90]]) if (clear(x, z, 0.8)) fineDec('ARR', [x, 0.0095, z], up, 1.7, 1.5, WORN_W, r);
+  for (const [x0, z0, x1, z1] of [[-35.5, 8.3, -10.8, 8.3], [10.8, -5.2, 35.5, -5.2], [-9.6, -16.05, 9.2, -16.05]]) { D(x0, z0 - 0.17, x1, z0 + 0.17, 0, 0.007, 'rail'); for (let x = x0; x < x1 - 0.1; x += 1.2) fineDec('GRATE', [Math.min(x + 0.6, x1 - 0.6), 0.0095, z0], up, 1.2, 0.27, '#0a0a0a'); }
+   
+  for (const [x0, z0, x1, z1] of [[-8.9, 3.2, -4.4, 6.9], [-8.9, -0.1, -6.6, 3.2], [4.4, -6.9, 8.9, -4.6], [6.6, -4.6, 8.9, -1.6], [2.2, 4.8, 6.6, 6.9]]) { FINE.props.push({ k: 'roof', x0, z0, x1, z1, y: 4.99 }); FINE.shade.push({ min: [x0, 4.96, z0], max: [x1, 5.02, z1] }); }
+  const inner = (x, z, nx, nz) => { const P = (a0, a1, d0, d1, h0, h1, c) => (nx ? D(x + nx * d0, z + a0, x + nx * d1, z + a1, h0, h1, c) : D(x + a0, z + nz * d0, x + a1, z + nz * d1, h0, h1, c));
+    P(-0.3, 0.3, 0, 0.1, 1.15, 1.95, 'gsteel'); P(-0.26, 0.26, 0.1, 0.108, 1.19, 1.91, 'shed'); P(0.18, 0.22, 0.108, 0.125, 1.5, 1.62, 'dark'); for (const a of [-0.15, 0.1]) P(a, a + 0.04, 0.01, 0.05, 1.95, 3.9, 'rail'); P(-0.02, 0.02, 0.01, 0.05, 0, 1.15, 'rail'); };
+  inner(-7.6, 6.35, 0, -1); inner(8.35, 5.6, -1, 0); inner(3.2, -6.35, 0, 1); inner(-8.35, -5.6, 1, 0); inner(35.85, 16.4, -1, 0); inner(-35.85, -14.2, 1, 0);
 }
 
  
@@ -3171,7 +3349,21 @@ decals.count = 0; decals.frustumCulled = false; scene.add(decals);
 for (let i = 0; i < DECALS; i++) decals.setColorAt(i, new THREE.Color(1, 1, 1));
 let decalI = 0;
 const _q = new THREE.Quaternion(), _m4 = new THREE.Matrix4(), _zAxis = new V3(0, 0, 1), _s1 = new V3();
+ 
+const _so = new V3();
+function surfaceOut(p, n) {
+  const ax = Math.abs(n[0]) > 0.9 ? 0 : Math.abs(n[2]) > 0.9 ? 2 : Math.abs(n[1]) > 0.9 ? 1 : -1; if (ax < 0) return p;
+  const q = [p.x, p.y, p.z], sg = Math.sign(n[ax]), u = (ax + 1) % 3, v = (ax + 2) % 3, max = ax === 1 ? 0.03 : 0.25; let best = 0;
+  for (let pass = 0; pass < 3; pass++) {    
+    let more = false;
+    for (const b of DECOR) { if (q[u] < b.min[u] || q[u] > b.max[u] || q[v] < b.min[v] || q[v] > b.max[v]) continue;
+      const far = ((sg > 0 ? b.max[ax] : b.min[ax]) - q[ax]) * sg, near = ((sg > 0 ? b.min[ax] : b.max[ax]) - q[ax]) * sg; if (near < best + 0.012 && far > best + 1e-4 && far < max) { best = far; more = true; } }
+    if (!more) break;
+  }
+  return best ? _so.copy(p).addScaledVector(_v1.set(n[0], n[1], n[2]), best) : p;
+}
 function addDecal(p, n, scale = 1, color = null) {
+  p = surfaceOut(p, n);
   _v1.set(n[0], n[1], n[2]);
   _q.setFromUnitVectors(_zAxis, _v1);
   _q.multiply(new THREE.Quaternion().setFromAxisAngle(_zAxis, Math.random() * 6.28));
@@ -11740,7 +11932,7 @@ $('boot').hidden = true; $('menu').hidden = false; $('prep').hidden = false; PER
 bootRest().catch((e) => { console.error(e); window.__bootSay && window.__bootSay('準備戰場時出錯了：' + (e && e.message || e), true); });
 
  
-const STRIKE = { BOOT, PEOPLE, adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
+const STRIKE = { BOOT, PEOPLE, surfaceOut, addDecal, adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
   setView(yaw, pitch) { player.yaw = yaw; player.pitch = pitch; }, traceShot, rayWorld, findPath, damageBot, PART_MUL, mapMeshes, checkWinding, DECOR, ROUND, startMatch, aliveCount, setupBots, onUnitDied, spectateTarget,
   SHOOT_TOKENS, PT, DROPS, setupPoints, spawnDrop, takeDrop, pickableDrop, playerDropGun, RAGE_ARSENAL, SHOP, gaNeed, gaNeedTP, GA_LIVE, GA_BUF, GA_STEP, gaWanted, rageCycleWeapon, armsArm, recoilMul, currentSpread, BOT_GUNS, weaponDamage,
   INV, WEAPONS, GUN_ON, soonSwap, NADES, BOMB, TUT, applyHand, giveOrder, teamEcoMode, stage2Of, TACTICS, PERF, perfReport, runBench, frameStats, STATS: () => STATS, renderStats, SITES, MAPS, switchMap, menuBackdrop, MAP_ORDER, getMap: () => MAP, TEAM_SPAWN, PLAYER_SPAWNS, BOT_SPAWNS, lineClear, nearestNode, buildNav, SMOKES, buyItem, autoBuy, equip, giveWeapon, throwNade, botThrow, plantBomb, giveBomb, endRound, siteAt, useAction, objectiveGoal, botArm, nadesLive, openLayoutEdit, closeLayoutEdit, ED, applyLayout, onGyro, HOLD, T, GYRO, askGyro, joyHome, lookBy, hitDamage, wearArmor, FIRES, DROPS, spawnDrop, playerDropGun, playerDropBomb, clearNades, dropGoalFor, nearDrop, MODE, startMode, endMode, rangeResult, zoneCount, dmRanking, inZone,

@@ -1,6 +1,6 @@
 
 
-const CACHE = 'strike-20261225171031';
+const CACHE = 'strike-20261225194628';
 const CORE = ['./', 'index.html', 'three.module.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 const VER = {"arms": "155f207f", "ashotgun_fp": "d8873841", "ashotgun_tp": "efc39fff", "assault_fp": "6ce53534", "assault_tp": "f3027e6a", "bullpup_fp": "6dd45565", "bullpup_tp": "9a74c30e", "carbine_fp": "2c6372a8", "carbine_tp": "9d889596", "csmg_fp": "b81fd3ac", "csmg_tp": "ce196319", "dmr_fp": "17fe9451", "dmr_tp": "367ed1cd", "hpistol_fp": "cc53ab95", "hpistol_tp": "669ad727", "lmg_fp": "82f0b68e", "lmg_tp": "ad845f63", "pistol_fp": "5ec6f3a8", "pistol_tp": "b0ec1119", "rifle_fp": "a94381a7", "rifle_tp": "de1ccc65", "shotgun_fp": "74d65d19", "shotgun_tp": "ee8cf05a", "smg_fp": "92139c84", "smg_tp": "1c738fcf", "sniper_fp": "6b90fa30", "sniper_tp": "3f64f709"}, gun = (k) => `assets/guns/${k}.glb?v=${VER[k]}`;    
 const SND = {"heavy": "bbf6c15b", "rifle": "3eef17cb", "shotgun": "2494ce60"}, snd = Object.keys(SND).map((k) => `assets/snd/${k}.mp3?v=${SND[k]}`);    
