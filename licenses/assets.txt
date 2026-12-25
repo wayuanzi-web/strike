@@ -2,7 +2,7 @@
 每個公開的檔案都列在這裡（test/legal.py 會核對）。「原創」＝本專案自己用程式建模、繪製或撰寫。
 
 【程式】
-index.html                    原創；內嵌的人物資料見下方【人物】
+index.html                    原創
 sw.js                         原創
 manifest.webmanifest          原創
 three.module.min.js           three.js r160，MIT，全文 licenses/three.txt，https://threejs.org
@@ -50,9 +50,8 @@ assets/guns/sniper_fp.glb、assets/guns/sniper_tp.glb
 
 【人物】臉形由變形目標調出來，不是照任何真人製作
 assets/guns/arms.glb          手的形狀來自 MakeHuman（CC0），手套、袖子與貼圖原創
-index.html 內嵌的身體與臉     MakeHuman 人體資料與變形目標（CC0）
-index.html 內嵌的皮膚、眼睛、眉毛貼圖
-                              MakeHuman 內建素材與社群素材包 skins02、cheek01、nose01（CC0）；
+assets/people/people.json     身體與臉：MakeHuman 人體資料與變形目標（CC0）；
+                              皮膚、眼睛、眉毛貼圖：MakeHuman 內建素材與社群素材包 skins02、cheek01、nose01（CC0）；
                               皮膚作者 jartur69、mindfront、onlytheghosts、toigo
 制服、裝備、迷彩、旗幟        原創，不是任何國家或單位的標誌
 http://www.makehumancommunity.org
