@@ -21,7 +21,16 @@ https://opengameart.org/content/the-free-firearm-sound-library
 assets/snd/rifle.mp3
 assets/snd/heavy.mp3
 assets/snd/shotgun.mp3
+assets/snd/pistol.mp3
+assets/snd/smg.mp3
+assets/snd/hpistol.mp3
+assets/snd/sniper.mp3
+assets/snd/music/menu.mp3      原創作曲，程式合成，沒有取樣
+assets/snd/music/sting.mp3     同上
 其他聲音                      原創（遊戲裡即時合成）
+
+【選單】
+assets/ui/maps.webp           原創（遊戲畫面截圖）
 
 【場景材質】整理自 Poly Haven 的掃描材質，CC0，https://polyhaven.com
 assets/env/brick.webp           red_brick

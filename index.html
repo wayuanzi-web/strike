@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="modulepreload" href="./three.module.min.js"><link rel="preload" href="assets/fonts/title900.woff2?v=80ae215b" as="font" type="font/woff2" crossorigin><meta name="theme-color" content="#0e141d"><meta name="description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="破曉突擊"><meta property="og:type" content="website"><meta property="og:title" content="破曉突擊"><meta property="og:description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><meta property="og:url" content="https://wayuanzi-web.github.io/strike/"><meta name="twitter:card" content="summary"><title>破曉突擊</title>
-<style>@font-face{font-family:'Saira Condensed';font-weight:600 700;font-display:swap;src:url(assets/fonts/num600.woff2?v=be8748fb) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:800 900;font-display:swap;src:url(assets/fonts/num800.woff2?v=6c288439) format('woff2')}@font-face{font-family:'DS Title';font-weight:900;font-display:swap;src:url(assets/fonts/title900.woff2?v=80ae215b) format('woff2')}</style>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="modulepreload" href="./three.module.min.js"><link rel="preload" href="assets/fonts/title900.woff2?v=1f7068f4" as="font" type="font/woff2" crossorigin><meta name="theme-color" content="#0e141d"><meta name="description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="破曉突擊"><meta property="og:type" content="website"><meta property="og:title" content="破曉突擊"><meta property="og:description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><meta property="og:url" content="https://wayuanzi-web.github.io/strike/"><meta name="twitter:card" content="summary"><title>破曉突擊</title>
+<style>@font-face{font-family:'Saira Condensed';font-weight:600 700;font-display:swap;src:url(assets/fonts/num600.woff2?v=be8748fb) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:800 900;font-display:swap;src:url(assets/fonts/num800.woff2?v=6c288439) format('woff2')}@font-face{font-family:'DS Title';font-weight:900;font-display:swap;src:url(assets/fonts/title900.woff2?v=1f7068f4) format('woff2')}</style>
 <style>
 
 :root {
@@ -125,8 +125,23 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--dawn); outl
   padding: calc(var(--st) + 12px) max(16px, var(--sr)) calc(var(--sb) + 12px) max(16px, var(--sl)); overflow-y: auto; touch-action: pan-y; }
 .card { width: min(100%, 680px); background: linear-gradient(180deg, rgba(26,34,46,.96), rgba(16,22,31,.96)); border: 1px solid var(--line); border-radius: 10px;
   padding: calc(var(--u) * 4) calc(var(--u) * 5); display: grid; gap: calc(var(--u) * 3); }
-#menu { background: linear-gradient(180deg, rgba(8,12,18,.35), rgba(8,12,18,.82) 70%); backdrop-filter: none; -webkit-backdrop-filter: none; }
-.brand { display: grid; gap: calc(var(--u) * 1); }
+
+#menu { background: linear-gradient(90deg, rgba(8,12,18,.9) 0, rgba(8,12,18,.62) 32%, rgba(8,12,18,0) 45%, rgba(8,12,18,0) 60%, rgba(8,12,18,.62) 72%, rgba(8,12,18,.9)), linear-gradient(180deg, rgba(8,12,18,.6) 0, rgba(8,12,18,0) 24%, rgba(8,12,18,0) 76%, rgba(8,12,18,.8)); backdrop-filter: none; -webkit-backdrop-filter: none; padding-top: calc(var(--st) + 10px); padding-bottom: calc(var(--sb) + 8px); }
+.mm { width: 100%; height: 100%; max-width: 1240px; max-height: 700px; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(236px, 35%) minmax(0, 1fr) minmax(224px, 32%); gap: 8px 14px; }
+.mm-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; } .mm-top .brand { display: flex; align-items: baseline; gap: 10px; } .mm-top .brand h1 { font-size: clamp(26px, calc(var(--u) * 9), 50px); white-space: nowrap; }
+.mm-top .brand .tag { font-size: clamp(11px, calc(var(--u) * 2.8), 16px); white-space: nowrap; } .mm-top nav { display: flex; gap: 6px; } .mm-top nav .btn { padding: 0 clamp(9px, calc(var(--u) * 2.8), 18px); background: rgba(14,20,29,.7); white-space: nowrap; }
+.mm-lv { margin-left: auto; min-height: 44px; display: grid; grid-template-columns: auto minmax(56px, 90px); align-items: center; gap: 0 8px; padding: 0 8px; text-align: left; border-radius: 6px; touch-action: manipulation; background: rgba(10,14,18,.5); } .mm-lv b { font-family: var(--f-num); color: var(--dawn-lt); font-size: 15px; white-space: nowrap; } .mm-lv small { grid-column: 1 / -1; color: #dfe4e8; font-size: 11px; white-space: nowrap; }
+.mm-l { grid-column: 1; align-self: end; display: grid; gap: 8px; } .mm-r { grid-column: 3; align-self: end; display: grid; gap: 7px; } .mm-b { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 6px; }
+.mm-b .rate { font-size: 11px; line-height: 1.35; } .mm-b .rate b { font-size: 15px; padding: 4px 6px; } .mm-b .cprt { margin: 0; text-align: right; line-height: 1.35; flex: none; }
+.mb { display: grid; gap: 2px; align-content: center; justify-items: start; text-align: left; line-height: 1.2; } .mb b { font-family: var(--f-title); font-weight: 900; font-size: clamp(16px, calc(var(--u) * 4.6), 24px); letter-spacing: .04em; } .mb small { font-weight: 500; font-size: clamp(11px, calc(var(--u) * 2.8), 14px); opacity: .85; }
+.mb.big { min-height: clamp(58px, calc(var(--u) * 19), 96px); } .mb.big b { font-size: clamp(24px, calc(var(--u) * 7.6), 38px); } .mm-l .btn:not(.go):not(.rank):not(.rage) { background: rgba(14,20,29,.72); }
+.mm-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .mm-2 .mb { padding: 6px 12px; min-height: 50px; } .mm-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .mm-3 .btn { padding: 0 4px; white-space: nowrap; font-size: clamp(13px, calc(var(--u) * 3.4), 17px); }
+.mm-notes > * { display: none; } .mm-notes > :not([hidden]) { display: flex; } .mm-notes > :not([hidden]) ~ * { display: none; } .mm-notes .install, .mm-notes .mnote { font-size: clamp(11px, calc(var(--u) * 2.9), 14px); line-height: 1.4; } .mm-notes .install { flex-wrap: nowrap; gap: 8px; } .mm-notes .btn { padding: 0 10px; white-space: nowrap; flex: none; } .mm-notes .rsm .btn { white-space: normal; max-width: 5em; padding: 0 8px; line-height: 1.2; font-size: clamp(12px, calc(var(--u) * 3.2), 15px); }
+#menu .maps { grid-template-columns: repeat(6, 1fr); gap: 6px; } #menu .maps button { grid-column: span 2; min-height: 48px; align-content: end; padding: 5px 7px; background: rgba(14,20,29,.8) center / cover; position: relative; overflow: hidden; } #menu .maps button:first-child, #menu .maps button:nth-child(2) { grid-column: span 3; min-height: clamp(52px, calc(var(--u) * 17), 90px); }
+#menu .maps button::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,12,18,.05) 20%, rgba(8,12,18,.82)); } #menu .maps b { position: relative; font-size: clamp(12px, calc(var(--u) * 3.4), 16px); white-space: nowrap; text-shadow: 0 1px 3px #000; } #menu .maps small { display: none; }
+#menu .maps button[aria-checked="true"] { outline: 2px solid var(--dawn); outline-offset: -1px; } #menu .mdiff { gap: 8px; font-size: 13px; } #menu .seg { flex-wrap: nowrap; } #menu .seg button { font-size: clamp(12px, calc(var(--u) * 3), 16px); min-height: 40px; background-color: rgba(14,20,29,.72); } #menu .seg button[aria-pressed="true"] { background-color: var(--dawn); }
+@media (max-height: 372px) { .mm-l:has(#rsmBox:not([hidden])) .mb { min-height: 44px; padding-top: 4px; padding-bottom: 4px; } .mm-l:has(#rsmBox:not([hidden])) .mb small { display: none; } .mm-l:has(#rsmBox:not([hidden])), .mm-l:has(#rsmBox:not([hidden])) .mm-2 { gap: 6px; } }
+#modes, #help { z-index: 2; } .mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; } .mgrid .mb { min-height: 60px; }
 .brand h1 { margin: 0; font-family: var(--f-title); font-weight: 900; font-size: calc(var(--u) * 13); line-height: 1; letter-spacing: .12em; text-wrap: balance;
   background: linear-gradient(180deg, #fff3dc 10%, var(--dawn) 60%, #e0703a); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .brand p { margin: 0; color: var(--mute); font-size: calc(var(--u) * 3.2); letter-spacing: .06em; }
@@ -168,11 +183,13 @@ h2 { margin: 0; font-family: var(--f-title); font-size: calc(var(--u) * 5); lett
 .set .sh { grid-column: 1 / -1; color: var(--mute); font-size: max(11px, calc(var(--u) * 2.4)); margin-top: -4px; line-height: 1.4; }
 .seg button { white-space: nowrap; padding: 0 6px; }
 #gyroRow { display: grid; gap: inherit; }
-#dead h2 { color: var(--hurt); font-size: calc(var(--u) * 9); text-align: center; }
-#dead p { margin: 0; text-align: center; color: var(--mute); font-size: calc(var(--u) * 3.4); }
-#dead .card { width: auto; justify-items: center; }
+#dead h2 { color: var(--hurt); font-family: var(--f-title); font-size: calc(var(--u) * 7); line-height: 1; }
+#dead p { margin: 0; font-size: max(12px, calc(var(--u) * 3.3)); } #dead #deadT { color: var(--mute); }
+#dead .card { width: auto; max-width: min(100%, calc(var(--u) * 112)); padding: calc(var(--u) * 2.4) calc(var(--u) * 3); gap: calc(var(--u) * 1.4); border-left: 3px solid var(--hurt); }
+#deadRep { display: grid; gap: 4px; font-size: max(12px, calc(var(--u) * 3)); } #deadRep > div { display: grid; grid-template-columns: 3.2em calc(var(--u) * 14) auto 6em; gap: 0 8px; align-items: center; color: var(--mute); white-space: nowrap; } #deadRep .k { color: var(--bone); }
+#deadRep b { color: var(--enemy); font-weight: 700; } #deadRep i { height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; } #deadRep u { display: block; height: 100%; background: var(--hurt); } #deadRep em { font-style: normal; text-align: right; color: var(--ally); }
 #pause { z-index: 8; }
-#dead { background: linear-gradient(180deg, rgba(40,6,4,0) 40%, rgba(40,6,4,.55)); align-items: end; padding-bottom: calc(var(--sb) + var(--u) * 6); pointer-events: none; }
+#dead { z-index: 6; backdrop-filter: none; -webkit-backdrop-filter: none; background: linear-gradient(180deg, rgba(40,6,4,0) 40%, rgba(40,6,4,.4)); align-items: end; justify-items: start; padding-bottom: calc(var(--sb) + var(--u) * 6); pointer-events: none; }
 body.match #dead { background: none; }
 
 
@@ -204,7 +221,7 @@ body.match #dead { background: none; }
 #board tr.dead td { opacity: .45; } #board .gap td { border: 0; height: 6px; }
 #spec { position: absolute; left: 50%; bottom: calc(var(--sb) + var(--u) * 13); transform: translateX(-50%); background: var(--panel); padding: calc(var(--u) * 1) calc(var(--u) * 3);
   border-radius: 4px; font-size: max(12px, calc(var(--u) * 3)); white-space: nowrap; }
-#spec b { color: var(--ally); }
+#spec b { color: var(--ally); } body.specOn #spec { left: 66%; bottom: calc(var(--sb) + var(--u) * 3); }
 #over .card { justify-items: center; text-align: center; width: min(100%, 520px); }
 #overT { margin: 0; font-family: var(--f-title); font-size: calc(var(--u) * 12); letter-spacing: .15em; } #overT.win { color: var(--ally); } #overT.lose { color: var(--enemy); }
 #overS { font-family: var(--f-num); font-weight: 800; font-size: calc(var(--u) * 9); line-height: 1; }
@@ -467,19 +484,46 @@ body.lefty #feed { right: auto; left: calc(var(--sl) + var(--u) * 3); top: calc(
   <button id="bPause" aria-label="暫停與設定" hidden><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
 
   <div id="menu" class="ov" hidden>
-    <div class="card">
-      <div class="brand"><span class="tag">Dawn Strike</span><h1>破曉突擊</h1><p>炸彈模式：攻方裝炸彈、守方拆彈，回合之間用賺來的錢買槍。</p></div>
-      <p class="rate" id="rateNote"><b>15+</b><span>建議 15 歲以上・情節：暴力（作者自評，尚未完成分級登錄）<br>請注意遊戲時間、避免沉迷；遊戲情節為虛構，請勿模仿。</span></p>
-      <p class="mnote hint" id="firstHint" hidden>第一次玩？先試「新手教學」（約 3 分鐘）。</p>
-      <div class="install rsm" id="rsmBox" hidden><span id="rsmT"></span><button class="btn go" id="rsmGo">接續上一場</button><button class="btn" id="rsmX">放棄</button></div>
-      <div class="row"><button class="btn go" id="bMatch">對戰 5v5</button><button class="btn rank" id="bRanked">段位賽</button><button class="btn" id="bStart">練習</button><button class="btn" id="bTut">新手教學</button><button class="btn" id="bStats">戰績</button><button class="btn" id="bSet1">設定</button></div>
-      <div class="row modes"><small>更多模式</small><button class="btn rage" id="bRage">狂暴模式</button><button class="btn" id="bWing">2 對 2</button><button class="btn" id="bArms">軍備競賽</button><button class="btn" id="bDM">個人死鬥</button><button class="btn" id="bKoth">搶點 4v4</button><button class="btn" id="bRange">練槍場</button><button class="btn" id="bDuel">好友 1 對 1</button></div>
-      <div class="maps" id="mapSel" role="radiogroup" aria-label="地圖"></div>
-      <div class="opt mdiff"><span>難度</span><div class="seg" data-k="difficulty"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button></div></div>
-      <div class="opt mdiff"><span>微調</span><div class="seg" data-k="autoDiff"><button data-v="1">自動微調</button><button data-v="0">固定不變</button></div></div>
-      <div class="mlv"><b id="mLv">1 級</b><span class="pb"><i id="mXp"></i></span><small id="mDaily"></small><button class="btn" id="bProg">成長・成就・外觀</button><button class="btn" id="bArmory">軍械庫</button></div>
-      <div class="install" id="installBox" hidden><span id="installT"></span><button class="btn" id="bInstall" hidden>安裝到主畫面</button></div>
-      <div class="install" id="bakBox" hidden><span id="bakT"></span><button class="btn" id="bakGo">備份</button><button class="btn" id="bakX">晚點</button></div>
+    <div class="mm">
+      <header class="mm-top">
+        <div class="brand"><h1>破曉突擊</h1><span class="tag">Dawn Strike</span></div>
+        <button class="mm-lv" id="bProg" aria-label="成長、成就、外觀"><b id="mLv">1 級</b><span class="pb"><i id="mXp"></i></span><small id="mDaily"></small></button>
+        <nav><button class="btn" id="bArmory">軍械庫</button><button class="btn" id="bStats">戰績</button><button class="btn" id="bHelp">玩法</button><button class="btn" id="bSet1">設定</button></nav>
+      </header>
+      <section class="mm-l">
+        <div class="mm-notes">
+          <div class="install rsm" id="rsmBox" hidden><span id="rsmT"></span><button class="btn go" id="rsmGo" aria-label="接續上一場">接續</button><button class="btn" id="rsmX">放棄</button></div>
+          <p class="mnote hint" id="firstHint" hidden>第一次玩？先試「新手教學」（約 3 分鐘）。</p>
+          <div class="install" id="bakBox" hidden><span id="bakT"></span><button class="btn" id="bakGo">備份</button><button class="btn" id="bakX">晚點</button></div>
+          <div class="install" id="installBox" hidden><span id="installT"></span><button class="btn" id="bInstall" hidden>安裝到主畫面</button></div>
+        </div>
+        <button class="btn mb big go" id="bMatch"><b>對戰 5v5</b><small>裝炸彈、拆炸彈・先贏 7 回合</small></button>
+        <div class="mm-2"><button class="btn mb rank" id="bRanked"><b>段位賽</b><small>贏了升段位</small></button><button class="btn mb rage" id="bRage"><b>狂暴模式</b><small>一波一波撐下去</small></button></div>
+        <div class="mm-3"><button class="btn" id="bTut">新手教學</button><button class="btn" id="bStart">練習</button><button class="btn" id="bMore">更多模式</button></div>
+      </section>
+      <section class="mm-r">
+        <div class="maps" id="mapSel" role="radiogroup" aria-label="地圖"></div>
+        <div class="opt mdiff"><span>難度</span><div class="seg" data-k="difficulty"><button data-v="easy">簡單</button><button data-v="normal">普通</button><button data-v="hard">困難</button></div></div>
+        <div class="opt mdiff"><span>微調</span><div class="seg" data-k="autoDiff"><button data-v="1">自動微調</button><button data-v="0">固定不變</button></div></div>
+      </section>
+      <footer class="mm-b">
+        <p class="rate" id="rateNote"><b>15+</b><span>建議 15 歲以上・情節：暴力（作者自評，尚未完成分級登錄）<br>請注意遊戲時間、避免沉迷；遊戲情節為虛構，請勿模仿。</span></p>
+        <p class="cprt">© 2026 保留所有權利<br><a href="licenses/assets.txt" target="_blank" rel="noopener">素材名冊</a></p>
+      </footer>
+    </div>
+    <div id="modes" class="ov" hidden><div class="card">
+      <div class="row" style="justify-content:space-between"><h2>更多模式</h2><button class="btn go" id="modesX">關閉</button></div>
+      <div class="mgrid">
+        <button class="btn mb" id="bWing"><b>2 對 2</b><small>一個隊友、只有一個包點</small></button>
+        <button class="btn mb" id="bArms"><b>軍備競賽</b><small>每擊倒一人就換下一把槍</small></button>
+        <button class="btn mb" id="bDM"><b>個人死鬥</b><small>沒有隊友，每個人都是敵人</small></button>
+        <button class="btn mb" id="bKoth"><b>搶點 4v4</b><small>站在點裡得分，陣亡會重生</small></button>
+        <button class="btn mb" id="bRange"><b>練槍場</b><small>打靶，量反應和命中率</small></button>
+        <button class="btn mb" id="bDuel"><b>好友 1 對 1</b><small>實驗功能：傳代碼連線</small></button>
+      </div>
+    </div></div>
+    <div id="help" class="ov" hidden><div class="card">
+      <div class="row" style="justify-content:space-between"><h2>玩法</h2><button class="btn go" id="helpX">關閉</button></div>
       <ul class="help help-t">
         <li><b>左半邊</b>按住拖：移動，推到底是跑</li>
         <li><b>右半邊</b>拖曳：轉視角</li>
@@ -495,8 +539,7 @@ body.lefty #feed { right: auto; left: calc(var(--sl) + var(--u) * 3); top: calc(
         <li><b>Z</b>指令輪盤　<b>5–9</b>跟我／A 點／B 點／守這裡／自由行動</li>
       </ul>
       <p class="mnote">對戰：你和 4 個隊友（青隊）對上 5 個敵人（赤隊）。攻方把炸彈裝在 A 或 B 點，守方阻止或拆掉；一條命一回合，第 6 回合後換邊，先贏 7 回合獲勝。練習：4 個敵人，陣亡馬上重生，所有武器免費試。</p>
-      <p class="cprt">© 2026 保留所有權利・<a href="licenses/assets.txt" target="_blank" rel="noopener">素材名冊</a></p>
-    </div>
+    </div></div>
   </div>
 
   <div id="pause" class="ov" hidden>
@@ -525,7 +568,10 @@ body.lefty #feed { right: auto; left: calc(var(--sl) + var(--u) * 3); top: calc(
         <h3 class="sg">畫面與聲音</h3>
         <div class="opt"><span>敵我配色</span><div class="seg" data-k="palette"><button data-v="default">預設（青／橘）</button><button data-v="cb">色盲友善（藍／黃）</button><button data-v="hc">高對比</button></div><small class="sh">改敵我顏色，色盲或看不清楚時用</small></div>
         <div class="opt"><span>音效</span><div class="seg" data-k="sound"><button data-v="1">開</button><button data-v="0">關</button></div><small class="sh">iPhone 側邊靜音開關打開時不會有聲音</small></div>
-        <div class="opt"><span>槍聲</span><div class="seg" data-k="gunSnd"><button data-v="real">新（真槍錄音）</button><button data-v="synth">舊（電腦合成）</button></div><small class="sh">步槍和霰彈槍才有新錄音，其他槍還是合成的</small></div>
+        <label for="sVolAll"><span>總音量</span><input type="range" id="sVolAll" min="0" max="100" step="5"><output id="oVolAll"></output></label>
+        <label for="sVolMus"><span>音樂</span><input type="range" id="sVolMus" min="0" max="100" step="5"><output id="oVolMus"></output><small class="sh">選單音樂和回合的短樂句；拉到 0 就不放</small></label>
+        <label for="sVolAmb"><span>環境音</span><input type="range" id="sVolAmb" min="0" max="100" step="5"><output id="oVolAmb"></output><small class="sh">風聲、海鷗、遠處的船笛</small></label>
+        <div class="opt"><span>槍聲</span><div class="seg" data-k="gunSnd"><button data-v="real">新（真槍錄音）</button><button data-v="synth">舊（電腦合成）</button></div><small class="sh">13 把槍都有真槍錄音（分成七組）</small></div>
         <div class="opt"><span>聲音方向提示</span><div class="seg" data-k="soundViz"><button data-v="1">開</button><button data-v="0">關</button></div><small class="sh">畫面邊緣顯示槍聲、腳步從哪個方向來</small></div>
         <div class="opt"><span>立體方向音效</span><div class="seg" data-k="hrtf"><button data-v="1">開</button><button data-v="0">關</button></div><small class="sh">分得出聲音從前、後、上、下來（戴耳機最明顯）；比較舊的手機覺得卡可以關</small></div>
         <div class="opt"><span>音效字幕</span><div class="seg" data-k="captions"><button data-v="1">開</button><button data-v="0">關</button></div><small class="sh">畫面下方用文字寫出重要的聲音</small></div>
@@ -585,7 +631,7 @@ body.lefty #feed { right: auto; left: calc(var(--sl) + var(--u) * 3); top: calc(
     <div class="row"><button class="btn go" id="glReload">重新載入</button></div></div></div>
   <div id="stats" class="ov" hidden><div class="card"><div class="row" style="justify-content:space-between"><h2>戰績</h2><div class="row"><button class="btn" id="statClear">清除戰績</button><button class="btn go" id="statX">好了</button></div></div>
     <div id="statBody"></div><p class="mnote">戰績只存在這台裝置的瀏覽器裡。</p></div></div>
-  <div id="dead" class="ov" hidden><div class="card"><h2>陣亡</h2><p id="deadBy"></p><p id="deadRep"></p><p id="deadT"></p></div></div>
+  <div id="dead" class="ov" hidden><div class="card"><h2>陣亡</h2><p id="deadBy"></p><div id="deadRep"></div><p id="deadT"></p></div></div>
   <div id="rotate" hidden><svg viewBox="0 0 48 48"><rect x="15" y="5" width="18" height="38" rx="3"/><path d="M21 38h6"/></svg><p>請把手機轉成橫向</p><small>破曉突擊只支援橫向畫面</small></div>
   <div id="duel" class="ov" hidden><div class="card"><div class="row" style="justify-content:space-between"><h2>好友 1 對 1</h2><button class="btn" id="duelX">關閉</button></div>
     <p class="mnote">兩支手機直接連線，不用帳號。一個人按「建立房間」把邀請碼傳給朋友；朋友貼上按「加入／連線」，再把回覆碼傳回來；開房的人貼上回覆碼按「加入／連線」。用開房的人選的地圖，先到 10 殺。</p>
@@ -676,7 +722,7 @@ function angDiff(a, b) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; wh
 const numFontThen = (fn) => { const F = document.fonts, q = '800 40px "Saira Condensed"'; if (!F || !F.load || F.check(q)) return; F.load(q, 'AB 0123').then((L) => { if (L.length) fn(); }).catch(() => {   }); };
  
 const DEFAULTS = { rageGod: false, rageUp: true, sens: 1.0, adsSens: 0.6, autoFire: true, aimAssist: true, followRecoil: true, difficulty: 'normal', autoDiff: true, chat: true, outline: true, quality: 'auto', sound: true, gunSnd: 'real', mapLook: 'fine', showFps: false, blood: false, map: 'dawn', lefty: false, btnScale: '1', vibrate: true,
-  adsMode: 'toggle', crouchMode: 'toggle', curve: 'linear', joyMode: 'float', runLock: true, gyro: 'off', gyroSens: 1.0, gyroInv: false, killcam: true, soundViz: false, captions: false, hrtf: true, palette: 'default', nick: '', lbOn: false, lbId: '', lbUrl: '', layout: null };
+  adsMode: 'toggle', crouchMode: 'toggle', curve: 'linear', joyMode: 'float', runLock: true, gyro: 'off', gyroSens: 1.0, gyroInv: false, volAll: 1, volMus: 0.5, volAmb: 1, killcam: true, soundViz: false, captions: false, hrtf: true, palette: 'default', nick: '', lbOn: false, lbId: '', lbUrl: '', layout: null };
  
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const BAD_KEY = /^(__proto__|constructor|prototype)$/;
@@ -722,7 +768,7 @@ const S = Object.assign({}, DEFAULTS);
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) {   } }
 function saveSettings() { saveWrite('strike.settings', S); }
  
-const BUILD = '20261225-1946';    
+const BUILD = '20261226-0327';    
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
  
 
@@ -3680,10 +3726,10 @@ function updateAmbience(dt) {
   const on = S.sound && !document.hidden;
   AMB.lfoT += dt;
   const k = MAP.theme.amb, base = k === 'rail' ? 0.05 : k === 'town' ? 0.025 : k === 'night' ? 0.028 : 0.04;
-  const target = on ? base * (0.7 + 0.3 * Math.sin(AMB.lfoT * 0.35) + 0.15 * Math.sin(AMB.lfoT * 1.3)) : 0;
+  const target = on ? vol01(S.volAmb, 1) * base * (0.7 + 0.3 * Math.sin(AMB.lfoT * 0.35) + 0.15 * Math.sin(AMB.lfoT * 1.3)) : 0;
   AMB.gain.gain.value += (target - AMB.gain.gain.value) * Math.min(1, dt * 2);
   AMB.filter.frequency.value = k === 'town' ? 700 : k === 'rail' ? 320 : k === 'night' ? 300 : 450;
-  if (!on || (AMB.nextT -= dt) > 0) return;
+  if (!on || (AMB.nextT -= dt) > 0 || vol01(S.volAmb, 1) < 0.05) return;
   AMB.nextT = rand(6, 16);
   const pan = rand(-0.7, 0.7), r = Math.random();
   if (k === 'night') {
@@ -3788,16 +3834,18 @@ function bulletWhiz(o, end, shooterTeam) {
 
 
 
-const SND_SLOT = 1.25, SND_VER = {"heavy": "bbf6c15b", "rifle": "3eef17cb", "shotgun": "2494ce60"}, SHOT = { set: {}, i: 0, asked: false };
+const SND_SLOT = 1.25, SND_VER = {"heavy": "bbf6c15b", "hpistol": "29c5c7ed", "pistol": "7d1f5d08", "rifle": "3eef17cb", "shotgun": "2494ce60", "smg": "67b4aafd", "sniper": "f7b1c444"}, SHOT = { set: {}, i: 0, asked: false };
  
 const SHOT_OF = {
   rifle: ['rifle', 1, 1], carbine: ['rifle', 1.08, 0.9], bullpup: ['rifle', 0.97, 0.94], dmr: ['rifle', 0.88, 1.12], lmg: ['rifle', 0.92, 0.98], assault: ['heavy', 1, 1.04],
   shotgun: ['shotgun', 0.97, 1.02], ashotgun: ['shotgun', 1.09, 0.92],
+  pistol: ['pistol', 1, 0.86], smg: ['smg', 1.02, 0.84], csmg: ['smg', 1.12, 0.78], sniper: ['sniper', 1, 1.06], hpistol: ['hpistol', 1, 0.98],
 };
 function shotLoad() {
   if (SHOT.asked || typeof SND_VER !== 'object') return; SHOT.asked = true;
-  for (const k of Object.keys(SND_VER)) fetch(`assets/snd/${k}.mp3?v=${SND_VER[k]}`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+  const one = (k) => fetch(`assets/snd/${k}.mp3?v=${SND_VER[k]}`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
     .then((b) => new Promise((ok, no) => { const p = AC.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); })).then((buf) => { SHOT.set[k] = shotCut(buf); }).catch(() => {   });
+  one('pistol'); setTimeout(() => Object.keys(SND_VER).filter((k) => k !== 'pistol').forEach(one), window.__STRIKE_TEST ? 0 : 1800);
 }
 function shotCut(buf) {
   const d = buf.getChannelData(0), sr = buf.sampleRate, slot = Math.round(SND_SLOT * sr), out = [];
@@ -3819,6 +3867,35 @@ function shotSample(kind, vol, o) {
   return true;
 }
 const SHOT_VOL = 0.9;
+
+
+
+const MUS_VER = {"menu": "b1dc60ab", "sting": "5e0f4fd9"}, MUS = { buf: {}, asked: {}, gain: null, node: null, on: false, t: 0 }, MUS_LOOP = 16 * 4 * 60 / 84, MUS_PAD = 0.05, STING = { start: 0, win: 1, lose: 2, plant: 3 };
+const vol01 = (v, d) => (Number.isFinite(+v) ? clamp(+v, 0, 1) : d);
+function musicLoad(k) {
+  if (!AC || MUS.asked[k] || typeof MUS_VER !== 'object' || !MUS_VER[k]) return; MUS.asked[k] = true;
+  fetch(`assets/snd/music/${k}.mp3?v=${MUS_VER[k]}`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))))
+    .then((b) => new Promise((ok, no) => { const p = AC.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); })).then((b) => { MUS.buf[k] = b; }).catch(() => { MUS.asked[k] = false; MUS.t = -20; });    
+}
+function musicBus() { if (!MUS.gain) { MUS.gain = AC.createGain(); MUS.gain.gain.value = 0; MUS.gain.connect(master); } return MUS.gain; }
+function applyVolume() { if (master) master.gain.setTargetAtTime(0.7 * vol01(S.volAll, 1), AC.currentTime, 0.03); }
+function musicUpdate(dt) {
+  if (!AC) return; if (!MUS.gain) { musicBus(); applyVolume(); }
+  const want = S.sound && vol01(S.volMus, 0.5) > 0 && !document.hidden, menu = want && game.state === 'menu';
+  MUS.t += dt; if (menu && MUS.t > 0.6) musicLoad('menu'); if (want && game.state === 'play' && game.mode === 'match') musicLoad('sting'); if (game.state !== 'menu' && MUS.t > 0) MUS.t = 0;
+  if (menu && !MUS.node && MUS.buf.menu) {
+    const s = AC.createBufferSource(); s.buffer = MUS.buf.menu; s.loop = true; s.loopStart = MUS_PAD; s.loopEnd = MUS_PAD + MUS_LOOP; s.connect(musicBus()); s.start(0, MUS_PAD); MUS.node = s; MUS.on = true; MUS.gain.gain.cancelScheduledValues(AC.currentTime); MUS.gain.gain.setValueAtTime(0, AC.currentTime);
+  }
+  if (MUS.node) {
+    const v = menu ? 0.62 * vol01(S.volMus, 0.5) : 0; MUS.gain.gain.setTargetAtTime(v, AC.currentTime, menu ? 0.5 : 0.35); if (menu) MUS.off = 0; else if (!MUS.off) MUS.off = performance.now();
+    if (MUS.off && performance.now() - MUS.off > 2000) { try { MUS.node.stop(); } catch (e) {   } MUS.node.disconnect(); MUS.node = null; MUS.on = false; MUS.off = 0; }
+  }
+}
+ 
+function sting(k) {
+  if (window.__sfxLog) window.__sfxLog.push('sting:' + k); const v = vol01(S.volMus, 0.5); if (!AC || !S.sound || !v || !MUS.buf.sting || game.tune.noFx) return false;
+  const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = MUS.buf.sting; g.gain.value = 0.8 * v; s.connect(g); g.connect(master); s.start(0, STING[k] * 6 + MUS_PAD, 5.9); return true;
+}
 
  
  
@@ -3940,7 +4017,7 @@ const player = {
   kills: 0, deaths: 0, heads: 0, respawnT: 0, killer: '', hurtT: 0,
   tag: 1,                       
   punchP: 0, punchPV: 0, punchY: 0, punchYV: 0,    
-  dealt: 0, dealtHits: 0, taken: {},               
+  dealt: 0, dealtHits: 0, taken: {}, gave: {}, hp0: 100,               
 };
 function eyePos(out) { const p = player.body.pos; return out.set(p.x, p.y + player.eye, p.z); }
 function spawnPlayer(fixed, keep) {
@@ -3958,7 +4035,7 @@ function spawnPlayer(fixed, keep) {
   const b = player.body; b.pos.set(best[0], 0, best[1]); b.vel.set(0, 0, 0); b.h = STAND_H; b.onGround = true;
   player.yaw = -Math.PI / 2; player.pitch = 0; player.hp = 100; player.alive = true; player.crouch = false; player.eye = 1.62;
   player.ads = false; player.adsT = 0; INPUT.crouch = false; player.tag = 1; player.punchP = player.punchY = player.punchPV = player.punchYV = 0;
-  player.dealt = 0; player.dealtHits = 0; player.taken = {}; player.spawnT = 1.5; player.deadT = 0;    
+  player.dealt = 0; player.dealtHits = 0; player.taken = {}; player.gave = {}; player.spawnT = 1.5; player.deadT = 0;    
   resetWeapon(keep);
 }
 function playerSpeed() { return Math.hypot(player.body.vel.x, player.body.vel.z); }
@@ -4066,8 +4143,8 @@ function surfaceAt(p) {
 function damagePlayer(dmg, bot, part, weapon) {
   if (!player.alive) return;
   if (game.mode === 'rage') dmg *= RAGE.god ? 0 : rageTakenMul();    
-  player.hp = Math.max(0, player.hp - dmg); player.hurtT = 0.35;
-  const t = player.taken[bot.name] || (player.taken[bot.name] = { dmg: 0, hits: 0 }); t.dmg += dmg; t.hits++;
+  player.hp0 = player.hp; player.hp = Math.max(0, player.hp - dmg); player.hurtT = 0.35;
+  const t = player.taken[bot.name] || (player.taken[bot.name] = { dmg: 0, hits: 0, head: 0 }); t.dmg += Math.min(dmg, dmg + Math.min(0, player.hp0 - dmg)); t.hits++; if (part === 'head') t.head++; t.w = (weapon || bot.wpn || WEAPONS.rifle).short; t.enemy = bot.team !== player.team;
    
   player.punchPV += Math.min(3, dmg * 0.08) * 22; player.punchYV += rand(-1, 1) * 14;
   player.tag = Math.min(player.tag, 0.45);
@@ -6560,6 +6637,7 @@ function damageBot(b, dmg, part, dir, attacker = player, weapon = null) {
   if (!b.alive) return;
   if (game.mode === 'rage' && attacker === player) dmg = (RU.on ? ruDamage(b, dmg, part, weapon || WP) : dmg) * rageDmgMul();    
   b.hp -= dmg;
+  if (attacker === player && b.team !== player.team) { const g = player.gave[b.name] || (player.gave[b.name] = { dmg: 0, hits: 0 }); g.dmg += Math.max(0, dmg + Math.min(0, b.hp)); g.hits++; g.kill = b.hp <= 0; }    
   const byPlayer = attacker === player, w = weapon || (byPlayer ? WP : attacker.wpn) || WEAPONS.rifle;
   if (b.hp <= 0) {
     b.alive = false; b.hp = 0; b.deadT = 0; b.deaths++;
@@ -7527,6 +7605,7 @@ function startRound() {
   const ws = game.sub === 'wingman' ? WING.site : '';
   const role = ROUND.atk === player.team ? (ws ? `你們是攻方：把炸彈裝在 ${ws} 點（這場只有 ${ws} 點）` : '你們是攻方：把炸彈裝在 A 或 B 點') : (ws ? `你們是守方：守住 ${ws} 點` : '你們是守方：守住 A、B 兩個包點');
   const pre = ROUND.num === 1 ? `「${MAP.name}」${game.sub === 'ranked' ? `段位賽・對手 ${RK.opp} 分` : game.sub === 'wingman' ? '2 對 2' : ''}　` : '';
+  if (ROUND.num === 1 || halftime) sting('start');
   hudBanner(halftime ? '換邊' : `第 ${ROUND.num} 回合`, pre + (last ? '決勝回合　' + role : role), 3);
   if (player.alive) openBuy();
   if (!RSM.busy) say(['full', 'force'].includes(ROUND.eco[player.team]) || pistolRound ? 'start' : 'save', null, 0.8, 0);
@@ -7564,7 +7643,7 @@ function endRound(winner, reason, kind = 'elim') {
   const halfNote = ROUND.num === ROUND.half && !ROUND.over ? '　下回合換邊' : '';
   hudBanner(title, reason + `　${ROUND.score.A} : ${ROUND.score.B}` + halfNote + (mvp ? `\n回合 MVP：${mvp.name}（${mvp.k} 殺）` : ''), 4.5, winner === player.team ? 'win' : 'lose');
   ROUND.mvp = mvp;
-  sfx(winner === player.team ? 'win' : 'lose');
+  if (!sting(winner === player.team ? 'win' : 'lose')) sfx(winner === player.team ? 'win' : 'lose');
   closeBuy(); say(winner === player.team ? 'win' : 'lose', null, 0.75, 0);
 }
 function updateRound(dt) {
@@ -7591,6 +7670,16 @@ function spectateTarget() {
   if (!al.length) return null;
   game.spec = ((game.spec % al.length) + al.length) % al.length;
   return al[game.spec];
+}
+ 
+const CH = { a: new V3(), b: new V3(), c: new V3(), yaw: 0, pitch: 0, who: null, near: false };
+function chaseCam(who, x, y, z, h, yaw, pitch, dt) {
+  if (CH.who !== who) { CH.who = who; CH.yaw = yaw; CH.pitch = pitch; }
+  const k = 1 - Math.exp(-14 * dt); CH.yaw += angDiff(CH.yaw, yaw) * k; CH.pitch += (pitch - CH.pitch) * k;
+  const s = Math.sin(CH.yaw), c = Math.cos(CH.yaw); CH.a.set(x, y + h - 0.12, z); let d = 0;
+  for (const q of [1.9, 1.5, 1.15, 0.85]) { CH.b.set(x + s * q - c * 0.62, y + h + 0.1, z + c * q + s * 0.62); CH.c.set(x + s * (q + 0.25) - c * 0.8, y + h + 0.1, z + c * (q + 0.25) + s * 0.8); if (lineClearNoSmoke(CH.a, CH.c)) { d = q; break; } }
+  CH.near = !d; camera.position.copy(d ? CH.b : CH.a); camera.rotation.set(CH.pitch * (d ? 0.6 : 1) - (d ? 0.03 : 0), CH.yaw, 0);
+  camera.fov = d ? 62 : BASE_FOV; camera.updateProjectionMatrix(); return CH.near;
 }
 function nextSpectate() { game.spec = (game.spec || 0) + 1; }
 function showMatchOver() {
@@ -7669,7 +7758,7 @@ function plantBomb(u) {
   if (u === player) { INV.bomb = false; statPlant(); }
   addMoney(u, ECON.plant, '裝彈');
   hudBanner(`炸彈已裝在 ${BOMB.site} 點`, `${BOMB_TIME} 秒後爆炸`, 2.2, u.team === player.team ? 'win' : 'lose');
-  sfx('plant');
+  sfx('plant'); if (game.mode === 'match') sting('plant');
    
   const intel = TEAM_INTEL[u.team === 'A' ? 'B' : 'A']; intel.t = game.t; intel.pos.copy(BOMB.pos);
   if (typeof onBombPlanted === 'function') onBombPlanted();
@@ -9308,7 +9397,7 @@ function killcamStart(killer) {
   KC.frames = KC.buf.slice(-90); KC.killer = killer; KC.t = -0.7; KC.on = true; KC.buf = [];
   if (game.mode === 'practice') player.respawnT = Math.max(player.respawnT, 0.7 + KC.frames.length / 30 + 0.4);
 }
-function killcamStop() { KC.on = false; $('kc').hidden = true; if (!player.alive && game.state === 'play' && !(game.mode === 'match' && player.deadT > 2)) $('dead').hidden = false; }
+function killcamStop() { KC.on = false; $('kc').hidden = true; if (!player.alive && game.state === 'play' && !(game.mode === 'match' && player.deadT > 9)) $('dead').hidden = false; }
  
 function killcamCamera(dt) {
   if (!KC.on) return false;
@@ -9316,10 +9405,9 @@ function killcamCamera(dt) {
   KC.t += dt; if (KC.t < 0) return false;
   const i = Math.min(KC.frames.length - 1, Math.floor(KC.t * 30)), f = KC.frames[i], ki = bots.indexOf(KC.killer), kb = f.b[ki];
   if (!kb || KC.t * 30 >= KC.frames.length) { killcamStop(); return false; }
-  $('dead').hidden = true; $('kc').hidden = false; $('kcN').textContent = KC.killer.name;
-  camera.position.set(kb[0], kb[1] + STAND_H - 0.14, kb[2]);
-  camera.lookAt(f.p[0], f.p[1] + (f.p[4] ? 1.0 : 1.4), f.p[2]);
-  camera.fov = BASE_FOV; camera.updateProjectionMatrix();
+  $('kc').hidden = false; $('kcN').textContent = KC.killer.name;
+  const dx = f.p[0] - kb[0], dz = f.p[2] - kb[2], ty = f.p[1] + (f.p[4] ? 1.0 : 1.4), yw = Math.atan2(-dx, -dz);    
+  chaseCam(KC, kb[0], kb[1], kb[2], STAND_H, yw, 0, dt); camera.lookAt(f.p[0], ty, f.p[2]);
   return true;
 }
  
@@ -9327,7 +9415,7 @@ function killcamRender(draw) {
   const f = KC.frames[Math.min(KC.frames.length - 1, Math.floor(KC.t * 30))], saved = [];
   if (!KC.avatar) { KC.avatar = makeBotModel('A'); scene.add(KC.avatar.g); }
   bots.forEach((b, i) => { const s = f.b[i]; saved.push([b.g.position.clone(), b.g.rotation.y, b.g.visible, b.fl.visible]);
-    b.g.position.set(s[0], s[1], s[2]); b.g.rotation.set(0, s[3], 0); b.g.visible = !!s[4] && b !== KC.killer; b.fl.visible = !!s[5] && b.g.visible; });
+    b.g.position.set(s[0], s[1], s[2]); b.g.rotation.set(0, s[3], 0); b.g.visible = !!s[4] && !(CH.near && b === KC.killer); b.fl.visible = !!s[5] && b.g.visible; });
   const A = KC.avatar.g; A.visible = true; A.position.set(f.p[0], f.p[1], f.p[2]); A.rotation.set(0, f.p[3], 0);
   draw();
   A.visible = false;
@@ -10819,7 +10907,7 @@ function hudUpdate(dt) {
   const feedE = $('feed'); if (feedE.childElementCount) for (const p of [...feedE.children]) { const t = +p.dataset.t - dt; p.dataset.t = t; if (t < 0.5) p.style.opacity = Math.max(0, t * 2); if (t <= 0) p.remove(); }
   if (tipT > 0) { tipT -= dt; if (tipT < 0.5) $('tip').style.opacity = Math.max(0, tipT * 2); if (tipT <= 0) $('tip').hidden = true; }
   const hp = Math.ceil(player.hp);
-  const specOn = !!game.specBot, deadNow = !player.alive && game.state === 'play'; hid($('hp'), specOn); hid($('ammo'), specOn || deadNow);
+  const specOn = !!game.specBot, deadNow = !player.alive && game.state === 'play'; hid($('hp'), specOn || deadNow); hid($('ammo'), specOn || deadNow);
   tgl(document.body, 'specOn', deadNow && game.mode !== 'tutorial');
   const ar = INV.vest ? Math.ceil(INV.armor || 0) : 0, arE = $('ar');
   if (ar !== +arE.dataset.v || arE.classList.contains('helm') !== !!INV.helmet) { arE.dataset.v = ar; arE.hidden = !ar; $('arN').textContent = ar; arE.classList.toggle('helm', !!INV.helmet); }
@@ -10864,10 +10952,15 @@ function hudGear(dt) {
   const fl = player.flashT > 0 ? clamp(player.flashT / 1.2, 0, 1) : 0; sty($('flashOv'), 'opacity', fl.toFixed(2));
   sty($('smokeOv'), 'opacity', (smokeAtCamera() * 0.85).toFixed(2));
 }
+ 
 function showDead(by, head) {
-  $('deadBy').textContent = '被「' + by + '」' + (head ? '爆頭' : '擊倒');
-  const t = player.taken[by] || { dmg: 0, hits: 0 };
-  $('deadRep').textContent = '這條命你造成 ' + Math.round(player.dealt) + ' 傷害（' + player.dealtHits + ' 發）· 受到「' + by + '」' + Math.round(t.dmg) + ' 傷害（' + t.hits + ' 發）';
+  const T = player.taken, G = player.gave, k = T[by] || { w: '' }; $('deadBy').textContent = `被「${by}」${k.w ? '用' + k.w : ''}${head ? '爆頭' : '擊倒'}`;
+  const L = [...new Set(Object.keys(T).concat(Object.keys(G)))].map((n) => ({ n, t: T[n] || { dmg: 0, hits: 0, head: 0 }, g: G[n] || { dmg: 0, hits: 0 } })).sort((a, b) => (b.n === by) - (a.n === by) || b.t.dmg - a.t.dmg || b.g.dmg - a.g.dmg).slice(0, 4);
+  $('deadRep').replaceChildren(...L.map(({ n, t, g }) => {
+    const r = document.createElement('div'), add = (tag, cls, s) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = s; r.appendChild(e); return e; }; if (n === by) r.className = 'k';
+    add('b', '', n); const bar = add('i', '', ''); bar.appendChild(document.createElement('u')).style.width = Math.min(100, t.dmg) + '%';
+    add('span', '', t.hits ? `打你 ${Math.round(t.dmg)}（${t.hits} 發${t.head ? `，爆頭 ${t.head}` : ''}）` : '沒打到你'); add('em', '', g.hits ? (g.kill ? `被你擊倒` : `你打他 ${Math.round(g.dmg)}`) : '你沒打到'); return r;
+  }));
   $('dead').hidden = false;
 }
 
@@ -10875,6 +10968,7 @@ function showDead(by, head) {
 function syncSettingsUI() {
   $('sSens').value = S.sens; $('oSens').textContent = (+S.sens).toFixed(2);
   $('sAds').value = S.adsSens; $('oAds').textContent = (+S.adsSens).toFixed(2);
+  for (const [k, id] of VOLS) { $('s' + id).value = Math.round(vol01(S[k], 1) * 100); $('o' + id).textContent = Math.round(vol01(S[k], 1) * 100) + '%'; }
   $('sGyro').value = S.gyroSens; $('oGyro').textContent = (+S.gyroSens).toFixed(2); for (const el of $('gyroRow').children) el.classList.toggle('dim', S.gyro === 'off');
   $('oLayout').textContent = S.layout && Object.keys(S.layout).length ? `已自訂 ${Object.keys(S.layout).length} 顆` : '預設';
   for (const seg of document.querySelectorAll('.seg[data-k]')) {    
@@ -10888,6 +10982,8 @@ function syncSettingsUI() {
 }
 $('sSens').addEventListener('input', (e) => { S.sens = +e.target.value; saveSettings(); syncSettingsUI(); });
 $('sAds').addEventListener('input', (e) => { S.adsSens = +e.target.value; saveSettings(); syncSettingsUI(); });
+const VOLS = [['volAll', 'VolAll'], ['volMus', 'VolMus'], ['volAmb', 'VolAmb']];
+for (const [k, id] of VOLS) $('s' + id).addEventListener('input', (e) => { S[k] = +e.target.value / 100; saveSettings(); applyVolume(); syncSettingsUI(); });
 $('sGyro').addEventListener('input', (e) => { S.gyroSens = +e.target.value; saveSettings(); syncSettingsUI(); });
 for (const seg of document.querySelectorAll('.seg[data-k]')) {    
   for (const btn of seg.children) onTap(btn, () => pickSeg(seg, btn));
@@ -11337,7 +11433,7 @@ function syncResume() {
   let d = game.state === 'menu' ? rsmRead() : null; const el = $('rsmBox');
   if (d && Date.now() - numOr0(d.t) > RSM_AGE) { if (d.sub === 'ranked') rsmForfeit(d); else rsmClear(); d = null; }
   RSM.offer = d; el.hidden = !d; if (!d) return;
-  $('rsmT').textContent = `${d.sub === 'ranked' ? '段位賽' : d.sub === 'wingman' ? '2 對 2' : '對戰'}・${MAPS[d.map].name}　${d.R.score.A} : ${d.R.score.B}　第 ${d.R.num + 1} 回合${d.sub === 'ranked' ? '（放棄算輸）' : ''}`;
+  $('rsmT').textContent = `上一場：${d.sub === 'ranked' ? '段位賽' : d.sub === 'wingman' ? '2 對 2' : '對戰'}・${MAPS[d.map].name}　${d.R.score.A} : ${d.R.score.B}　第 ${d.R.num + 1} 回合`; $('rsmX').textContent = d.sub === 'ranked' ? '放棄（算輸）' : '放棄';
 }
 onTap($('rsmGo'), () => { const d = RSM.offer; if (d) { $('rsmBox').hidden = true; rsmResume(d); } });
 onTap($('rsmX'), () => { const d = RSM.offer; if (!d) return; if (d.sub === 'ranked') rsmForfeit(d); else rsmClear(); syncResume(); });
@@ -11465,6 +11561,35 @@ function bakDone() { LOG.bakN = gamesPlayed(); LOG.bakT = Date.now(); logSave();
 onTap($('bakGo'), () => { openProg(); $('pgCode').scrollIntoView({ block: 'center' }); });
 onTap($('bakX'), bakDone);
 bakNote();
+
+ 
+ 
+const MENU_SPOT = { dawn: [8, -11, 270], market: [-20, 0, 270], rail: [5, 9, 270], site: [-5, 12, 90], night: [-30, 13, 345] };
+const SQUAD = { L: [], cam: new V3(), look: new V3() }, UI_VER = {"maps": "49dc0720"};
+function menuSquad() {
+  setupBots('practice'); for (const b of bots) { b.active = b.alive = false; b.g.visible = false; if (b.tag) b.tag.visible = false; }
+  const [x, z, a] = MENU_SPOT[MAP.id] || MENU_SPOT.dawn, f = [Math.sin(a * DEG), Math.cos(a * DEG)], r = [f[1], -f[0]];
+  SQUAD.L = bots.filter((b) => b.baseTeam === 'A').slice(0, 3);
+  SQUAD.L.forEach((b, i) => {
+    const o = [[0, 0], [-0.86, -0.95], [0.88, -0.8]][i], px = x + r[0] * o[0] + f[0] * o[1], pz = z + r[1] * o[0] + f[1] * o[1];
+    b.active = true; b.team = 'A'; b.primary = WEAPONS[['rifle', 'carbine', 'smg'][i]]; botArm(b); botSpawn(b, px, pz, px + f[0], pz + f[1]);
+    b.squadYaw = b.yaw = Math.atan2(-f[0], -f[1]) + [0.95, -0.85, 1.05][i]; b.pitch = [-0.12, -0.2, -0.16][i];
+  });
+  SQUAD.f = f; SQUAD.r = r; SQUAD.o = [x, z];
+}
+ 
+function menuStep(dt) {
+  if (camera.fov !== 40) { camera.fov = 40; camera.updateProjectionMatrix(); }    
+  const t = (game.menuT += dt), k = Math.sin(t * 0.22) * 0.32, { f, r, o } = SQUAD; if (!f) return;
+  camera.position.set(o[0] + f[0] * 3.1 + r[0] * k, 1.34 + Math.sin(t * 0.31) * 0.03, o[1] + f[1] * 3.1 + r[1] * k); camera.lookAt(o[0] - r[0] * k * 0.2, 1.16, o[1] - r[1] * k * 0.2);
+  for (const b of SQUAD.L) { b.yaw = b.squadYaw + Math.sin(t * 0.5 + b.i) * 0.03; b.phys.vel.set(0, 0, 0); botModel(b, dt); if (b.tag) b.tag.visible = false; }
+}
+ 
+function mapThumbs() { if (typeof UI_VER !== 'object' || !UI_VER.maps) return; const u = `assets/ui/maps.webp?v=${UI_VER.maps}`, im = new Image(); im.onload = () => { [...$('mapSel').children].forEach((b, i) => { b.style.backgroundImage = `url(${u})`; b.style.backgroundSize = '500% 100%'; b.style.backgroundPosition = `${i * 25}% 50%`; }); }; im.src = u; }
+onTap($('bMore'), () => { $('modes').hidden = false; }); onTap($('modesX'), () => { $('modes').hidden = true; });
+onTap($('bHelp'), () => { $('help').hidden = false; }); onTap($('helpX'), () => { $('help').hidden = true; });
+ 
+for (const t of ['pointerup', 'click']) $('menu').addEventListener(t, () => audioInit(), true);
 
 
 
@@ -11665,7 +11790,7 @@ function startGame(mode = 'practice') {
 }
  
 function menuBackdrop() {
-  setupBots('practice'); bots.filter((b) => b.active).forEach((b, i) => { const s = BOT_SPAWNS[i]; botSpawn(b, s[0], s[1]); });
+  menuSquad();
 }
 function buildMapMenu() {
   const el = $('mapSel'); el.innerHTML = '';
@@ -11695,7 +11820,7 @@ function backToMenu() {
   clearNades(); resetBomb(); closeBuy(); leaveMode(); tutFlags(); talkReset(); TUT.on = false; beacon.visible = false; $('tut').hidden = true; $('tutDone').hidden = true; syncMenuHints(); syncMenuLevel(); KC.on = false; $('kc').hidden = true;
   closeRadio(); hid($('bRadio'), true); hid($('bBuy'), true); tgl(document.body, 'specOn', false);
   game.state = 'menu'; $('over').hidden = true; $('pause').hidden = true; $('dead').hidden = true; $('hud').hidden = true; $('bPause').hidden = true; $('bBoard').hidden = true; $('touch').hidden = true;
-  game.mode = 'practice'; setupBots('practice'); bots.filter((b) => b.active).forEach((b, i) => { const s = BOT_SPAWNS[i]; botSpawn(b, s[0], s[1]); });
+  game.mode = 'practice'; $('modes').hidden = $('help').hidden = true; menuSquad();
   player.alive = false; $('menu').hidden = false; syncAdaptUI(); syncResume();
 }
 function pauseGame() {
@@ -11788,13 +11913,9 @@ function autoQuality() {
 }
 function step(dt) {
   game.t += dt; updateToast(dt); updateReverb(dt); updateCues(dt); netUpdate(dt);
-  updateAmbience(dt);
+  updateAmbience(dt); musicUpdate(dt);
   if (game.state === 'menu') {
-     
-    game.menuT += dt * 0.06;
-    camera.position.set(Math.sin(game.menuT) * 30, 12, Math.cos(game.menuT) * 30);
-    camera.lookAt(0, 1, 0);
-    for (const b of bots) updateBot(b, dt);
+    menuStep(dt);
     updateNades(dt); updateTracers(dt); updatePuffs(dt); updateSparks(dt); updateDebris(dt); updateAmbient(dt); updateBlobShadows(); updateMuzzleLight(dt);
     return;
   }
@@ -11838,20 +11959,19 @@ function step(dt) {
      
   } else if (spec) {
      
-    const sp = spec.phys.pos; camera.position.set(sp.x, sp.y + spec.phys.h - 0.12, sp.z);
-    camera.rotation.set(spec.pitch || 0, spec.yaw, 0);
+    const sp = spec.phys.pos; chaseCam(spec, sp.x, sp.y, sp.z, spec.phys.h, spec.yaw, spec.pitch || 0, dt);
   } else {
     camera.position.set(p.x + (player.leanX || 0), p.y + player.eye - Math.abs(player.leanA || 0) * 0.04, p.z + (player.leanZ || 0));
     camera.rotation.set(player.pitch + (W.rp * VIEW_TRACK + W.vp + player.punchP) * DEG + (player.alive ? 0 : -0.12),
       player.yaw + (W.ry * VIEW_TRACK + player.punchY) * DEG, player.alive ? -(player.leanA || 0) * LEAN_ROLL : 0.25);
   }
-  if (!killcamActive()) { camera.fov = spec ? BASE_FOV : lerp(BASE_FOV, adsFov, player.adsT); camera.updateProjectionMatrix(); }
+  if (!killcamActive() && !spec) { camera.fov = lerp(BASE_FOV, adsFov, player.adsT); camera.updateProjectionMatrix(); }
   updateViewmodel(dt, ldx, ldy); updateBarrelSmoke(dt, ldx); updateViewmodelLight(dt); updateCharm(dt);
   if (!player.alive) {
     const kb = bots.find((b) => b.name === player.killer);
     if (kb) { const ty = Math.atan2(-(kb.phys.pos.x - p.x), -(kb.phys.pos.z - p.z)); player.yaw += angDiff(player.yaw, ty) * (1 - Math.exp(-3 * dt)); player.pitch *= 1 - Math.min(1, 3 * dt); }
     player.respawnT -= dt; player.deadT = (player.deadT || 0) + dt;
-    if (game.mode === 'match') { $('deadT').textContent = '這回合不能重生，觀戰隊友中'; if (player.deadT > 2) $('dead').hidden = true; }
+    if (game.mode === 'match') { $('deadT').textContent = '這回合不能重生，觀戰隊友中'; if (player.deadT > 9) $('dead').hidden = true; }
     else $('deadT').textContent = Math.max(0, player.respawnT).toFixed(1) + ' 秒後重生';
     if (player.respawnT <= 0) { $('dead').hidden = true; spawnPlayer(modeSpawnFor(player)); if (game.sub === 'arms') armsArm(player); }
   }
@@ -11860,7 +11980,7 @@ function step(dt) {
 function render() {
   if (game.tune.noFx) return;
   renderer.info.reset(); renderer.clear(); updateCharShadow();
-  const sb = game.specBot, sv = sb && sb.g.visible; if (sb) sb.g.visible = false;    
+  const sb = CH.near && game.specBot, sv = sb && sb.g.visible; if (sb) sb.g.visible = false;    
   if (killcamActive()) killcamRender(() => renderer.render(scene, camera)); else renderer.render(scene, camera);
   if (sb) sb.g.visible = sv;
   if ((game.state !== 'menu' && player.alive) || ARM.open) { gaPreDraw(); renderer.clearDepth(); renderer.render(vmScene, vmCam); }
@@ -11922,7 +12042,7 @@ async function bootRest() {
   menuBackdrop(); PERF.readyMs = Math.round(performance.now()); PERF.boot = BOOT; BOOT.ready = true;
   $('app').classList.add('ready'); lastT = performance.now(); requestAnimationFrame(frame);    
   $('prep').hidden = true; $('boot').hidden = true; $('boot').className = ''; window.__strike = STRIKE;
-  const b = BOOT.want; BOOT.want = null; if (b && b.isConnected) b.click();
+  mapThumbs(); const b = BOOT.want; BOOT.want = null; if (b && b.isConnected) b.click();
 }
 const bootSettle = (w) => Promise.race([Promise.allSettled(w), new Promise((r) => setTimeout(r, 8000))]);
 syncSettingsUI(); buildBuyMenu(); buildMapMenu(); syncMenuHints();
@@ -11932,7 +12052,7 @@ $('boot').hidden = true; $('menu').hidden = false; $('prep').hidden = false; PER
 bootRest().catch((e) => { console.error(e); window.__bootSay && window.__bootSay('準備戰場時出錯了：' + (e && e.message || e), true); });
 
  
-const STRIKE = { BOOT, PEOPLE, surfaceOut, addDecal, adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
+const STRIKE = { MUS, sting, musicUpdate, applyVolume, AMB, BOOT, PEOPLE, CH, chaseCam, pickMap, menuSquad, SQUAD, surfaceOut, addDecal, adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
   setView(yaw, pitch) { player.yaw = yaw; player.pitch = pitch; }, traceShot, rayWorld, findPath, damageBot, PART_MUL, mapMeshes, checkWinding, DECOR, ROUND, startMatch, aliveCount, setupBots, onUnitDied, spectateTarget,
   SHOOT_TOKENS, PT, DROPS, setupPoints, spawnDrop, takeDrop, pickableDrop, playerDropGun, RAGE_ARSENAL, SHOP, gaNeed, gaNeedTP, GA_LIVE, GA_BUF, GA_STEP, gaWanted, rageCycleWeapon, armsArm, recoilMul, currentSpread, BOT_GUNS, weaponDamage,
   INV, WEAPONS, GUN_ON, soonSwap, NADES, BOMB, TUT, applyHand, giveOrder, teamEcoMode, stage2Of, TACTICS, PERF, perfReport, runBench, frameStats, STATS: () => STATS, renderStats, SITES, MAPS, switchMap, menuBackdrop, MAP_ORDER, getMap: () => MAP, TEAM_SPAWN, PLAYER_SPAWNS, BOT_SPAWNS, lineClear, nearestNode, buildNav, SMOKES, buyItem, autoBuy, equip, giveWeapon, throwNade, botThrow, plantBomb, giveBomb, endRound, siteAt, useAction, objectiveGoal, botArm, nadesLive, openLayoutEdit, closeLayoutEdit, ED, applyLayout, onGyro, HOLD, T, GYRO, askGyro, joyHome, lookBy, hitDamage, wearArmor, FIRES, DROPS, spawnDrop, playerDropGun, playerDropBomb, clearNades, dropGoalFor, nearDrop, MODE, startMode, endMode, rangeResult, zoneCount, dmRanking, inZone,
