@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="modulepreload" href="./three.module.min.js"><link rel="preload" href="assets/fonts/title900.woff2?v=1f7068f4" as="font" type="font/woff2" crossorigin><meta name="theme-color" content="#0e141d"><meta name="description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="破曉突擊"><meta property="og:type" content="website"><meta property="og:title" content="破曉突擊"><meta property="og:description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><meta property="og:url" content="https://wayuanzi-web.github.io/strike/"><meta name="twitter:card" content="summary"><title>破曉突擊</title>
-<style>@font-face{font-family:'Saira Condensed';font-weight:600 700;font-display:swap;src:url(assets/fonts/num600.woff2?v=be8748fb) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:800 900;font-display:swap;src:url(assets/fonts/num800.woff2?v=6c288439) format('woff2')}@font-face{font-family:'DS Title';font-weight:900;font-display:swap;src:url(assets/fonts/title900.woff2?v=1f7068f4) format('woff2')}</style>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="modulepreload" href="./three.module.min.js"><link rel="preload" href="assets/fonts/title900.woff2?v=08b53cc2" as="font" type="font/woff2" crossorigin><meta name="theme-color" content="#0e141d"><meta name="description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="破曉突擊"><meta property="og:type" content="website"><meta property="og:title" content="破曉突擊"><meta property="og:description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><meta property="og:url" content="https://wayuanzi-web.github.io/strike/"><meta name="twitter:card" content="summary"><title>破曉突擊</title>
+<style>@font-face{font-family:'Saira Condensed';font-weight:600 700;font-display:swap;src:url(assets/fonts/num600.woff2?v=be8748fb) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:800 900;font-display:swap;src:url(assets/fonts/num800.woff2?v=6c288439) format('woff2')}@font-face{font-family:'DS Title';font-weight:900;font-display:swap;src:url(assets/fonts/title900.woff2?v=08b53cc2) format('woff2')}</style>
 <style>
 
 :root {
@@ -60,6 +60,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--dawn); outl
 #feed { position: absolute; top: calc(var(--st) + var(--u) * 2); right: calc(var(--sr) + var(--u) * 3); display: grid; gap: 3px; justify-items: end; font-size: calc(var(--u) * 3); }
 #feed p { margin: 0; background: var(--panel); padding: calc(var(--u) * .5) calc(var(--u) * 1.6); border-radius: 3px; transition: opacity .4s; }
 #feed p.mine { box-shadow: inset 0 0 0 1px var(--dawn); }
+.gi { display: inline-block; width: 4em; height: 1.5em; vertical-align: middle; background: currentColor; -webkit-mask: var(--gi) var(--gx) var(--gy) / 700% 300% no-repeat; mask: var(--gi) var(--gx) var(--gy) / 700% 300% no-repeat; pointer-events: none; } .gi.gg { margin: 0 -1.05em; } body:not(.giOn) .gi { display: none; }
+.giOn #feed .ic .gt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } #feed .hs .gi { color: var(--bone); font-size: 1.1em; } #feed .hs .gi[data-gi=head] { color: var(--head); font-size: .95em; margin: 0 -1.05em 0 -.75em; } #feed p { position: relative; } #deadBy .gi { margin-left: .5em; }
 #feed .you { color: var(--dawn); } #feed .bot { color: var(--enemy); } #feed .ally { color: var(--ally); } #feed .hs { color: var(--head); font-family: var(--f-num); font-weight: 800; margin: 0 .3em; }
 #radar { position: absolute; left: calc(var(--sl) + var(--u) * 3); top: calc(var(--st) + var(--u) * 16); width: calc(var(--u) * 26); height: calc(var(--u) * 26);
   border-radius: 50%; background: rgba(10,16,24,.55); box-shadow: 0 0 0 1px rgba(255,228,190,.25); }
@@ -269,12 +271,14 @@ body.buying #tut { z-index: 8; top: auto; bottom: calc(var(--sb) + 6px); width: 
 .bi small { color: var(--mute); font-size: max(10px, calc(var(--u) * 2.2)); } .bi b { font-size: max(13px, calc(var(--u) * 3.3)); }
 .bi span { color: var(--mute); font-size: max(10px, calc(var(--u) * 2.3)); } .bi em { font-style: normal; font-family: var(--f-num); font-weight: 700; font-size: max(13px, calc(var(--u) * 3.4)); color: #9fe8a8; }
 .bi:disabled { opacity: .45; } .bi:disabled em { color: var(--hurt); } .bi.own { opacity: .7; border-color: #9fe8a8; } .bi.own em { color: #9fe8a8; }
+.bi u { text-decoration: none; } .bi .gi { font-size: max(15px, calc(var(--u) * 3.6)); color: #dfe6ec; } .bi .gi.gg { margin-left: -.95em; } .bi.own .gi { color: #9fe8a8; }
 .bi:not(:disabled):active { background: rgba(159,232,168,.25); }
 
 @media (orientation: landscape) and (max-height: 500px) {
   #buyGrid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 5px; }
   .bi { grid-template-columns: auto 1fr; align-content: center; gap: 1px 4px; padding: 5px 7px; } .bi b, .bi span { grid-column: 1 / -1; } .bi b { grid-row: 2; white-space: nowrap; letter-spacing: -.02em; } .bi span { grid-row: 3; line-height: 1.25; }
   .bi em { grid-row: 1; grid-column: 2; justify-self: end; white-space: nowrap; font-size: 12px; } .bi small { white-space: nowrap; align-self: center; }
+  .giOn .bi u { display: none; } .bi .gi { font-size: 13px; grid-row: 3; grid-column: 1 / -1; justify-self: end; align-self: end; } .bi .gi:not(.gg) { grid-row: 4; margin: -3px 0 -2px; } .bi .gi.gg { margin: 0 -1.05em 0 0; }
   #buy .card { padding: 10px 14px; gap: 6px; }
 }
 .maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 1.6); }
@@ -397,12 +401,14 @@ body.editing #hud, body.editing #bPause, body.editing #bBuy, body.editing #bRadi
 .vmap.pick { border-color: var(--dawn); background: rgba(255,179,71,.18); } .vmap.pick i { color: var(--dawn-lt); }
 #vetoMsg { font-weight: 700; color: var(--dawn-lt); min-height: 1.4em; }
 
-#armory { position: fixed; inset: 0; z-index: 9; display: flex; background: linear-gradient(90deg, rgba(8,10,14,.25), rgba(8,10,14,.55) 45%, rgba(8,10,14,.92) 52%); }
+#armory { position: fixed; inset: 0; z-index: 9; display: flex; background: linear-gradient(90deg, transparent 40%, rgba(8,10,14,.6) 47%, rgba(8,10,14,.93) 53%); }
+#armory .sticky-head { background: none; position: static; } #armory .sticky-head h2 { margin: 0; }
 #armory[hidden] { display: none; }
 #arView { flex: 1 1 48%; touch-action: none; cursor: grab; }
 #armory .arcard { flex: 0 0 52%; max-width: 640px; overflow-y: auto; touch-action: pan-y; padding: calc(var(--sb) + 10px) calc(var(--sr) + 14px) 14px 14px; color: var(--bone); }
-#arGuns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+#arGuns { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; margin: 8px 0; } #arGuns .gi { font-size: 14px; } #arGuns span { font-size: 11px; white-space: nowrap; }
 #arGuns button, .arslots button { min-height: 36px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: rgba(255,255,255,.06); color: inherit; font: inherit; font-size: 13px; }
+#arGuns button { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 44px; padding: 3px 2px; }
 #arGuns button.on, .arslots button.on { border-color: var(--dawn); background: rgba(255,179,71,.2); }
 .arslots { flex-basis: 100%; display: flex; gap: 6px; } .arslots small { display: block; color: var(--mute); font-size: 11px; }
 #rankOpt, #rankVeto { z-index: 9; } #rankOpt .card, #rankVeto .card { width: min(100%, 860px); max-height: 100%; overflow-y: auto; touch-action: pan-y; }
@@ -768,7 +774,7 @@ const S = Object.assign({}, DEFAULTS);
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) {   } }
 function saveSettings() { saveWrite('strike.settings', S); }
  
-const BUILD = '20261226-0327';    
+const BUILD = '20261226-0436';    
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
  
 
@@ -7514,9 +7520,9 @@ function buildBuyMenu() {
   for (const it of SHOP) {
     const b = document.createElement('button'); b.className = 'bi'; b.dataset.buy = it.id;
     const nm = it.w ? it.w.name : it.n ? it.n.name : it.name;
-    const info = it.w ? `傷害 ${it.w.pellets ? it.w.dmg + '×' + it.w.pellets : it.w.dmg}・${it.w.semi || it.w.scope || it.w.pellets ? '單發' : '連發'}・殺敵 +$${it.w.reward}` :
-      it.id === 'he' ? '範圍傷害' : it.id === 'flash' ? '讓人暫時看不見' : it.id === 'smoke' ? '擋住視線 17 秒' : it.id === 'molotov' ? '燒一片地 7 秒、擋路' : it.id === 'vest' ? '身體受傷打折' : it.id === 'helm' ? '頭也有保護' : '拆彈 10→5 秒';
-    b.innerHTML = `<small>${it.cat}</small><b>${nm}</b><span>${info}</span><em></em>`;
+    const info = it.w ? `傷害 ${it.w.pellets ? it.w.dmg + '×' + it.w.pellets : it.w.dmg}・${it.w.semi || it.w.scope || it.w.pellets ? '單發' : '連發'}<u>・殺敵 +$${it.w.reward}</u>` :
+      it.id === 'he' ? '範圍傷害' : it.id === 'flash' ? '讓人暫時看不見' : it.id === 'smoke' ? '擋住視線 17 秒' : it.id === 'molotov' ? '燒地 7 秒、擋路' : it.id === 'vest' ? '身體受傷打折' : it.id === 'helm' ? '頭也有保護' : '拆彈 10→5 秒';
+    b.innerHTML = `<small>${it.cat}</small><b>${nm}</b><span>${info}</span><em></em>`; const gi = gunIcon(it.id); if (gi) b.appendChild(gi);
     onTap(b, () => buyItem(it.id));
     g.appendChild(b);
   }
@@ -10115,7 +10121,8 @@ const ARM_GUNS = [['rifle', '步槍'], ['assault', '突擊步槍'], ['carbine', 
 function renderArmory() {
   const L = myLv();
   $('arTabs').innerHTML = [['skin', '塗裝'], ['charm', '掛飾'], ['stk', '貼紙']].map(([k, n]) => `<button class="btn${ARM.tab === k ? ' go' : ''}" data-tab="${k}">${n}</button>`).join('');
-  $('arGuns').innerHTML = ARM_GUNS.map(([k, n]) => `<button class="${ARM.gun === k ? 'on' : ''}" data-gun="${k}">${n}</button>`).join('');
+  $('arGuns').innerHTML = ARM_GUNS.map(([k, n]) => `<button class="${ARM.gun === k ? 'on' : ''}" data-gun="${k}"><span>${n}</span></button>`).join('');
+  for (const b of $('arGuns').children) { const gi = gunIcon(b.dataset.gun); if (gi) b.prepend(gi); }
   let html = '';
   const cell = (it, kind, cur, sw) => { const ok = owned(it); return `<button class="sk${it.id === cur ? ' on' : ''}" data-kind="${kind}" data-id="${it.id}" ${ok ? '' : 'disabled'}><i style="${sw}"></i><b>${it.name}</b><small>${!ok ? howToGet(it) + '解鎖' : it.id === cur ? '使用中' : '可用'}</small></button>`; };
   if (ARM.tab === 'skin') html = SKINS.map((s) => cell(s, 'skin', P().skin, s.pat ? `background:linear-gradient(135deg, ${s.a} 0 33%, ${s.b} 33% 66%, ${s.c} 66%)` : `background:linear-gradient(135deg, ${s.poly} 50%, ${s.metal} 50%)`)).join('');
@@ -10138,8 +10145,41 @@ function armPreviewPrep() {
   for (const g of Object.values(VMODELS)) { for (const m of g.children) if (m.material === VM_MATS.cloth) m.visible = !ARM.open; g.userData.leftArm.visible = !ARM.open; if (g.userData.armR) g.userData.armR.parent.visible = !ARM.open; }
   CHARM.reset = true;
 }
+ 
+const ARMBG = { sc: null, cam: null, u: null, tex: null };
+const ARM_LIGHT = [[VM_HEMI, 1.15], [VM_SUN, 2.3], [VM_FILL, 1.5], [VM_GLOW, 1.4]];
+function armBg() {
+  if (ARMBG.sc) return;
+  ARMBG.u = { uT: { value: null }, uOn: { value: 0 }, uA: { value: 1.8 }, uC: { value: 0.25 } }; ARMBG.sc = new THREE.Scene(); ARMBG.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: ARMBG.u, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec2 vP; void main() { vP = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `varying vec2 vP; uniform sampler2D uT; uniform float uOn; uniform float uA; uniform float uC;
+      float h21(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.55); }
+      float gun(vec2 p, vec2 c, float w, vec2 cell) { vec2 q = (p - c) / vec2(w, w * 0.375) + 0.5; if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) return 0.0; return texture2D(uT, vec2((cell.x + q.x) / 7.0, 1.0 - (cell.y + 1.0 - q.y) / 3.0), 0.6).a; }
+      void main() {
+        vec2 p = vec2((vP.x - uC) * uA, vP.y); float top = 0.93, desk = 0.17;
+        float pool = exp(-dot(p - vec2(0.0, 0.62), p - vec2(0.0, 0.62)) * 2.6), wash = exp(-abs(p.y - top) * 4.5) * exp(-p.x * p.x * 0.9);
+        vec3 c = vec3(0.055, 0.075, 0.095) + vec3(0.17, 0.19, 0.2) * pool + vec3(0.3, 0.22, 0.13) * wash;
+        float px = fwidth(p.y), pn = 1.0 - smoothstep(0.0015, 0.0045 + px, abs(fract(p.x / 0.62 + 0.5) - 0.5) * 0.62); c *= 1.0 - 0.45 * pn;
+        vec2 g = fract(p / 0.042) - 0.5; c *= 1.0 - 0.42 * (1.0 - smoothstep(0.11, 0.17 + px * 12.0, length(g)));
+        if (uOn > 0.5) { vec2 s = vec2(0.012, -0.02);
+          float sh = max(gun(p - s, vec2(-0.08, 0.83), 0.62, vec2(5.0, 0.0)), max(gun(p - s, vec2(0.1, 0.31), 0.7, vec2(4.0, 1.0)), gun(p - s, vec2(-0.72, 0.42), 0.5, vec2(6.0, 0.0))));
+          float a = max(gun(p, vec2(-0.08, 0.83), 0.62, vec2(5.0, 0.0)), max(gun(p, vec2(0.1, 0.31), 0.7, vec2(4.0, 1.0)), gun(p, vec2(-0.72, 0.42), 0.5, vec2(6.0, 0.0))));
+          c *= 1.0 - 0.45 * sh; c = mix(c, vec3(0.035, 0.042, 0.05) + c * 0.32 * a, smoothstep(0.15, 0.5, a) * 0.9); }
+        float bar = smoothstep(0.006 + px, 0.004, abs(p.y - top)) * smoothstep(0.75, 0.7, abs(p.x)); c = mix(c, vec3(1.0, 0.86, 0.64), bar);
+        if (p.y < desk) { float d = (desk - p.y) / desk; c = vec3(0.075, 0.066, 0.058) + vec3(0.24, 0.19, 0.13) * exp(-p.x * p.x * 1.6) * exp(-d * 2.6) + 0.012 * h21(floor(vec2(p.x * 40.0, p.y * 900.0))); c *= 1.0 - 0.5 * smoothstep(0.03, 0.0, d); }
+        c *= 1.0 - 0.35 * smoothstep(0.5, 1.5, length(p - vec2(0.0, 0.55))); c += (h21(gl_FragCoord.xy) - 0.5) / 255.0;
+        gl_FragColor = vec4(c, 1.0);
+      }` })); q.frustumCulled = false; ARMBG.sc.add(q);
+}
+function armRender() {
+  armBg(); const U = ARMBG.u, asp = innerWidth / Math.max(1, innerHeight); U.uA.value = asp; U.uC.value = Math.max(0.5 - 320 / Math.max(640, innerWidth), 0.24);
+  if (!ARMBG.tex && GI.im) { ARMBG.tex = new THREE.Texture(GI.im); ARMBG.tex.generateMipmaps = true; ARMBG.tex.minFilter = THREE.LinearMipmapLinearFilter; ARMBG.tex.needsUpdate = true; U.uT.value = ARMBG.tex; U.uOn.value = 1; }
+  renderer.render(ARMBG.sc, ARMBG.cam); const ex = renderer.toneMappingExposure; renderer.toneMappingExposure = 1.05; ARMBG.was = ARMBG.was || ARM_LIGHT.map(([l]) => l.intensity); for (const [l, v] of ARM_LIGHT) l.intensity = v;    
+  VM_GLOW.color.set('#ffd9a8'); VM_GLOW.position.set(-0.5, 0.9, -0.5); gaVmLight(1.12); gaPreDraw(); renderer.clearDepth(); renderer.render(vmScene, vmCam); renderer.toneMappingExposure = ex;
+}
 function openArmory() { ARM.menuWas = !$('menu').hidden; $('menu').hidden = true; ARM.open = true; ARM.prevGun = gun; ARM.gun = 'rifle'; setViewmodel('rifle'); applyCosmetics(); armPreviewPrep(); renderArmory(); $('armory').hidden = false; }
-function closeArmory() { ARM.open = false; armPreviewPrep(); $('armory').hidden = true; if (ARM.menuWas) $('menu').hidden = false; gunRig.position.set(0, 0, 0); gunRig.rotation.set(0, 0, 0); syncMenuLevel(); }
+function closeArmory() { ARM.open = false; armPreviewPrep(); $('armory').hidden = true; if (ARMBG.tex) { ARMBG.tex.dispose(); ARMBG.tex = null; ARMBG.u.uT.value = null; ARMBG.u.uOn.value = 0; } if (ARMBG.was) { ARM_LIGHT.forEach(([l], i) => { l.intensity = ARMBG.was[i]; }); ARMBG.was = null; } if (ARM.menuWas) $('menu').hidden = false; gunRig.position.set(0, 0, 0); gunRig.rotation.set(0, 0, 0); syncMenuLevel(); }
  
  
 const _armC = new V3();
@@ -10152,7 +10192,7 @@ function armFit(g) {
   }
   const L = box.isEmpty() ? 1 : box.max.z - box.min.z;
   g.userData.armC = box.isEmpty() ? new V3() : box.getCenter(new V3());    
-  return (g.userData.armFit = Math.max(0.55, L * 0.95 + 0.25));
+  return (g.userData.armFit = Math.max(0.55, L * 1.08 + 0.3));
 }
 function updateArmoryPreview(dt) {
   if (!ARM.open) return;
@@ -10823,11 +10863,20 @@ function hudHurt(rel, dmg) {
   dirs.appendChild(b); while (dirs.children.length > 4) dirs.firstChild.remove();
 }
  
+const GI_ORDER = ['pistol', 'hpistol', 'smg', 'csmg', 'shotgun', 'ashotgun', 'rifle', 'assault', 'carbine', 'bullpup', 'dmr', 'sniper', 'lmg', 'vest', 'helm', 'kit', 'he', 'flash', 'smoke', 'molotov', 'head'], GI = { on: false };
+function gunIcon(id, name) {
+  const n = GI_ORDER.indexOf(id), e = document.createElement('i'); if (n < 0) return null;
+  e.className = n > 12 ? 'gi gg' : 'gi'; e.dataset.gi = id; e.style.setProperty('--gx', `${(n % 7) / 6 * 100}%`); e.style.setProperty('--gy', `${(n / 7 | 0) * 50}%`); if (name) { e.setAttribute('role', 'img'); e.setAttribute('aria-label', name); } else e.setAttribute('aria-hidden', 'true'); return e;
+}
+const gunIdOf = (s) => { for (const L of [WEAPONS, NADES]) for (const k in L) if (L[k].short === s) return k; return ''; };
+function loadIcons() { if (typeof UI_VER !== 'object' || !UI_VER.icons) return; const u = `assets/ui/icons.webp?v=${UI_VER.icons}`, im = new Image(); im.onload = () => { GI.on = true; GI.im = im; document.body.style.setProperty('--gi', `url("${u}")`); document.body.classList.add('giOn'); }; im.src = u; }
+ 
 function hudFeed(killer, victim, head, kTeam, vTeam, byPlayer, wpn) {
   const cls = (name, team) => name === '你' ? 'you' : team === 'A' ? 'ally' : 'bot';
   const p = document.createElement('p');
   const k = document.createElement('span'); k.className = cls(killer, kTeam); k.textContent = killer;
-  const m = document.createElement('span'); m.className = 'hs'; m.textContent = (wpn ? '［' + wpn + '］' : '') + (head ? '◎ 爆頭 ›' : '›');
+  const m = document.createElement('span'), t = document.createElement('span'), wn = wpn && wpn.short || wpn || ''; m.className = 'hs'; t.className = 'gt'; const gi = gunIcon(gunIdOf(wn));    
+  t.textContent = (wn ? '［' + wn + '］' : '') + (head ? '◎ 爆頭 ›' : '›'); m.append(t); if (gi) { m.classList.add('ic'); m.prepend(gi); if (head) m.append(gunIcon('head')); }
   const v = document.createElement('span'); v.className = cls(victim, vTeam); v.textContent = victim;
   p.append(k, m, v); p.dataset.t = '5'; if (killer === '你' || victim === '你') p.className = 'mine';
   const f = $('feed'); f.appendChild(p); while (f.children.length > 4) f.firstChild.remove();
@@ -10954,7 +11003,7 @@ function hudGear(dt) {
 }
  
 function showDead(by, head) {
-  const T = player.taken, G = player.gave, k = T[by] || { w: '' }; $('deadBy').textContent = `被「${by}」${k.w ? '用' + k.w : ''}${head ? '爆頭' : '擊倒'}`;
+  const T = player.taken, G = player.gave, k = T[by] || { w: '' }; $('deadBy').textContent = `被「${by}」${k.w ? '用' + k.w : ''}${head ? '爆頭' : '擊倒'}`; const gi = gunIcon(gunIdOf(k.w)); if (gi) $('deadBy').append(gi);
   const L = [...new Set(Object.keys(T).concat(Object.keys(G)))].map((n) => ({ n, t: T[n] || { dmg: 0, hits: 0, head: 0 }, g: G[n] || { dmg: 0, hits: 0 } })).sort((a, b) => (b.n === by) - (a.n === by) || b.t.dmg - a.t.dmg || b.g.dmg - a.g.dmg).slice(0, 4);
   $('deadRep').replaceChildren(...L.map(({ n, t, g }) => {
     const r = document.createElement('div'), add = (tag, cls, s) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = s; r.appendChild(e); return e; }; if (n === by) r.className = 'k';
@@ -11565,7 +11614,7 @@ bakNote();
  
  
 const MENU_SPOT = { dawn: [8, -11, 270], market: [-20, 0, 270], rail: [5, 9, 270], site: [-5, 12, 90], night: [-30, 13, 345] };
-const SQUAD = { L: [], cam: new V3(), look: new V3() }, UI_VER = {"maps": "49dc0720"};
+const SQUAD = { L: [], cam: new V3(), look: new V3() }, UI_VER = {"icons": "bdbca3b3", "maps": "49dc0720"};
 function menuSquad() {
   setupBots('practice'); for (const b of bots) { b.active = b.alive = false; b.g.visible = false; if (b.tag) b.tag.visible = false; }
   const [x, z, a] = MENU_SPOT[MAP.id] || MENU_SPOT.dawn, f = [Math.sin(a * DEG), Math.cos(a * DEG)], r = [f[1], -f[0]];
@@ -11979,11 +12028,11 @@ function step(dt) {
 }
 function render() {
   if (game.tune.noFx) return;
-  renderer.info.reset(); renderer.clear(); updateCharShadow();
+  renderer.info.reset(); renderer.clear(); if (ARM.open) { armRender(); return; } updateCharShadow();
   const sb = CH.near && game.specBot, sv = sb && sb.g.visible; if (sb) sb.g.visible = false;    
   if (killcamActive()) killcamRender(() => renderer.render(scene, camera)); else renderer.render(scene, camera);
   if (sb) sb.g.visible = sv;
-  if ((game.state !== 'menu' && player.alive) || ARM.open) { gaPreDraw(); renderer.clearDepth(); renderer.render(vmScene, vmCam); }
+  if ((game.state !== 'menu' && player.alive)) { gaPreDraw(); renderer.clearDepth(); renderer.render(vmScene, vmCam); }
 }
 
  
@@ -12042,7 +12091,7 @@ async function bootRest() {
   menuBackdrop(); PERF.readyMs = Math.round(performance.now()); PERF.boot = BOOT; BOOT.ready = true;
   $('app').classList.add('ready'); lastT = performance.now(); requestAnimationFrame(frame);    
   $('prep').hidden = true; $('boot').hidden = true; $('boot').className = ''; window.__strike = STRIKE;
-  mapThumbs(); const b = BOOT.want; BOOT.want = null; if (b && b.isConnected) b.click();
+  mapThumbs(); loadIcons(); const b = BOOT.want; BOOT.want = null; if (b && b.isConnected) b.click();
 }
 const bootSettle = (w) => Promise.race([Promise.allSettled(w), new Promise((r) => setTimeout(r, 8000))]);
 syncSettingsUI(); buildBuyMenu(); buildMapMenu(); syncMenuHints();
@@ -12052,7 +12101,7 @@ $('boot').hidden = true; $('menu').hidden = false; $('prep').hidden = false; PER
 bootRest().catch((e) => { console.error(e); window.__bootSay && window.__bootSay('準備戰場時出錯了：' + (e && e.message || e), true); });
 
  
-const STRIKE = { MUS, sting, musicUpdate, applyVolume, AMB, BOOT, PEOPLE, CH, chaseCam, pickMap, menuSquad, SQUAD, surfaceOut, addDecal, adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
+const STRIKE = { GI, GI_ORDER, gunIcon, hudFeed, ARM, ARMBG, openArmory, closeArmory, MUS, sting, musicUpdate, applyVolume, AMB, BOOT, PEOPLE, CH, chaseCam, pickMap, menuSquad, SQUAD, surfaceOut, addDecal, adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
   setView(yaw, pitch) { player.yaw = yaw; player.pitch = pitch; }, traceShot, rayWorld, findPath, damageBot, PART_MUL, mapMeshes, checkWinding, DECOR, ROUND, startMatch, aliveCount, setupBots, onUnitDied, spectateTarget,
   SHOOT_TOKENS, PT, DROPS, setupPoints, spawnDrop, takeDrop, pickableDrop, playerDropGun, RAGE_ARSENAL, SHOP, gaNeed, gaNeedTP, GA_LIVE, GA_BUF, GA_STEP, gaWanted, rageCycleWeapon, armsArm, recoilMul, currentSpread, BOT_GUNS, weaponDamage,
   INV, WEAPONS, GUN_ON, soonSwap, NADES, BOMB, TUT, applyHand, giveOrder, teamEcoMode, stage2Of, TACTICS, PERF, perfReport, runBench, frameStats, STATS: () => STATS, renderStats, SITES, MAPS, switchMap, menuBackdrop, MAP_ORDER, getMap: () => MAP, TEAM_SPAWN, PLAYER_SPAWNS, BOT_SPAWNS, lineClear, nearestNode, buildNav, SMOKES, buyItem, autoBuy, equip, giveWeapon, throwNade, botThrow, plantBomb, giveBomb, endRound, siteAt, useAction, objectiveGoal, botArm, nadesLive, openLayoutEdit, closeLayoutEdit, ED, applyLayout, onGyro, HOLD, T, GYRO, askGyro, joyHome, lookBy, hitDamage, wearArmor, FIRES, DROPS, spawnDrop, playerDropGun, playerDropBomb, clearNades, dropGoalFor, nearDrop, MODE, startMode, endMode, rangeResult, zoneCount, dmRanking, inZone,

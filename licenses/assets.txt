@@ -31,6 +31,7 @@ assets/snd/music/sting.mp3     同上
 
 【選單】
 assets/ui/maps.webp           原創（遊戲畫面截圖）
+assets/ui/icons.webp          原創（遊戲內模型的側影與自繪圖示）
 
 【場景材質】整理自 Poly Haven 的掃描材質，CC0，https://polyhaven.com
 assets/env/brick.webp           red_brick
