@@ -281,6 +281,10 @@ body.buying #tut { z-index: 8; top: auto; bottom: calc(var(--sb) + 6px); width: 
   .giOn .bi u { display: none; } .bi .gi { font-size: 13px; grid-row: 3; grid-column: 1 / -1; justify-self: end; align-self: end; } .bi .gi:not(.gg) { grid-row: 4; margin: -3px 0 -2px; } .bi .gi.gg { margin: 0 -1.05em 0 0; }
   #buy .card { padding: 10px 14px; gap: 6px; }
 }
+@media (max-height: 348px) and (min-width: 600px) {   
+  #buy { padding-top: calc(var(--st) + 4px); padding-bottom: calc(var(--sb) + 4px); } #buy .card { padding: 6px 10px; gap: 4px; } #buy .buyNote { display: none; } #buy header .btn { min-height: 40px; }
+  #buyGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; } #buyGrid .bi { padding: 3px 6px; gap: 0 2px; min-height: 0; align-content: center; } #buyGrid .bi b { font-size: 11px; white-space: nowrap; letter-spacing: -.02em; } #buyGrid .bi small { display: none; } #buyGrid .bi em { font-size: 11px; grid-row: 1; grid-column: 1 / -1; justify-self: end; } #buyGrid .bi .gi:not(.gg) { margin: 1px 0 0; } #buyGrid .bi .gi.gg { grid-row: 1; justify-self: start; align-self: center; font-size: 11px; margin: 0 0 0 -1.2em; }
+}
 .maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 1.6); }
 .maps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (min-width: 700px) { .maps { grid-template-columns: repeat(5, minmax(0, 1fr)); } }   
@@ -774,7 +778,7 @@ const S = Object.assign({}, DEFAULTS);
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) {   } }
 function saveSettings() { saveWrite('strike.settings', S); }
  
-const BUILD = '20261226-0436';    
+const BUILD = '20261227-0721';    
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
  
 
@@ -796,6 +800,8 @@ DIFF.allyHard = Object.assign({}, DIFF.ally, { react: 0.52, base: 1.25, distK: 0
 DIFF.ally = Object.assign(DIFF.ally, { react: 0.7, base: 1.55, distK: 0.045, dmg: 0.52 });    
  
  
+ 
+const VIEW = { w: innerWidth, h: innerHeight, k: 900 };
 
 
 
@@ -1574,11 +1580,12 @@ function decorRail(D) {
  
 function tileNoise(size, cells, seed) {
   const r = (i, j) => { i = ((i % cells) + cells) % cells; j = ((j % cells) + cells) % cells; let h = (i * 374761393 + j * 668265263 + seed * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
-  const out = new Float32Array(size * size);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const fx = x / size * cells, fy = y / size * cells, i = Math.floor(fx), j = Math.floor(fy);
-    let u = fx - i, v = fy - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
-    out[y * size + x] = (r(i, j) * (1 - u) + r(i + 1, j) * u) * (1 - v) + (r(i, j + 1) * (1 - u) + r(i + 1, j + 1) * u) * v;
+  const out = new Float32Array(size * size), C = cells + 1, L = new Float64Array(C * C), I = new Int32Array(size), U = new Float64Array(size);    
+  for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) L[j * C + i] = r(i, j);
+  for (let x = 0; x < size; x++) { const f = x / size * cells, i = Math.floor(f), u = f - i; I[x] = i; U[x] = u * u * (3 - 2 * u); }
+  for (let y = 0; y < size; y++) {
+    const a = I[y] * C, b = a + C, v = U[y], w = 1 - v, o = y * size;
+    for (let x = 0; x < size; x++) { const i = I[x], u = U[x], q = 1 - u; out[o + x] = (L[a + i] * q + L[a + i + 1] * u) * w + (L[b + i] * q + L[b + i + 1] * u) * v; }
   }
   return out;
 }
@@ -1717,7 +1724,7 @@ function bakeIndex() {
   }
 }
  
-function bakeRay(ox, oy, oz, dx, dy, dz, len) {
+function bakeRay(ox, oy, oz, dx, dy, dz, len, any) {    
   const ex = ox + dx * len, ez = oz + dz * len;
   const i0 = clamp(Math.floor((Math.min(ox, ex) - BAKE.x0) / BAKE.cell), 0, BAKE.nx - 1), i1 = clamp(Math.floor((Math.max(ox, ex) - BAKE.x0) / BAKE.cell), 0, BAKE.nx - 1);
   const j0 = clamp(Math.floor((Math.min(oz, ez) - BAKE.z0) / BAKE.cell), 0, BAKE.nz - 1), j1 = clamp(Math.floor((Math.max(oz, ez) - BAKE.z0) / BAKE.cell), 0, BAKE.nz - 1);
@@ -1726,7 +1733,7 @@ function bakeRay(ox, oy, oz, dx, dy, dz, len) {
     for (const bi of BAKE.cells[j * BAKE.nx + k]) {
       if (BAKE.stamp[bi] === sid) continue; BAKE.stamp[bi] = sid;
       const b = BAKE.list[bi];
-      if (rayAABB(ox, oy, oz, dx, dy, dz, b.min, b.max, best < 0 ? len : best)) best = RAY_HIT.t;
+      if (rayAABB(ox, oy, oz, dx, dy, dz, b.min, b.max, best < 0 ? len : best)) { best = RAY_HIT.t; if (any) return best; }
     }
   }
   return best;
@@ -1750,7 +1757,7 @@ function bakeVertex(px, py, pz, n, tu, tv) {
     for (const j of SUN_JIT) {
       let dx = SUN_DIR.x + j[0] * SUN_DIR.z, dy = SUN_DIR.y + j[1], dz = SUN_DIR.z - j[0] * SUN_DIR.x;
       const l = Math.hypot(dx, dy, dz); dx /= l; dy /= l; dz /= l;
-      if (bakeRay(ox, oy, oz, dx, dy, dz, len) < 0) sun += 1 / SUN_JIT.length;
+      if (bakeRay(ox, oy, oz, dx, dy, dz, len, true) < 0) sun += 1 / SUN_JIT.length;
     }
   }
    
@@ -1776,7 +1783,7 @@ function bakeTexel(px, py, pz, n, tu, tv, near) {
     const len = Math.min(70, Math.max(1, (7 - oy) / SUN_DIR.y));
     for (let k = 0; k < 2; k++) {    
       const j = SUN_JIT[k * 2]; let dx = SUN_DIR.x + j[0] * SUN_DIR.z, dy = SUN_DIR.y + j[1], dz = SUN_DIR.z - j[0] * SUN_DIR.x;
-      const l = Math.hypot(dx, dy, dz); if (bakeRay(ox, oy, oz, dx / l, dy / l, dz / l, len) < 0) sun += 0.5;
+      const l = Math.hypot(dx, dy, dz); if (bakeRay(ox, oy, oz, dx / l, dy / l, dz / l, len, true) < 0) sun += 0.5;
     }
   }
   let occ = 0, tot = 0;
@@ -2133,7 +2140,7 @@ function lampAt(ox, oy, oz, n, near) {
     if (nd <= 0.02) continue;
     const fall = (1 - d2 / (LAMP_R * LAMP_R)) ** 2, I = (L[4] || 1) * 1.6 * nd * fall / (1 + d2 / 16);
     if (I < 0.01) continue;
-    if (bakeRay(ox, oy, oz, dx / d, dy / d, dz / d, d - 0.35) >= 0) continue;    
+    if (bakeRay(ox, oy, oz, dx / d, dy / d, dz / d, d - 0.35, true) >= 0) continue;    
     if (L[3] === 'c') c += I; else w += I;
   }
   return [w, c];
@@ -2566,18 +2573,14 @@ const GRAVITY = 20.3, STEP_UP = 0.45;
 
  
 const RAY_HIT = { t: 0, n: [0, 0, 0] };
-function rayAABB(ox, oy, oz, dx, dy, dz, mn, mx, maxT) {
+function rayAABB(ox, oy, oz, dx, dy, dz, mn, mx, maxT) {    
   let t0 = 0, t1 = maxT, ax = -1, sg = 0;
-  const o = [ox, oy, oz], d = [dx, dy, dz];
-  for (let a = 0; a < 3; a++) {
-    if (Math.abs(d[a]) < 1e-9) { if (o[a] < mn[a] || o[a] > mx[a]) return false; continue; }
-    const inv = 1 / d[a];
-    let ta = (mn[a] - o[a]) * inv, tb = (mx[a] - o[a]) * inv, s = -1;
-    if (ta > tb) { const tmp = ta; ta = tb; tb = tmp; s = 1; }
-    if (ta > t0) { t0 = ta; ax = a; sg = s; }
-    if (tb < t1) t1 = tb;
-    if (t0 > t1) return false;
-  }
+  if (Math.abs(dx) < 1e-9) { if (ox < mn[0] || ox > mx[0]) return false; }
+  else { const inv = 1 / dx; let ta = (mn[0] - ox) * inv, tb = (mx[0] - ox) * inv, s = -1; if (ta > tb) { const q = ta; ta = tb; tb = q; s = 1; } if (ta > t0) { t0 = ta; ax = 0; sg = s; } if (tb < t1) t1 = tb; if (t0 > t1) return false; }
+  if (Math.abs(dy) < 1e-9) { if (oy < mn[1] || oy > mx[1]) return false; }
+  else { const inv = 1 / dy; let ta = (mn[1] - oy) * inv, tb = (mx[1] - oy) * inv, s = -1; if (ta > tb) { const q = ta; ta = tb; tb = q; s = 1; } if (ta > t0) { t0 = ta; ax = 1; sg = s; } if (tb < t1) t1 = tb; if (t0 > t1) return false; }
+  if (Math.abs(dz) < 1e-9) { if (oz < mn[2] || oz > mx[2]) return false; }
+  else { const inv = 1 / dz; let ta = (mn[2] - oz) * inv, tb = (mx[2] - oz) * inv, s = -1; if (ta > tb) { const q = ta; ta = tb; tb = q; s = 1; } if (ta > t0) { t0 = ta; ax = 2; sg = s; } if (tb < t1) t1 = tb; if (t0 > t1) return false; }
   if (ax < 0) return false;    
   RAY_HIT.t = t0; RAY_HIT.n[0] = RAY_HIT.n[1] = RAY_HIT.n[2] = 0; RAY_HIT.n[ax] = sg;
   return true;
@@ -2935,12 +2938,13 @@ function boxMesh(w, h, d, color, x, y, z, parent, mat) {
 }
  
 let VM_BEV = false;    
+const _bvD = new V3();
 function bevelBox(w, h, d, r, seg = 2) {
   const g = new THREE.BoxGeometry(w, h, d, seg, seg, seg), p = g.attributes.position, v = new V3(), c = new V3(), hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r;
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
     c.set(Math.max(-hx, Math.min(hx, v.x)), Math.max(-hy, Math.min(hy, v.y)), Math.max(-hz, Math.min(hz, v.z)));
-    const dd = v.clone().sub(c); if (dd.lengthSq() > 1e-12) { dd.normalize(); v.copy(c).addScaledVector(dd, r); }
+    const dd = _bvD.copy(v).sub(c); if (dd.lengthSq() > 1e-12) { dd.normalize(); v.copy(c).addScaledVector(dd, r); }
     p.setXYZ(i, v.x, v.y, v.z);
   }
   g.computeVertexNormals();
@@ -2949,9 +2953,9 @@ function bevelBox(w, h, d, r, seg = 2) {
 }
  
 function smoothSeams(g) {
-  const p = g.attributes.position, n = g.attributes.normal, m = new Map(), key = (i) => `${p.getX(i).toFixed(5)},${p.getY(i).toFixed(5)},${p.getZ(i).toFixed(5)}`;
-  for (let i = 0; i < p.count; i++) { const k = key(i), a = m.get(k) || [0, 0, 0]; a[0] += n.getX(i); a[1] += n.getY(i); a[2] += n.getZ(i); m.set(k, a); }
-  for (let i = 0; i < p.count; i++) { const a = m.get(key(i)), l = Math.hypot(a[0], a[1], a[2]) || 1; n.setXYZ(i, a[0] / l, a[1] / l, a[2] / l); }
+  const P = g.attributes.position.array, N = g.attributes.normal.array, n = P.length / 3, m = new Map(), id = new Int32Array(n), S = [], R = (v) => Math.round(v * 1e5) + 1048576;    
+  for (let i = 0; i < n; i++) { const k = (R(P[i * 3]) * 2097152 + R(P[i * 3 + 1])), l = R(P[i * 3 + 2]); let q = m.get(k); if (!q) m.set(k, q = new Map()); let a = q.get(l); if (a === undefined) { a = S.length; q.set(l, a); S.push(0, 0, 0); } id[i] = a; S[a] += N[i * 3]; S[a + 1] += N[i * 3 + 1]; S[a + 2] += N[i * 3 + 2]; }
+  for (let i = 0; i < n; i++) { const a = id[i], l = Math.hypot(S[a], S[a + 1], S[a + 2]) || 1; N[i * 3] = S[a] / l; N[i * 3 + 1] = S[a + 1] / l; N[i * 3 + 2] = S[a + 2] / l; }
 }
 function partBox(w, h, d, x, y, z, color, rx = 0, ry = 0, rz = 0) {
   const mn = Math.min(w, h, d), mx = Math.max(w, h, d);
@@ -3320,7 +3324,7 @@ let vmLight = 1;
 function updateViewmodelLight(dt) {
   if ((game.t * 5 | 0) !== (updateViewmodelLight.k | 0)) {
     updateViewmodelLight.k = game.t * 5 | 0;
-    const p = player.body.pos; updateViewmodelLight.lit = bakeRay(p.x, p.y + player.eye, p.z, SUN_DIR.x, SUN_DIR.y, SUN_DIR.z, 60) < 0 ? 1 : 0.78;
+    const p = player.body.pos; updateViewmodelLight.lit = bakeRay(p.x, p.y + player.eye, p.z, SUN_DIR.x, SUN_DIR.y, SUN_DIR.z, 60, true) < 0 ? 1 : 0.78;
   }
   vmLight = lerp(vmLight, updateViewmodelLight.lit || 1, 1 - Math.exp(-4 * dt));
   const f = vmLight + Math.max(0, W.flashT) * 8;
@@ -3924,16 +3928,16 @@ $('cv').after(flareEl);
 const FLARE_PANELS = [...document.querySelectorAll('.ov, #buy, #board, #armory')];
  
 function flareSync() {
-  const off = game.state === 'pause' || game.state === 'over' || game.state === 'menu' || FLARE_PANELS.some((el) => !el.hidden), v = off ? 'hidden' : 'visible';
+  const off = game.state === 'pause' || game.state === 'over' || game.state === 'menu' || flareVis < 0.01 || FLARE_PANELS.some((el) => !el.hidden), v = off ? 'hidden' : 'visible';
   if (flareEl.style.visibility !== v) flareEl.style.visibility = v;
 }
 const _fl = new V3();
-let flareVis = 0, flareT = 0, flareClear = 0;
+let flareBase = 0, flareVis = 0, flareT = 0, flareClear = 0;
 function updateFlare(dt) {
   const night = MAP.theme && MAP.theme.night, on = !night && S.quality !== 'eco' && !(player.flashT > 0);
    
   _fl.copy(camera.position).addScaledVector(SUN_DIR, 100).project(camera);
-  const inFront = _fl.z < 1, W = innerWidth, H = innerHeight, sx = (_fl.x * 0.5 + 0.5) * W, sy = (-_fl.y * 0.5 + 0.5) * H;
+  const inFront = _fl.z < 1, W = VIEW.w, H = VIEW.h, sx = (_fl.x * 0.5 + 0.5) * W, sy = (-_fl.y * 0.5 + 0.5) * H;
    
   const edge = Math.max(Math.abs(_fl.x), Math.abs(_fl.y)), k = inFront ? clamp(1.25 - edge, 0, 1) : 0;
   flareT -= dt;
@@ -3942,10 +3946,10 @@ function updateFlare(dt) {
   flareVis += (target - flareVis) * (1 - Math.exp(-(target > flareVis ? 6 : 10) * dt));
   if (flareVis < 0.01) { if (flareEl.style.opacity !== '0') flareEl.style.opacity = '0'; return; }
   flareEl.style.opacity = (flareVis * 0.85).toFixed(3);
-  const base = Math.min(W, H) * 0.32, cx = W / 2, cy = H / 2;
+  const base = Math.min(W, H) * 0.32; if (flareBase !== base) { flareBase = base; for (const f of FLARE_PARTS) { f.el.style.width = base * f.s + 'px'; f.el.style.height = base * f.s * (f.sy || 1) + 'px'; } }    
+  const cx = W / 2, cy = H / 2;
   for (const f of FLARE_PARTS) {
     const x = sx + (cx - sx) * f.k, y = sy + (cy - sy) * f.k, w = base * f.s, h = w * (f.sy || 1);
-    f.el.style.width = w + 'px'; f.el.style.height = h + 'px';
     f.el.style.transform = `translate(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px)`;
   }
 }
@@ -5875,42 +5879,41 @@ function mhBodyPart(glove, vest, lod) {
   return g;
 }
 function mergeSkinned(parts) {
-  const P = [], N = [], C = [], SI = [], SW = [], CA = [], RM = [], UVH = [], BLK = [], c = new THREE.Color();
+  let T = 0, o = 0; for (const p of parts) T += p.index ? p.index.count : p.attributes.position.count;    
+  const P = new Float32Array(T * 3), N = new Float32Array(T * 3), C = new Float32Array(T * 3), SI = new Uint16Array(T * 4), SW = new Float32Array(T * 4), CA = new Float32Array(T), RM = new Float32Array(T * 2), UVH = new Float32Array(T * 2), BLK = new Float32Array(T * 3), c = new THREE.Color();
   for (const p0 of parts) {
     const pr = p0.parameters; if (HLOD && pr && pr.depth !== undefined && Math.max(pr.width, pr.height, pr.depth) < 0.05) continue;    
-    const g = p0.index ? p0.toNonIndexed() : p0; c.set(p0.userData.color || '#ffffff');
+    const raw = p0.userData.raw, bd = p0.userData.body, ix = raw || bd ? null : p0.index && p0.index.array, g = p0.index && !ix ? p0.toNonIndexed() : p0; c.set(p0.userData.color || '#ffffff');
     const pa = g.attributes.position.array, na = g.attributes.normal.array, bn = p0.userData.bone, cm = p0.userData.camo || 0;
-    const raw = p0.userData.raw, bd = p0.userData.body;
     if (bd) {    
       const gc = new THREE.Color(p0.userData.glove), grm = RM_BY_COLOR[String(p0.userData.glove).toLowerCase()] || [0.8, 0], vs = p0.userData.vest, vc = new THREE.Color(vs ? vs[0] : '#ffffff');
       for (let i = 0, v = 0; i < pa.length; i += 3, v++) {
         const k = bd.kind[v]; if (k === 2 && !vs) continue;
         const ao = 1 - Math.max(0, -na[i + 1]) * 0.22, cl = k === 1 ? gc : k === 2 ? vc : null, cam = k === 0 || (k === 2 && vs[1]) ? 1 : 0;
-        P.push(pa[i], pa[i + 1], pa[i + 2]); N.push(na[i], na[i + 1], na[i + 2]); C.push(cl ? cl.r * ao : ao, cl ? cl.g * ao : ao, cl ? cl.b * ao : ao);
-        SI.push(bd.si[v * 2], bd.si[v * 2 + 1], 0, 0); SW.push(bd.sw[v], 1 - bd.sw[v], 0, 0); CA.push(k === 2 ? (vs[1] ? 1.25 : -0.5) : cam); RM.push(k === 1 ? grm[0] : cam ? 0.93 : 0.82, k === 1 ? grm[1] : 0); UVH.push(0, 0); BLK.push(0, 0, 0);
+        const a = o * 3; P[a] = pa[i]; P[a + 1] = pa[i + 1]; P[a + 2] = pa[i + 2]; N[a] = na[i]; N[a + 1] = na[i + 1]; N[a + 2] = na[i + 2]; C[a] = cl ? cl.r * ao : ao; C[a + 1] = cl ? cl.g * ao : ao; C[a + 2] = cl ? cl.b * ao : ao;
+        SI[o * 4] = bd.si[v * 2]; SI[o * 4 + 1] = bd.si[v * 2 + 1]; SW[o * 4] = bd.sw[v]; SW[o * 4 + 1] = 1 - bd.sw[v]; CA[o] = k === 2 ? (vs[1] ? 1.25 : -0.5) : cam; RM[o * 2] = k === 1 ? grm[0] : cam ? 0.93 : 0.82; RM[o * 2 + 1] = k === 1 ? grm[1] : 0; o++;
       }
       continue;
     }
     if (raw) {    
       for (let i = 0, v = 0; i < pa.length; i += 3, v++) {
-        P.push(pa[i], pa[i + 1], pa[i + 2]); N.push(na[i], na[i + 1], na[i + 2]); C.push(raw.col[i], raw.col[i + 1], raw.col[i + 2]);
-        SI.push(HB.head, HB.neck, 0, 0); SW.push(1 - raw.w[v], raw.w[v], 0, 0); CA.push(raw.kind[v]); UVH.push(raw.uv[v * 2], raw.uv[v * 2 + 1]); BLK.push(raw.bl[i], raw.bl[i + 1], raw.bl[i + 2]); RM.push(raw.low ? 0.55 : raw.kind[v] > 5.5 ? 0.7 : raw.kind[v] > 4.5 ? 0.05 : raw.kind[v] > 3.8 ? 0.42 : raw.kind[v] > 3.3 ? 0.62 : raw.kind[v] > 2 ? (Math.abs(pa[i]) < 0.035 && pa[i + 2] < -0.075 && pa[i + 1] > 1.62 ? 0.36 : 0.5) : raw.col[i] + raw.col[i + 1] < 0.25 && raw.col[i] > 0.03 ? 0.8 : 0.1, 0);    
+        const a = o * 3; for (let q = 0; q < 3; q++) { P[a + q] = pa[i + q]; N[a + q] = na[i + q]; C[a + q] = raw.col[i + q]; BLK[a + q] = raw.bl[i + q]; }
+        SI[o * 4] = HB.head; SI[o * 4 + 1] = HB.neck; SW[o * 4] = 1 - raw.w[v]; SW[o * 4 + 1] = raw.w[v]; CA[o] = raw.kind[v]; UVH[o * 2] = raw.uv[v * 2]; UVH[o * 2 + 1] = raw.uv[v * 2 + 1]; RM[o++ * 2] = (raw.low ? 0.55 : raw.kind[v] > 5.5 ? 0.7 : raw.kind[v] > 4.5 ? 0.05 : raw.kind[v] > 3.8 ? 0.42 : raw.kind[v] > 3.3 ? 0.62 : raw.kind[v] > 2 ? (Math.abs(pa[i]) < 0.035 && pa[i + 2] < -0.075 && pa[i + 1] > 1.62 ? 0.36 : 0.5) : raw.col[i] + raw.col[i + 1] < 0.25 && raw.col[i] > 0.03 ? 0.8 : 0.1);    
       }
       continue;
     }
     const col = String(p0.userData.color || '').toLowerCase();
     const rm = p0.userData.rm || RM_BY_COLOR[col] || (cm === 1 ? [0.93, 0] : cm === 2 ? [0.52, 0] : [0.78, 0]);
-    for (let i = 0; i < pa.length; i += 3) {
+    for (let v = 0, n = ix ? ix.length : pa.length / 3; v < n; v++) {
+      const i = (ix ? ix[v] : v) * 3, a = o * 3;
       const ao = 1 - Math.max(0, -na[i + 1]) * 0.28 - (pa[i + 1] < 0.3 ? 0.06 : 0);    
-      P.push(pa[i], pa[i + 1], pa[i + 2]); N.push(na[i], na[i + 1], na[i + 2]); C.push(c.r * ao, c.g * ao, c.b * ao);
-      SI.push(bn, 0, 0, 0); SW.push(1, 0, 0, 0); CA.push(cm); RM.push(rm[0], rm[1]); UVH.push(0, 0); BLK.push(0, 0, 0);
+      P[a] = pa[i]; P[a + 1] = pa[i + 1]; P[a + 2] = pa[i + 2]; N[a] = na[i]; N[a + 1] = na[i + 1]; N[a + 2] = na[i + 2]; C[a] = c.r * ao; C[a + 1] = c.g * ao; C[a + 2] = c.b * ao;
+      SI[o * 4] = bn; SW[o * 4] = 1; CA[o] = cm; RM[o * 2] = rm[0]; RM[o * 2 + 1] = rm[1]; o++;
     }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aCamo', new THREE.Float32BufferAttribute(CA, 1)); g.setAttribute('aRM', new THREE.Float32BufferAttribute(RM, 2)); g.setAttribute('aUvH', new THREE.Float32BufferAttribute(UVH, 2)); g.setAttribute('aBlink', new THREE.Float32BufferAttribute(BLK, 3));
-  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
-  g.computeBoundingSphere(); g.boundingSphere.radius = 1.6; g.boundingSphere.center.set(0, 0.9, 0);    
+  const g = new THREE.BufferGeometry(), put = (k, A, n) => g.setAttribute(k, new THREE.BufferAttribute(o === T ? A : A.slice(0, o * n), n));
+  put('position', P, 3); put('normal', N, 3); put('color', C, 3); put('aCamo', CA, 1); put('aRM', RM, 2); put('aUvH', UVH, 2); put('aBlink', BLK, 3); put('skinIndex', SI, 4); put('skinWeight', SW, 4);
+  g.boundingSphere = new THREE.Sphere(new V3(0, 0.9, 0), 1.6);    
   return g;
 }
  
@@ -6170,14 +6173,14 @@ function humanDie(b, part, dir) {
 }
 const DEATH_GRAV = 9.0;
  
-const HUM_LOD = { last: 1e9, n: 0, sh: 0 };
+const HUM_LOD = { last: 1e9, n: 0, sh: 0, z: 1 }, HUM_PX = 62;    
 function humanPose(b, dt) {
   const B = b.hm.bones, H = b.hs || (humanInit(b), b.hs), p = b.phys.pos;
   const d2 = camera ? p.distanceToSquared(camera.position) : 0, near = d2 < 45 * 45;
    
    
-  if (b.i <= HUM_LOD.last) { HUM_LOD.n = 0; HUM_LOD.sh = 0; } HUM_LOD.last = b.i;
-  const eco = S.quality === 'eco', slow = S.quality === 'auto' && game.autoPR < 1.05, LD = eco ? 10 : slow ? 14 : 22, cap = eco ? 2 : slow ? 3 : 6;
+  if (b.i <= HUM_LOD.last) { HUM_LOD.n = 0; HUM_LOD.sh = 0; HUM_LOD.z = Math.max(1, 0.8 * Math.tan(BASE_FOV * DEG / 2) / Math.tan(camera.fov * DEG / 2)); } HUM_LOD.last = b.i;
+  const eco = S.quality === 'eco', slow = S.quality === 'auto' && game.autoPR < 1.05, LD = Math.min(eco ? 10 : slow ? 14 : 22, Math.max(6, VIEW.k / HUM_PX)) * HUM_LOD.z * (b.hm.lod === 0 ? 1.15 : 1), cap = eco ? 2 : slow ? 3 : 6;
   let lod = d2 > LD * LD ? 1 : 0; if (!lod) { if (HUM_LOD.n >= cap && d2 > 36) lod = 1; else HUM_LOD.n++; }
   if (b.hm.lod !== lod) { b.hm.lod = lod; b.hm.mesh.geometry = humanGeo(b.baseTeam, b.hm.look, lod, b.hm.face); }
    
@@ -6937,7 +6940,7 @@ function botModel(b, dt) {
    
   if (sp > 2.6 && b.phys.onGround) { b.stepT -= dt; if (b.stepT <= 0) { b.stepT = 1 / clamp(1.55 + 0.42 * sp, 1.6, 3.3); if (p.distanceTo(camera.position) < 30) { sfx('step', b.team === 'A' ? 0.5 : 0.9, { pos: p, surface: surfaceAt(p) }); if (b.team !== player.team) soundCue('step', p); } } }
   if (b.flashT > 0) { b.flashT -= dt; b.fl.visible = true; b.fl.material.rotation = Math.random() * 6; const fs = rand(0.26, 0.38); b.fl.scale.set(fs, fs, 1); } else b.fl.visible = false;
-  if ((b.litT = (b.litT || 0) - dt) <= 0) { b.litT = 0.25; b.lit = bakeRay(p.x, p.y + 0.3, p.z, SUN_DIR.x, SUN_DIR.y, SUN_DIR.z, 60) < 0 ? 1 : 0; b.litC = bakeRay(p.x, p.y + 1.3, p.z, SUN_DIR.x, SUN_DIR.y, SUN_DIR.z, 60) < 0 ? 1 : 0; }
+  if ((b.litT = (b.litT || 0) - dt) <= 0) { b.litT = 0.25; b.lit = bakeRay(p.x, p.y + 0.3, p.z, SUN_DIR.x, SUN_DIR.y, SUN_DIR.z, 60, true) < 0 ? 1 : 0; b.litC = bakeRay(p.x, p.y + 1.3, p.z, SUN_DIR.x, SUN_DIR.y, SUN_DIR.z, 60, true) < 0 ? 1 : 0; }
   b.litS = lerp(b.litS, b.litC === undefined ? 1 : b.litC, 1 - Math.exp(-4 * dt)); b.mat.color.setScalar(lerp(0.55, 1, b.litS));
   hitBoxes(p, b.phys.h, b.boxes, b.leanX || 0, b.leanZ || 0);
 }
@@ -9740,7 +9743,7 @@ function ensureReverb() {
  
 function indoorAmount(x, y, z) {
   let hit = 0; const dirs = [[0, 1, 0], [0.5, 0.85, 0], [-0.5, 0.85, 0], [0, 0.85, 0.5], [0, 0.85, -0.5]];
-  for (const d of dirs) if (bakeRay(x, y, z, d[0], d[1], d[2], 10) >= 0) hit++;
+  for (const d of dirs) if (bakeRay(x, y, z, d[0], d[1], d[2], 10, true) >= 0) hit++;
   return hit / dirs.length;
 }
 function updateReverb(dt) {
@@ -10937,7 +10940,7 @@ function hudTip(text, sec = 2.5) { const t = $('tip'); t.textContent = text; t.h
 let lastHp = -1, lastAmmo = -1, lastK = -1, lastD = -1, lastH = -1;
 function hudUpdate(dt) {
    
-  const fov = camera.fov * DEG, half = window.innerHeight / 2;
+  const fov = camera.fov * DEG, half = VIEW.h / 2;
   const target = Math.max(5, Math.tan(W.spread * DEG) / Math.tan(fov / 2) * half);
   gapNow = lerp(gapNow, target, 1 - Math.exp(-dt * 18));
   sty(xh, '--g', gapNow.toFixed(1) + 'px');
@@ -11916,6 +11919,7 @@ function applySize() {
   const w = window.innerWidth, h = window.innerHeight;
   const pr = Math.min(window.devicePixelRatio || 1, S.quality === 'auto' ? game.autoPR : QUALITY[S.quality] || 1.5);
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
+  VIEW.w = w; VIEW.h = h; VIEW.k = 1.8 * h * pr / 2 / Math.tan(BASE_FOV * DEG / 2);
   camera.aspect = w / h; camera.updateProjectionMatrix(); vmCam.aspect = w / h; vmCam.updateProjectionMatrix();
   document.documentElement.style.setProperty('--u', (Math.min(h, w * 0.6, 560) / 100).toFixed(2) + 'px');    
   const portrait = h > w * 1.05;
@@ -12101,7 +12105,7 @@ $('boot').hidden = true; $('menu').hidden = false; $('prep').hidden = false; PER
 bootRest().catch((e) => { console.error(e); window.__bootSay && window.__bootSay('準備戰場時出錯了：' + (e && e.message || e), true); });
 
  
-const STRIKE = { GI, GI_ORDER, gunIcon, hudFeed, ARM, ARMBG, openArmory, closeArmory, MUS, sting, musicUpdate, applyVolume, AMB, BOOT, PEOPLE, CH, chaseCam, pickMap, menuSquad, SQUAD, surfaceOut, addDecal, adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
+const STRIKE = { flareSync, applySize, VIEW, HUM_LOD, tileNoise, rayAABB, RAY_HIT, bakeRay, GI, GI_ORDER, gunIcon, hudFeed, ARM, ARMBG, openArmory, closeArmory, MUS, sting, musicUpdate, applyVolume, AMB, BOOT, PEOPLE, CH, chaseCam, pickMap, menuSquad, SQUAD, surfaceOut, addDecal, adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
   setView(yaw, pitch) { player.yaw = yaw; player.pitch = pitch; }, traceShot, rayWorld, findPath, damageBot, PART_MUL, mapMeshes, checkWinding, DECOR, ROUND, startMatch, aliveCount, setupBots, onUnitDied, spectateTarget,
   SHOOT_TOKENS, PT, DROPS, setupPoints, spawnDrop, takeDrop, pickableDrop, playerDropGun, RAGE_ARSENAL, SHOP, gaNeed, gaNeedTP, GA_LIVE, GA_BUF, GA_STEP, gaWanted, rageCycleWeapon, armsArm, recoilMul, currentSpread, BOT_GUNS, weaponDamage,
   INV, WEAPONS, GUN_ON, soonSwap, NADES, BOMB, TUT, applyHand, giveOrder, teamEcoMode, stage2Of, TACTICS, PERF, perfReport, runBench, frameStats, STATS: () => STATS, renderStats, SITES, MAPS, switchMap, menuBackdrop, MAP_ORDER, getMap: () => MAP, TEAM_SPAWN, PLAYER_SPAWNS, BOT_SPAWNS, lineClear, nearestNode, buildNav, SMOKES, buyItem, autoBuy, equip, giveWeapon, throwNade, botThrow, plantBomb, giveBomb, endRound, siteAt, useAction, objectiveGoal, botArm, nadesLive, openLayoutEdit, closeLayoutEdit, ED, applyLayout, onGyro, HOLD, T, GYRO, askGyro, joyHome, lookBy, hitDamage, wearArmor, FIRES, DROPS, spawnDrop, playerDropGun, playerDropBomb, clearNades, dropGoalFor, nearDrop, MODE, startMode, endMode, rangeResult, zoneCount, dmRanking, inZone,
