@@ -30,6 +30,7 @@ assets/snd/music/sting.mp3     同上
 其他聲音                      原創（遊戲裡即時合成）
 
 【選單】
+assets/lang/en.json           原創（英文翻譯）
 assets/ui/maps.webp           原創（遊戲畫面截圖）
 assets/ui/icons.webp          原創（遊戲內模型的側影與自繪圖示）
 
