@@ -59,10 +59,11 @@ assets/guns/shotgun_fp.glb、assets/guns/shotgun_tp.glb
 assets/guns/smg_fp.glb、assets/guns/smg_tp.glb
 assets/guns/sniper_fp.glb、assets/guns/sniper_tp.glb
 
-【人物】臉形由變形目標調出來，不是照任何真人製作
+【人物】
+assets/people/people.json     人物模型：Microsoft Rocketbox Avatar Library（Military_Male_01、03、04、05），
+                              MIT，Copyright (c) 2020 Microsoft，全文 licenses/rocketbox-MIT.txt，
+                              https://github.com/microsoft/Microsoft-Rocketbox
+                              本專案修改過：骨架改成遊戲用的、另做簡化版、貼圖合併；國旗、部隊章、姓名條移除，迷彩與制服顏色原創
 assets/guns/arms.glb          手的形狀來自 MakeHuman（CC0），手套、袖子與貼圖原創
-assets/people/people.json     身體與臉：MakeHuman 人體資料與變形目標（CC0）；
-                              皮膚、眼睛、眉毛貼圖：MakeHuman 內建素材與社群素材包 skins02、cheek01、nose01（CC0）；
-                              皮膚作者 jartur69、mindfront、onlytheghosts、toigo
-制服、裝備、迷彩、旗幟        原創，不是任何國家或單位的標誌
+迷彩、隊伍色章、旗幟          原創，不是任何國家或單位的標誌
 http://www.makehumancommunity.org

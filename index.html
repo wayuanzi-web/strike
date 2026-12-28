@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="modulepreload" href="./three.module.min.js"><link rel="preload" href="assets/fonts/title900.woff2?v=fda91855" as="font" type="font/woff2" crossorigin><meta name="theme-color" content="#0e141d"><meta name="description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="破曉突擊"><meta property="og:type" content="website"><meta property="og:title" content="破曉突擊"><meta property="og:description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><meta property="og:url" content="https://wayuanzi-web.github.io/strike/"><meta name="twitter:card" content="summary"><title>破曉突擊</title>
-<style>@font-face{font-family:'Saira Condensed';font-weight:600 700;font-display:swap;src:url(assets/fonts/num600.woff2?v=be8748fb) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:800 900;font-display:swap;src:url(assets/fonts/num800.woff2?v=6c288439) format('woff2')}@font-face{font-family:'DS Title';font-weight:900;font-display:swap;src:url(assets/fonts/title900.woff2?v=fda91855) format('woff2')}</style>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="modulepreload" href="./three.module.min.js"><link rel="preload" href="assets/fonts/title900.woff2?v=97b8a344" as="font" type="font/woff2" crossorigin><meta name="theme-color" content="#0e141d"><meta name="description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="破曉突擊"><meta property="og:type" content="website"><meta property="og:title" content="破曉突擊"><meta property="og:description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><meta property="og:url" content="https://wayuanzi-web.github.io/strike/"><meta name="twitter:card" content="summary"><title>破曉突擊</title>
+<style>@font-face{font-family:'Saira Condensed';font-weight:600 700;font-display:swap;src:url(assets/fonts/num600.woff2?v=be8748fb) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:800 900;font-display:swap;src:url(assets/fonts/num800.woff2?v=6c288439) format('woff2')}@font-face{font-family:'DS Title';font-weight:900;font-display:swap;src:url(assets/fonts/title900.woff2?v=97b8a344) format('woff2')}</style>
 <style>
 
 :root {
@@ -546,7 +546,7 @@ body.lefty #feed { right: auto; left: calc(var(--sl) + var(--u) * 3); top: calc(
       <h3 class="sg">製作名單</h3>
       <ul class="abl">
         <li>3D 引擎：three.js（MIT）</li>
-        <li>人物身體與臉：MakeHuman（CC0），不是照任何真人製作</li>
+        <li>人物模型：Microsoft Rocketbox（MIT），制服顏色與迷彩重新製作；第一人稱手形：MakeHuman（CC0）</li>
         <li>場景與槍的材質：Poly Haven、ambientCG（CC0）</li>
         <li>槍聲：The Free Firearm Sound Library（CC0），錄音 Ben Jaszczak、Brian Nelson、Kevin Heras、Matthew Nanney</li>
         <li>字型：Noto Sans TC、Saira Condensed（SIL OFL 1.1）</li>
@@ -755,7 +755,7 @@ import * as THREE from './three.module.min.js';
  
 const LANG$KEY = 'strike.lang';
 const LANG$WANT = (() => { try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'zh') { localStorage.setItem(LANG$KEY, q); return q; } return localStorage.getItem(LANG$KEY) === 'en' ? 'en' : 'zh'; } catch (e) { return 'zh'; } })();
-const L$D = LANG$WANT === 'en' ? await (async () => { for (let i = 0; i < 3; i++) { try { const r = await fetch('assets/lang/en.json?v=d6b7f8b8'); if (r.ok) return await r.json(); } catch (e) {   } await new Promise((r) => setTimeout(r, 600 * (i + 1))); } return null; })() : null;    
+const L$D = LANG$WANT === 'en' ? await (async () => { for (let i = 0; i < 3; i++) { try { const r = await fetch('assets/lang/en.json?v=cf8952c0'); if (r.ok) return await r.json(); } catch (e) {   } await new Promise((r) => setTimeout(r, 600 * (i + 1))); } return null; })() : null;    
 const LANG = L$D ? 'en' : 'zh', L$R = {}; if (L$D) for (const k in L$D) if (!(L$D[k] in L$R)) L$R[L$D[k]] = k;
 const L$ = L$D ? (s) => { const v = L$D[s]; return v === undefined ? s : v; } : (s) => s;
 const L$zh = L$D ? (s) => { const v = L$R[s]; return v === undefined ? s : v; } : (s) => s;    
@@ -846,7 +846,7 @@ const S = Object.assign({}, DEFAULTS);
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) {   } }
 function saveSettings() { saveWrite('strike.settings', S); }
  
-const BUILD = '20261227-2327';    
+const BUILD = '20261228-0301';    
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
  
 
@@ -5274,10 +5274,9 @@ function botThrow(b, type, tx, ty, tz) {
 
 
 
-const MH_ATLAS = [768, 1600, 1344], PEOPLE_VER = '6d20acbd', PEOPLE_SIZE = 2909865;
-let MH_HEAD_UV, MH_BROW_TEX, MH_HEADS, MH_BODY, MH_BODY_L;
-const PEOPLE = { state: 'loading', k: 0, tries: 0 };
-function peopleSet(d) { MH_HEAD_UV = d.uv; MH_BROW_TEX = d.brow; MH_HEADS = d.heads; MH_BODY = d.body; MH_BODY_L = d.bodyL; PEOPLE.k = 1; PEOPLE.state = 'ok'; }
+const PEOPLE_VER = 'd40c4d51', PEOPLE_SIZE = 2985867;
+const PEOPLE = { state: 'loading', k: 0, tries: 0, d: null };
+function peopleSet(d) { if (!d || !d.models || d.models.length < 4) throw new Error('people data incomplete'); PEOPLE.d = d; PEOPLE.k = 1; PEOPLE.state = 'ok'; }
 async function peopleFetch() {
   const r = await fetch('assets/people/people.json?v=' + PEOPLE_VER, { cache: 'force-cache' }); if (!r.ok) throw new Error('people ' + r.status);
   if (!r.body || !r.body.getReader) return r.json();
@@ -5630,24 +5629,6 @@ const CAMO_TEX = (function () {
   c.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.premultiplyAlpha = false; t.generateMipmaps = true; return t;
 })();
- 
-const FACE_MH = (function () {
-  const N = 512, Q = N / 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d');
-  const X = (x) => (x / 0.2 + 0.5) * N, Y = (y) => (1 - (y - 1.55) / 0.2) * N;
-  let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (const s of [-1, 1]) for (let k = 0; k < 300; k++) {
-    const t = rnd(), bx = (0.01 + t * 0.042) * s, by = 1.7015 + Math.sin(t * 2.6) * 0.0045 - t * 0.002 + (rnd() - 0.5) * 0.0045 * (1 - t * 0.5);
-    c.strokeStyle = `rgba(34,25,19,${0.42 + rnd() * 0.2 - t * 0.2})`; c.lineWidth = 0.75 * Q; c.beginPath(); c.moveTo(X(bx), Y(by) + 1.5 * Q); c.lineTo(X(bx) + 3.5 * s * Q, Y(by) - 1.5 * Q); c.stroke();
-  }
-  for (let k = 0; k < 2600; k++) { const x = (rnd() - 0.5) * 0.13, y = 1.555 + rnd() * 0.07; if (y > 1.607 && Math.abs(x) > 0.032) continue; if (y > 1.628) continue; if (Math.abs(y - 1.614) < 0.007 && Math.abs(x) < 0.026) continue; c.fillStyle = `rgba(40,30,24,${0.16 + rnd() * 0.2})`; c.fillRect(X(x), Y(y), 1.3, 1.3); }
-  for (let k = 0; k < 5200; k++) { const x = (rnd() - 0.5) * 0.13, y = 1.555 + rnd() * 0.07; if (y > 1.607 && Math.abs(x) > 0.032) continue; if (y > 1.628) continue; if (Math.abs(y - 1.614) < 0.007 && Math.abs(x) < 0.026) continue; c.fillStyle = `rgba(34,26,21,${0.14 + rnd() * 0.2})`; c.fillRect(X(x), Y(y), 1, 1.6); }
-  for (let k = 0; k < 900; k++) { const x = (rnd() - 0.5) * 0.15, y = 1.56 + rnd() * 0.17; c.fillStyle = `rgba(${rnd() < 0.5 ? '120,70,55' : '70,45,35'},${0.05 + rnd() * 0.07})`; c.fillRect(X(x), Y(y), 1 + rnd() * 1.6, 1 + rnd() * 1.6); }    
-  c.lineCap = 'round';
-  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { c.strokeStyle = 'rgba(60,38,30,0.16)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(X(0.047 * s), Y(1.683 + (k - 1) * 0.003)); c.lineTo(X(0.056 * s), Y(1.684 + (k - 1) * 0.0065)); c.stroke(); }
-  for (let k = 0; k < 3; k++) { c.strokeStyle = 'rgba(60,38,30,0.11)'; c.lineWidth = 1.4; c.beginPath(); for (let i = 0; i <= 24; i++) { const x = (i / 24 - 0.5) * 0.085, y = 1.716 + k * 0.0075 + Math.sin(i * 0.6 + k * 2) * 0.0008 - x * x * 0.9; i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y)); } c.stroke(); }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; return t;
-})();
- 
 function patchHumanMat(m, rim, camo) {
   const U = m.userData.rimU = { value: new THREE.Color().setRGB(...rim.split(',').map(Number)) };
   const C = m.userData.camoU = camo.map((c) => ({ value: new THREE.Color(c) }));
@@ -5657,17 +5638,16 @@ function patchHumanMat(m, rim, camo) {
   m.userData.skinU = { value: new THREE.Color(pick(SKIN_TONES)) };
   m.userData.lampU = { value: new THREE.Color(0, 0, 0) };
   m.userData.hitsU = { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 0, 0)) }; m.userData.hitN = 0;    
-  m.userData.headTU = { value: mhHeadTex(0) }; m.userData.headNU = { value: mhHeadTex(0, 1) }; m.userData.blinkU = { value: 0 }; m.userData.gazeU = { value: new THREE.Vector2() }; m.userData.browU = { value: new THREE.Vector4(0.1, 0.07, 0.05, 0) };    
-  const MH_AT = typeof MH_ATLAS !== 'undefined' ? MH_ATLAS : [640, 1344, 1088];
+  m.userData.blinkU = { value: 0 };    
   m.userData.outU = { value: 0 };    
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uRim = U; sh.uniforms.uOut = m.userData.outU; C.forEach((u, i) => { sh.uniforms['uC' + i] = u; }); sh.uniforms.uHits = m.userData.hitsU; sh.uniforms.uCamoK = m.userData.camoK;
     sh.uniforms.uCamoT = { value: CAMO_TEX }; sh.uniforms.uSkin = m.userData.skinU; sh.uniforms.uLampH = m.userData.lampU; sh.uniforms.uFl = LIGHT_U.uFl;
-    sh.uniforms.uFaceT = { value: FACE_TEX }; sh.uniforms.uFaceM = { value: FACE_MH }; sh.uniforms.uHeadT = m.userData.headTU; sh.uniforms.uHeadN = m.userData.headNU; sh.uniforms.uBlink = m.userData.blinkU; sh.uniforms.uGaze = m.userData.gazeU; sh.uniforms.uBrow = m.userData.browU; sh.uniforms.uBrowT = { value: mhBrowTex() };
-    sh.vertexShader = 'attribute float aCamo;\nattribute vec2 aRM;\nattribute vec2 aUvH;\nattribute vec3 aBlink;\nuniform float uBlink;\nvarying vec2 vUvH;\nvarying float vCamo;\nvarying vec3 vRest;\nvarying vec3 vRN;\nvarying vec3 vHw;\nvarying vec2 vRM;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += aBlink * uBlink;\nvCamo = aCamo; vRest = position; vRN = normal; vRM = aRM; vUvH = aUvH;')
+    sh.uniforms.uFaceT = { value: FACE_TEX };
+    sh.vertexShader = 'attribute float aCamo;\nattribute vec2 aRM;\nvarying float vCamo;\nvarying vec3 vRest;\nvarying vec3 vRN;\nvarying vec3 vHw;\nvarying vec2 vRM;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCamo = aCamo; vRest = position; vRN = normal; vRM = aRM;')
       .replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvHw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = `uniform vec4 uHits[6]; uniform vec4 uCamoK; uniform vec3 uRim; uniform float uOut; uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform sampler2D uCamoT; uniform vec3 uSkin; uniform vec3 uLampH; uniform sampler2D uFaceT; uniform sampler2D uFaceM; uniform sampler2D uHeadT; uniform sampler2D uHeadN; uniform vec2 uGaze; uniform sampler2D uBrowT; uniform vec4 uBrow;
-varying vec2 vUvH; varying float vCamo; varying vec3 vRest; varying vec3 vRN; varying vec3 vHw; varying vec2 vRM;
+    sh.fragmentShader = `uniform vec4 uHits[6]; uniform vec4 uCamoK; uniform vec3 uRim; uniform float uOut; uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform sampler2D uCamoT; uniform vec3 uSkin; uniform vec3 uLampH; uniform sampler2D uFaceT; 
+varying float vCamo; varying vec3 vRest; varying vec3 vRN; varying vec3 vHw; varying vec2 vRM;
 ${FL_GLSL}
 float clothH(vec3 p, vec3 n) {
   vec3 w = abs(n); w /= (w.x + w.y + w.z + 1e-4);
@@ -5696,8 +5676,6 @@ vec3 bumpN(vec3 n, vec3 vp, float h, float k) {
       .replace('#include <color_fragment>', `#include <color_fragment>
   {
     vec3 base0 = diffuseColor.rgb;
-    vec3 headTx = texture2D(uHeadT, vUvH + step(4.5, vCamo) * step(vCamo, 5.5) * uGaze / vec2(${MH_AT[0]}.0, ${MH_AT[1]}.0)).rgb; vec2 bq = vec2(vRest.x / 0.14 + 0.5, (1.72 - vRest.y) / 0.035);
-    float browTx = texture2D(uBrowT, vec2(clamp(bq.x, 0.0, 1.0), (uBrow.a + clamp(bq.y, 0.0, 1.0)) * 0.25)).r;
     vec3 w = abs(vRN); w /= (w.x + w.y + w.z + 1e-4);
     vec3 q1 = vRest * uCamoK.x; vec4 t = texture2D(uCamoT, q1.zy) * w.x + texture2D(uCamoT, q1.xz) * w.y + texture2D(uCamoT, q1.xy) * w.z;
     vec3 q2 = vRest * uCamoK.x * 2.9 + 0.37; vec4 t2 = texture2D(uCamoT, q2.zy) * w.x + texture2D(uCamoT, q2.xz) * w.y + texture2D(uCamoT, q2.xy) * w.z;
@@ -5719,21 +5697,11 @@ vec3 bumpN(vec3 n, vec3 vp, float h, float k) {
     float cw = clamp(vCamo, 0.0, 1.0) * (1.0 - step(1.5, vCamo)), sw = step(1.5, vCamo);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * cam * 1.25, cw);
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uSkin * (0.94 + 0.12 * t.a), sw);
-    if (vCamo > 5.5) { if (fract(vRest.x * 620.0 + vRest.y * 150.0) < 0.52) discard; diffuseColor.rgb = base0; }
-    else if (vCamo > 2.5) {
-      diffuseColor.rgb = base0 * headTx;
-      if (vCamo < 4.5 && vRN.z < -0.05 && bq.x > 0.0 && bq.x < 1.0 && bq.y > 0.0 && bq.y < 1.0) {
-        float ba = smoothstep(0.07, 0.6, browTx) * smoothstep(-0.05, -0.3, vRN.z);
-        diffuseColor.rgb = mix(diffuseColor.rgb, uBrow.rgb * (0.75 + 0.5 * t2.a), ba * 0.82);
-      }
-    }
     if (sw > 0.5 && vCamo < 2.5 && vRest.y > 1.55 && vRest.y < 1.75 && vRN.z < -0.05) {
       vec2 fuv = vec2(vRest.x / 0.2 + 0.5, (vRest.y - 1.55) / 0.2);
-      vec4 fc = vCamo > 2.5 ? texture2D(uFaceM, fuv) : texture2D(uFaceT, fuv);
+      vec4 fc = texture2D(uFaceT, fuv);
       diffuseColor.rgb = mix(diffuseColor.rgb, pow(fc.rgb, vec3(2.2)), fc.a * smoothstep(-0.05, -0.4, vRN.z));
     }
-    if (vCamo > 2.5) { float hm = clamp(1.0 - abs(vCamo - 3.5) * 2.5, 0.0, 1.0); float sp = texture2D(uCamoT, vRest.xy * 47.0 + vRest.zz * 31.0).a;
-      diffuseColor.rgb *= 1.0 - hm * 0.28 * smoothstep(0.42, 0.6, sp); }
     diffuseColor.rgb *= 0.9 + 0.1 * t.a;
     if (sw < 0.5 && vRM.y < 0.5) diffuseColor.rgb *= 0.86 + 0.26 * t2.b;
     { float sd = abs(vRN.z), side = step(0.75, abs(vRN.x)) * cw;
@@ -5761,13 +5729,6 @@ vec3 bumpN(vec3 n, vec3 vp, float h, float k) {
        
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 0.74; reflectedLight.indirectSpecular *= 0.85; reflectedLight.directDiffuse *= 1.28; reflectedLight.directSpecular *= 1.2;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-  { vec2 nuv = vec2(vUvH.x, vUvH.y * ${(MH_AT[1] / MH_AT[2]).toFixed(5)}); vec3 mapN = texture2D(uHeadN, nuv).xyz * 2.0 - 1.0;
-    if (vCamo > 2.5 && vCamo < 4.5 && nuv.y < 0.995) {
-      vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 st0 = dFdx(nuv), st1 = dFdy(nuv);
-      vec3 q1p = cross(q1, normal), q0p = cross(normal, q0); vec3 Tn = q1p * st0.x + q0p * st1.x, Bn = q1p * st0.y + q0p * st1.y;
-      float dt2 = max(dot(Tn, Tn), dot(Bn, Bn)), sc = dt2 == 0.0 ? 0.0 : inversesqrt(dt2);
-      normal = normalize(Tn * (mapN.x * sc * 0.8) + Bn * (mapN.y * sc * 0.8) + normal * mapN.z);
-    } }
   if (vestM(vCamo) + plateM(vCamo, vRM, vRest) > 0.5) { vec3 mo = molle(vRest, vRN); normal = bumpN(normal, -vViewPosition, mo.x - mo.z * 0.3, 0.0022); }
   { float cwN = clamp(vCamo, 0.0, 1.0) * (1.0 - step(1.5, vCamo)); if (cwN > 0.5 || vRM.x > 0.85) normal = bumpN(normal, -vViewPosition, clothH(vRest, vRN), 0.0016);
     else if (vCamo > 1.5 && vCamo < 4.5) { vec3 aw = abs(vRN); aw /= (aw.x + aw.y + aw.z + 1e-4); vec3 sp = vRest * 34.0;
@@ -5782,18 +5743,11 @@ vec3 bumpN(vec3 n, vec3 vp, float h, float k) {
 outgoingLight += uRim * pow(1.0 - abs(dot(normalize(normal), vec3(0.0, 0.0, 1.0))), 3.0) * 0.26 * smoothstep(5.0, 14.0, vViewPosition.z);
 if (uOut < 0.0) outgoingLight *= 1.0 + uOut * smoothstep(8.0, 22.0, vViewPosition.z) * smoothstep(0.1, 0.6, 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))));
 if (uOut > 0.0) outgoingLight += uRim * uRim / max(max(uRim.r * uRim.r, uRim.b * uRim.b), 0.01) * uOut * smoothstep(8.0, 22.0, vViewPosition.z) * smoothstep(0.4, 0.9, 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))));
-if (vCamo > 4.5 && vCamo < 5.5) { vec3 eR = reflect(-normalize(vViewPosition), normalize(normal));
-  outgoingLight += vec3(1.0, 0.97, 0.92) * (min(pow(max(dot(eR, normalize(vec3(0.22, 0.1, 0.97))), 0.0), 150.0) * 3.0, 1.1) + pow(max(dot(eR, normalize(vec3(-0.4, 0.15, 0.9))), 0.0), 60.0) * 0.3); }
-#if NUM_DIR_LIGHTS > 0
-if (vCamo > 2.5 && vCamo < 4.5) { float ndl = dot(normalize(normal), directionalLights[0].direction);
-  float thin = smoothstep(0.07, 0.1, abs(vRest.x)) * 0.8 + 0.6;
-  outgoingLight += diffuseColor.rgb * directionalLights[0].color * vec3(0.55, 0.16, 0.08) * (exp(-pow((ndl + 0.05) / 0.32, 2.0)) * 0.22 * thin + max(-ndl, 0.0) * 0.05); }
-#endif
 if (vCamo > 1.5 && vCamo < 4.5) outgoingLight += diffuseColor.rgb * vec3(0.9, 0.35, 0.25) * pow(1.0 - abs(dot(normalize(normal), vec3(0.0, 0.0, 1.0))), 2.0) * 0.22;
 outgoingLight += diffuseColor.rgb * (flashLight(vHw) * 1.6 + uLampH * (0.55 + 0.45 * max(normalize(normal).y, 0.0)));
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'human19'; return m;
+  m.customProgramCacheKey = () => 'human20'; return m;
 }
  
 const _hq = new THREE.Quaternion(), _hv1 = new V3(), _hv2 = new V3();
@@ -5878,98 +5832,13 @@ function hCyl(r, h, x, y, z, color, bone, rx = 0, rz = 0, seg = 10) {
   if (HLOD) seg = 6;
   const g = new THREE.CylinderGeometry(r, r, h, seg); g.rotateX(rx); g.rotateZ(rz); g.translate(x, y, z); return hp(g, color, bone);
 }
- 
-const MH_CACHE = {}, MH_TEX = {}, MH_WAIT = [];    
-function mhLoad(u) { let t; MH_WAIT.push(new Promise((r) => { t = new THREE.TextureLoader().load(u, r, undefined, r); })); return t; }
-function mhHeadTex(fi, nrm) {
-  if (typeof MH_HEADS === 'undefined') return null; const H = MH_HEADS[fi % MH_HEADS.length], k = H.name + (nrm ? 'n' : '');
-  if (!MH_TEX[k]) { const t = mhLoad(nrm ? H.ntex : H.tex); t.colorSpace = nrm ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; MH_TEX[k] = t; }
-  return MH_TEX[k];
-}
-function mhBrowTex() {
-  if (!MH_BROW_TEX) return null;
-  if (!MH_TEX.brow) { const t = mhLoad(MH_BROW_TEX); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; MH_TEX.brow = t; }
-  return MH_TEX.brow;
-}
-function mhHeadPart(fi) {
-  const H = MH_HEADS[fi % MH_HEADS.length];
-  if (!MH_CACHE[H.name]) {
-    const b64 = (s, T) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new T(u.buffer); };
-    const p = b64(H.p, Uint16Array), n = b64(H.nrm, Uint8Array), c = b64(H.c, Uint8Array), k = b64(H.k, Uint8Array), wn = b64(H.wn, Uint8Array), tri = b64(H.tri || MH_HEADS[0].tri, Uint16Array);
-    const uvq = b64(MH_HEAD_UV, Uint16Array), uv = new Float32Array(tri.length * 2), blq = b64(H.bl, Uint8Array), bl = new Float32Array(tri.length * 3);
-    const N = tri.length, pos = new Float32Array(N * 3), nrm = new Float32Array(N * 3), col = new Float32Array(N * 3), kind = new Float32Array(N), w = new Float32Array(N);
-    for (let i = 0; i < N; i++) {
-      const v = tri[i];
-      for (let a = 0; a < 3; a++) { pos[i * 3 + a] = p[v * 3 + a] / 65535 * 0.4 - 0.2 + (a === 1 ? 1.65 : 0); nrm[i * 3 + a] = n[v * 3 + a] / 255 * 2 - 1; col[i * 3 + a] = c[v * 3 + a] / 255; }
-      kind[i] = k[v] / 10; w[i] = wn[v] / 255; uv[i * 2] = uvq[v * 2] / 65535; uv[i * 2 + 1] = uvq[v * 2 + 1] / 65535; for (let a = 0; a < 3; a++) { const q = blq[v * 3 + a]; bl[i * 3 + a] = Math.abs(q - 127.5) < 1 ? 0 : q / 255 * 0.04 - 0.02; }
-    }
-    MH_CACHE[H.name] = { pos, nrm, col, kind, w, uv, bl };
-  }
-  const D = MH_CACHE[H.name], g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(D.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(D.nrm, 3));
-  g.userData = { color: '#ffffff', bone: HB.head, camo: 3, raw: D };
-  return g;
-}
- 
-function mhHeadPartLow(fi) {
-  const H = MH_HEADS[fi % MH_HEADS.length], L = H.low, key = H.name + 'L';
-  if (!L) return mhHeadPart(fi);
-  if (!MH_CACHE[key]) {
-    const b64 = (s, T) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new T(u.buffer); };
-    const p = b64(L.p, Uint16Array), n = b64(L.nrm, Uint8Array), c = b64(L.c, Uint8Array), wn = b64(L.wn, Uint8Array), tri = b64(L.tri, Uint16Array);
-    const N = tri.length, pos = new Float32Array(N * 3), nrm = new Float32Array(N * 3), col = new Float32Array(N * 3), kind = new Float32Array(N), w = new Float32Array(N), uv = new Float32Array(N * 2), bl = new Float32Array(N * 3);
-    for (let i = 0; i < N; i++) { const v = tri[i];
-      for (let a = 0; a < 3; a++) { pos[i * 3 + a] = p[v * 3 + a] / 65535 * 0.4 - 0.2 + (a === 1 ? 1.65 : 0); nrm[i * 3 + a] = n[v * 3 + a] / 255 * 2 - 1; col[i * 3 + a] = c[v * 3 + a] / 255; }
-      w[i] = wn[v] / 255; }
-    MH_CACHE[key] = { pos, nrm, col, kind, w, uv, bl, low: true };
-  }
-  const D = MH_CACHE[key], g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(D.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(D.nrm, 3));
-  g.userData = { color: '#ffffff', bone: HB.head, camo: 0, raw: D };
-  return g;
-}
- 
-const MH_BODY_C = {};
-function mhBodyPart(glove, vest, lod) {
-  const key = lod ? 'l' : 'h';
-  if (!MH_BODY_C[key]) {
-    const b64 = (s, T) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new T(u.buffer); };
-    const B = lod ? MH_BODY_L : MH_BODY, p = b64(B.p, Uint16Array), n = b64(B.nrm, Uint8Array), bi = b64(B.bi, Uint8Array), bw = b64(B.bw, Uint8Array), kd = b64(B.kind, Uint8Array), tri = b64(B.tri, Uint16Array);
-    const N = tri.length, pos = new Float32Array(N * 3), nrm = new Float32Array(N * 3), si = new Uint8Array(N * 2), sw = new Float32Array(N), kind = new Uint8Array(N);
-    for (let i = 0; i < N; i++) { const v = tri[i];
-      for (let a = 0; a < 3; a++) { pos[i * 3 + a] = p[v * 3 + a] / 65535 * 3.4 - 1.2; nrm[i * 3 + a] = n[v * 3 + a] / 127.5 - 1; }
-      si[i * 2] = bi[v * 2]; si[i * 2 + 1] = bi[v * 2 + 1]; sw[i] = bw[v] / 255; kind[i] = kd[v]; }
-    MH_BODY_C[key] = { pos, nrm, si, sw, kind };
-  }
-  const D = MH_BODY_C[key], g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(D.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(D.nrm, 3));
-  g.userData = { color: '#ffffff', bone: HB.chest, camo: 1, body: D, glove, vest };
-  return g;
-}
 function mergeSkinned(parts) {
   let T = 0, o = 0; for (const p of parts) T += p.index ? p.index.count : p.attributes.position.count;    
-  const P = new Float32Array(T * 3), N = new Float32Array(T * 3), C = new Float32Array(T * 3), SI = new Uint16Array(T * 4), SW = new Float32Array(T * 4), CA = new Float32Array(T), RM = new Float32Array(T * 2), UVH = new Float32Array(T * 2), BLK = new Float32Array(T * 3), c = new THREE.Color();
+  const P = new Float32Array(T * 3), N = new Float32Array(T * 3), C = new Float32Array(T * 3), SI = new Uint16Array(T * 4), SW = new Float32Array(T * 4), CA = new Float32Array(T), RM = new Float32Array(T * 2), c = new THREE.Color();
   for (const p0 of parts) {
     const pr = p0.parameters; if (HLOD && pr && pr.depth !== undefined && Math.max(pr.width, pr.height, pr.depth) < 0.05) continue;    
-    const raw = p0.userData.raw, bd = p0.userData.body, ix = raw || bd ? null : p0.index && p0.index.array, g = p0.index && !ix ? p0.toNonIndexed() : p0; c.set(p0.userData.color || '#ffffff');
+    const ix = p0.index && p0.index.array, g = p0.index && !ix ? p0.toNonIndexed() : p0; c.set(p0.userData.color || '#ffffff');
     const pa = g.attributes.position.array, na = g.attributes.normal.array, bn = p0.userData.bone, cm = p0.userData.camo || 0;
-    if (bd) {    
-      const gc = new THREE.Color(p0.userData.glove), grm = RM_BY_COLOR[String(p0.userData.glove).toLowerCase()] || [0.8, 0], vs = p0.userData.vest, vc = new THREE.Color(vs ? vs[0] : '#ffffff');
-      for (let i = 0, v = 0; i < pa.length; i += 3, v++) {
-        const k = bd.kind[v]; if (k === 2 && !vs) continue;
-        const ao = 1 - Math.max(0, -na[i + 1]) * 0.22, cl = k === 1 ? gc : k === 2 ? vc : null, cam = k === 0 || (k === 2 && vs[1]) ? 1 : 0;
-        const a = o * 3; P[a] = pa[i]; P[a + 1] = pa[i + 1]; P[a + 2] = pa[i + 2]; N[a] = na[i]; N[a + 1] = na[i + 1]; N[a + 2] = na[i + 2]; C[a] = cl ? cl.r * ao : ao; C[a + 1] = cl ? cl.g * ao : ao; C[a + 2] = cl ? cl.b * ao : ao;
-        SI[o * 4] = bd.si[v * 2]; SI[o * 4 + 1] = bd.si[v * 2 + 1]; SW[o * 4] = bd.sw[v]; SW[o * 4 + 1] = 1 - bd.sw[v]; CA[o] = k === 2 ? (vs[1] ? 1.25 : -0.5) : cam; RM[o * 2] = k === 1 ? grm[0] : cam ? 0.93 : 0.82; RM[o * 2 + 1] = k === 1 ? grm[1] : 0; o++;
-      }
-      continue;
-    }
-    if (raw) {    
-      for (let i = 0, v = 0; i < pa.length; i += 3, v++) {
-        const a = o * 3; for (let q = 0; q < 3; q++) { P[a + q] = pa[i + q]; N[a + q] = na[i + q]; C[a + q] = raw.col[i + q]; BLK[a + q] = raw.bl[i + q]; }
-        SI[o * 4] = HB.head; SI[o * 4 + 1] = HB.neck; SW[o * 4] = 1 - raw.w[v]; SW[o * 4 + 1] = raw.w[v]; CA[o] = raw.kind[v]; UVH[o * 2] = raw.uv[v * 2]; UVH[o * 2 + 1] = raw.uv[v * 2 + 1]; RM[o++ * 2] = (raw.low ? 0.55 : raw.kind[v] > 5.5 ? 0.7 : raw.kind[v] > 4.5 ? 0.05 : raw.kind[v] > 3.8 ? 0.42 : raw.kind[v] > 3.3 ? 0.62 : raw.kind[v] > 2 ? (Math.abs(pa[i]) < 0.035 && pa[i + 2] < -0.075 && pa[i + 1] > 1.62 ? 0.36 : 0.5) : raw.col[i] + raw.col[i + 1] < 0.25 && raw.col[i] > 0.03 ? 0.8 : 0.1);    
-      }
-      continue;
-    }
     const col = String(p0.userData.color || '').toLowerCase();
     const rm = p0.userData.rm || RM_BY_COLOR[col] || (cm === 1 ? [0.93, 0] : cm === 2 ? [0.52, 0] : [0.78, 0]);
     for (let v = 0, n = ix ? ix.length : pa.length / 3; v < n; v++) {
@@ -5980,15 +5849,15 @@ function mergeSkinned(parts) {
     }
   }
   const g = new THREE.BufferGeometry(), put = (k, A, n) => g.setAttribute(k, new THREE.BufferAttribute(o === T ? A : A.slice(0, o * n), n));
-  put('position', P, 3); put('normal', N, 3); put('color', C, 3); put('aCamo', CA, 1); put('aRM', RM, 2); put('aUvH', UVH, 2); put('aBlink', BLK, 3); put('skinIndex', SI, 4); put('skinWeight', SW, 4);
+  put('position', P, 3); put('normal', N, 3); put('color', C, 3); put('aCamo', CA, 1); put('aRM', RM, 2); put('skinIndex', SI, 4); put('skinWeight', SW, 4);
   g.boundingSphere = new THREE.Sphere(new V3(0, 0.9, 0), 1.6);    
   return g;
 }
  
 const HUMAN_GEO = {};
 function humanGeo(team, look = 'grunt', lod = 0, faceI = 0) {
-  const mh = look !== 'elite' && typeof MH_HEADS !== 'undefined';    
-  const key = team + look + lod + (mh ? 'f' + faceI % MH_HEADS.length : ''); if (HUMAN_GEO[key]) return HUMAN_GEO[key];
+   
+    const key = team + look + lod; if (HUMAN_GEO[key]) return HUMAN_GEO[key];
   HLOD = lod;
   const PAL = PALETTE[team], W = '#ffffff';    
   const boss = look === 'boss', elite = look === 'elite', face0 = faceI;
@@ -5999,7 +5868,7 @@ function humanGeo(team, look = 'grunt', lod = 0, faceI = 0) {
   const band = boss ? '#c8202a' : elite ? '#d8262e' : PAL.band, gold = '#d9a93a';
   const parts = [];
   const add = (...a) => parts.push(...a);
-  const body = !elite && typeof MH_BODY !== 'undefined', nb = (...a) => { if (!body) parts.push(...a); };    
+  const nb = add;
    
   for (const s of [-1, 1]) {
     const x = 0.1 * s, th = s < 0 ? HB.thighL : HB.thighR, kn = s < 0 ? HB.kneeL : HB.kneeR, ft = s < 0 ? HB.footL : HB.footR;
@@ -6031,7 +5900,6 @@ function humanGeo(team, look = 'grunt', lod = 0, faceI = 0) {
   }
    
   nb(hTorso(0.17, 0.165, 0.24, 0, 1.12, 0, W, HB.spine, 1, 0.64), hTorso(0.205, 0.175, 0.32, 0, 1.33, 0, W, HB.chest, 1, 0.62), hEll(0.2, 0.07, 0.13, 0, 1.47, 0, W, HB.chest, 1, 10, 5));
-  if (body) add(mhBodyPart(glove, boss ? null : [us ? '#ffffff' : vest, us ? 1 : 0], lod));
   if (boss) {
      
     add(hBox(0.012, 0.36, 0.02, 0, 1.25, -0.128, '#141a24', HB.chest), hBox(0.012, 0.22, 0.02, 0, 1.08, -0.11, '#141a24', HB.spine));
@@ -6045,7 +5913,7 @@ function humanGeo(team, look = 'grunt', lod = 0, faceI = 0) {
     const vk = us ? 1 : 0, vC = us ? W : vest, vD = us ? W : vestD, pC = us ? W : pouch;    
     nb(hBox(0.33, 0.33, 0.05, 0, 1.31, -0.125, vC, HB.chest, vk), hBox(0.31, 0.31, 0.012, 0, 1.31, -0.153, vD, HB.chest, vk),
       hBox(0.33, 0.35, 0.05, 0, 1.31, 0.12, vC, HB.chest, vk), hBox(0.06, 0.22, 0.2, -0.19, 1.25, 0, vD, HB.chest, vk), hBox(0.06, 0.22, 0.2, 0.19, 1.25, 0, vD, HB.chest, vk),
-      hBox(0.07, 0.03, 0.26, -0.13, 1.47, 0, vC, HB.chest, vk), hBox(0.07, 0.03, 0.26, 0.13, 1.47, 0, vC, HB.chest, vk));    
+      hBox(0.07, 0.03, 0.26, -0.13, 1.47, 0, vC, HB.chest, vk), hBox(0.07, 0.03, 0.26, 0.13, 1.47, 0, vC, HB.chest, vk));
     for (let k = 0; k < 3; k++) add(hBox(0.085, 0.12, 0.05, -0.095 + k * 0.095, 1.2, -0.17, pC, HB.chest, vk), hBox(0.087, 0.03, 0.052, -0.095 + k * 0.095, 1.25, -0.172, vD, HB.chest, vk));
     if (us) {
       for (let k = 0; k < 3; k++) add(hBox(0.06, 0.035, 0.022, -0.095 + k * 0.095, 1.272, -0.168, '#3d4a35', HB.chest));                        
@@ -6086,8 +5954,7 @@ function humanGeo(team, look = 'grunt', lod = 0, faceI = 0) {
    
   const face = elite ? '#1d1e20' : skin;         
   const fk = elite ? 0 : SK;
-  if (mh) add(lod ? mhHeadPartLow(face0) : mhHeadPart(face0));
-  else {
+  {
   add(hTorso(0.054, 0.058, 0.12, 0, 1.54, 0.005, elite ? '#1b1c1e' : skin, HB.neck, elite ? 0 : SK, 1, 10));
   add(hEll(0.096, 0.118, 0.108, 0, 1.665, 0, face, HB.head, fk, 18, 14), hEll(0.072, 0.05, 0.072, 0, 1.585, -0.028, face, HB.head, fk, 12, 8));    
    
@@ -6101,7 +5968,7 @@ function humanGeo(team, look = 'grunt', lod = 0, faceI = 0) {
    
   if (elite) add(hBox(0.19, 0.05, 0.05, 0, 1.68, -0.1, '#0c0d0e', HB.head), hBox(0.16, 0.034, 0.02, 0, 1.68, -0.124, '#3a6070', HB.head), hBox(0.205, 0.02, 0.2, 0, 1.68, 0.0, '#0c0d0e', HB.head));
   else if (boss) add(hRM(hBox(0.17, 0.032, 0.02, 0, 1.678, -0.108, '#0b0b0c', HB.head), RM_GLASS), hBox(0.012, 0.012, 0.11, -0.092, 1.682, -0.05, '#101113', HB.head), hBox(0.012, 0.012, 0.11, 0.092, 1.682, -0.05, '#101113', HB.head));
-  else if (!mh) add(hBox(0.15, 0.004, 0.006, 0, 1.696, -0.112, '#18191b', HB.head), hBox(0.004, 0.004, 0.11, -0.088, 1.69, -0.055, '#18191b', HB.head), hBox(0.004, 0.004, 0.11, 0.088, 1.69, -0.055, '#18191b', HB.head));    
+  else add(hBox(0.15, 0.004, 0.006, 0, 1.696, -0.112, '#18191b', HB.head), hBox(0.004, 0.004, 0.11, -0.088, 1.69, -0.055, '#18191b', HB.head), hBox(0.004, 0.004, 0.11, 0.088, 1.69, -0.055, '#18191b', HB.head));    
   if (boss) add(hBox(0.07, 0.016, 0.02, 0, 1.628, -0.106, '#2a1f18', HB.head));    
   if (team === 'B' && !elite && !boss) add(hEll(0.105, 0.06, 0.1, 0, 1.6, -0.02, '#4a4f3e', HB.head, 0, 10, 6, Math.PI * 0.45, Math.PI * 0.55));    
   if (boss) {
@@ -6111,31 +5978,12 @@ function humanGeo(team, look = 'grunt', lod = 0, faceI = 0) {
       hBox(0.04, 0.04, 0.012, 0, 1.79, -0.13, gold, HB.head), hBox(0.2, 0.012, 0.012, 0, 1.75, -0.104, gold, HB.head), hBox(0.21, 0.012, 0.21, 0, 1.775, 0, '#c8202a', HB.head));
   } else {
      
-    const hc = elite ? '#1a1b1d' : PAL.helmet, h0 = parts.length;
-    if (mh) add(hEll(0.112, 0.112, 0.128, 0, 1.712, 0.002, hc, HB.head, 1, 20, 8, 0, Math.PI * 0.52), hTorso(0.1125, 0.1125, 0.012, 0, 1.705, 0.002, us ? '#6f6648' : '#22261e', HB.head, 0, 1.143, 20),    
-      ...(mh ? [] : [hBox(0.042, 0.012, 0.014, 0, 1.577, -0.09, strap, HB.head)]));    
-    const CH = mh && MH_HEADS[face0 % MH_HEADS.length].chin || [1.586, -0.095];
-    if (mh) add(hLimb(0.0042, [-0.018, CH[0] - 0.024, CH[1] + 0.03], [0.018, CH[0] - 0.024, CH[1] + 0.03], strap, HB.head, 0, 5));    
-    if (mh && !lod) for (const sx of [-1, 1]) add(hLimb(0.0042, [0.1 * sx, 1.722, -0.04], [0.09 * sx, 1.632, -0.03], strap, HB.head, 0, 5), hLimb(0.0042, [0.102 * sx, 1.722, 0.05], [0.09 * sx, 1.632, -0.03], strap, HB.head, 0, 5),
-      hLimb(0.0042, [0.09 * sx, 1.632, -0.03], [0.018 * sx, CH[0] - 0.024, CH[1] + 0.03], strap, HB.head, 0, 5), hBox(0.008, 0.014, 0.014, 0.091 * sx, 1.632, -0.03, '#1d1d1b', HB.head));    
-    if (mh && !lod) {
-      const vel = us ? '#a89a78' : '#2c3226';
-      add(hBox(0.07, 0.004, 0.06, 0, 1.823, 0.005, vel, HB.head));    
-      add(hBox(0.1, 0.004, 0.004, 0, 1.778, 0.107, '#161614', HB.head, 0, 0, 0, 0.45), hBox(0.1, 0.004, 0.004, 0, 1.778, 0.107, '#161614', HB.head, 0, 0, 0, -0.45));    
-      add(hBox(0.03, 0.018, 0.04, 0.042, 1.813, 0.05, '#3b3c38', HB.head), hBox(0.012, 0.006, 0.012, 0.042, 1.824, 0.05, '#c9c4a8', HB.head));    
-      add(hBox(0.075, 0.042, 0.03, 0, 1.728, 0.128, us ? W : '#23271f', HB.head, us ? 1 : 0), hLimb(0.003, [0.02, 1.75, 0.13], [0.02, 1.8, 0.07], '#141414', HB.head, 0, 5));    
-      if (us) for (const sx of [-1, 1]) add(hEll(0.02, 0.036, 0.03, 0.104 * sx, 1.66, 0.012, '#5f5238', HB.head, 0, 10, 6), hBox(0.012, 0.03, 0.012, 0.11 * sx, 1.7, 0.012, '#3d3626', HB.head));    
-      add(hLimb(0.003, [-0.1, 1.645, -0.005], [-0.062, 1.6, -0.085], '#141414', HB.head, 0, 5), hEll(0.008, 0.008, 0.01, -0.055, 1.598, -0.092, '#101010', HB.head, 0, 6, 4));    
-    }
-    if (!mh) add(hEll(0.132, 0.12, 0.142, 0, 1.705, 0.008, hc, HB.head, elite ? 0 : 1, 14, 6, 0, Math.PI * 0.55), hTorso(0.134, 0.136, 0.02, 0, 1.7, 0.008, '#1b1c1d', HB.head, 0, 1.06, 14));
-    const cx = mh ? 0.098 : 0.115, cc = us ? '#5f5238' : '#1c1e20';
-    if (us && mh) for (const sx of [-1, 1]) add(hBox(0.014, 0.034, 0.11, 0.11 * sx, 1.722, 0.0, '#9a8763', HB.head), hBox(0.014, 0.03, 0.035, 0.106 * sx, 1.7, 0.045, '#9a8763', HB.head),
-      hBox(0.017, 0.012, 0.075, 0.113 * sx, 1.73, 0.0, '#6f6044', HB.head));    
-    else add(hCyl(0.036, 0.03, -cx, 1.662, 0.012, cc, HB.head, 0, Math.PI / 2, 10), hCyl(0.036, 0.03, cx, 1.662, 0.012, cc, HB.head, 0, Math.PI / 2, 10));
-    if (us && mh) add(hBox(0.046, 0.04, 0.016, 0, 1.768, -0.116, '#1d1e20', HB.head, 0, -0.3), hBox(0.026, 0.02, 0.014, 0, 1.764, -0.128, '#0c0c0d', HB.head, 0, -0.3), hBox(0.05, 0.006, 0.02, 0, 1.79, -0.108, '#1d1e20', HB.head, 0, -0.3));    
-    if (!(us && mh)) add(hBox(0.05, 0.035, 0.03, 0, mh ? 1.785 : 1.765, mh ? -0.112 : -0.135, '#16171a', HB.head));
+    const hc = elite ? '#1a1b1d' : PAL.helmet;
+    add(hEll(0.132, 0.12, 0.142, 0, 1.705, 0.008, hc, HB.head, elite ? 0 : 1, 14, 6, 0, Math.PI * 0.55), hTorso(0.134, 0.136, 0.02, 0, 1.7, 0.008, '#1b1c1d', HB.head, 0, 1.06, 14));
+    const cx = 0.115, cc = us ? '#5f5238' : '#1c1e20';
+    add(hCyl(0.036, 0.03, -cx, 1.662, 0.012, cc, HB.head, 0, Math.PI / 2, 10), hCyl(0.036, 0.03, cx, 1.662, 0.012, cc, HB.head, 0, Math.PI / 2, 10));
+    add(hBox(0.05, 0.035, 0.03, 0, 1.765, -0.135, '#16171a', HB.head));
     add(hBox(0.06, 0.03, 0.012, 0, 1.74, 0.145, band, HB.head));    
-    if (mh) for (let i = h0; i < parts.length; i++) { parts[i].computeBoundingBox(); if (parts[i].boundingBox.min.y > 1.69) parts[i].translate(0, 0.014, 0); }    
     if (elite) add(hBox(0.09, 0.04, 0.06, 0, 1.765, -0.17, '#0e0f10', HB.head), hCyl(0.018, 0.05, -0.025, 1.745, -0.2, '#0e0f10', HB.head, Math.PI / 2), hCyl(0.018, 0.05, 0.025, 1.745, -0.2, '#0e0f10', HB.head, Math.PI / 2));
   }
    
@@ -6159,6 +6007,7 @@ function humanGeo(team, look = 'grunt', lod = 0, faceI = 0) {
 }
  
 let HUMAN_SEQ = 0;
+function humGeo(rb, team, look, lod, face) { return rb ? rbGeo(rbModel(look, face), lod) : humanGeo(team, look, lod, face); }
 function makeHuman(team, look = 'grunt') {
   const camo = CAMO[look === 'grunt' ? team : look];
   const mat = patchHumanMat(HUMAN_MAT.clone(), PALETTE[team].rim, camo);
@@ -6168,21 +6017,21 @@ function makeHuman(team, look = 'grunt') {
     bn.position.set(p[0] - pp[0], p[1] - pp[1], p[2] - pp[2]);
     if (HB_PARENT[i] >= 0) bones[HB_PARENT[i]].add(bn);
   });
-  const face = HUMAN_SEQ++ % (MH_HEADS ? MH_HEADS.length : 4); mat.userData.skinU.value.set(MH_HEADS ? MH_HEADS[face].tone : SKIN_TONES[face]);
-  if (MH_HEADS) mat.userData.headTU.value = mhHeadTex(face); mat.userData.headNU.value = mhHeadTex(face, 1); if (MH_HEADS) { const bc = new THREE.Color(MH_HEADS[face].brow); mat.userData.browU.value.set(bc.r, bc.g, bc.b, face % MH_HEADS.length); }
-  humanGeo(team, look, 1, face);    
-  const mesh = new THREE.SkinnedMesh(humanGeo(team, look, 0, face), mat);
+  const face = HUMAN_SEQ++ % 12, rb = PEOPLE.state === 'ok'; mat.userData.skinU.value.set(SKIN_TONES[face % SKIN_TONES.length]);
+   
+  humGeo(rb, team, look, 1, face);
+  const mesh = new THREE.SkinnedMesh(humGeo(rb, team, look, 0, face), rb ? rbMat(mat, team) : mat);
   mesh.add(bones[0]); mesh.updateMatrixWorld(true);
   mesh.bind(new THREE.Skeleton(bones));
   mesh.frustumCulled = true; mesh.boundingSphere = new THREE.Sphere(new V3(0, 0.9, 0), 1.75);    
   const g = new THREE.Group(); g.add(mesh);
-  return { g, mesh, bones, mat, look, team, face };
+  const hm = { g, mesh, bones, mat, look, team, face, rb: -1 }; if (rb) rbDress(hm, team, look); return hm;
 }
  
 function setHumanLook(b, look) {
   if (!b.hm || b.hm.look === look) return;
   b.hm.look = look; b.hm.lod = -1;
-  const cm = CAMO[look === 'grunt' ? b.baseTeam : look]; b.mat.userData.camoU.forEach((u, i) => u.value.set(cm[i]));
+  const cm = CAMO[look === 'grunt' ? b.baseTeam : look]; b.mat.userData.camoU.forEach((u, i) => u.value.set(cm[i])); if (b.hm.rb >= 0) rbDress(b.hm, b.baseTeam, look);
 }
 
  
@@ -6250,7 +6099,7 @@ function humanPose(b, dt) {
   if (b.i <= HUM_LOD.last) { HUM_LOD.n = 0; HUM_LOD.sh = 0; HUM_LOD.z = Math.max(1, 0.8 * Math.tan(BASE_FOV * DEG / 2) / Math.tan(camera.fov * DEG / 2)); } HUM_LOD.last = b.i;
   const eco = S.quality === 'eco', slow = S.quality === 'auto' && game.autoPR < 1.05, LD = Math.min(eco ? 10 : slow ? 14 : 22, Math.max(6, VIEW.k / HUM_PX)) * HUM_LOD.z * (b.hm.lod === 0 ? 1.15 : 1), cap = eco ? 2 : slow ? 3 : 6;
   let lod = d2 > LD * LD ? 1 : 0; if (!lod) { if (HUM_LOD.n >= cap && d2 > 36) lod = 1; else HUM_LOD.n++; }
-  if (b.hm.lod !== lod) { b.hm.lod = lod; b.hm.mesh.geometry = humanGeo(b.baseTeam, b.hm.look, lod, b.hm.face); }
+  if (b.hm.lod !== lod) { b.hm.lod = lod; b.hm.mesh.geometry = humGeo(b.hm.rb >= 0, b.baseTeam, b.hm.look, lod, b.hm.face); }
    
   if (CHAR_SHADOW) {
     const cast = !lod && d2 < 256 && HUM_LOD.sh < 4 && b.g.visible !== false;
@@ -6259,13 +6108,11 @@ function humanPose(b, dt) {
     if (!b.hm.mesh.receiveShadow) b.hm.mesh.receiveShadow = true;
   }
   if (!lod) {    
-    const E = b.hm.eye || (b.hm.eye = { t: 1 + Math.random() * 4, b: -1, g: 0.5, gx: 0, gy: 0 }), U = b.hm.mat.userData;
+    const E = b.hm.eye || (b.hm.eye = { t: 1 + Math.random() * 4, b: -1 }), U = b.hm.mat.userData;
     if (!b.alive) U.blinkU.value += (0.8 - U.blinkU.value) * Math.min(1, dt * 4);
     else {
       if (E.b >= 0) { E.b += dt; const k = E.b < 0.06 ? E.b / 0.06 : 1 - (E.b - 0.06) / 0.11; U.blinkU.value = Math.max(0, k) * 1.05; if (E.b > 0.17) { E.b = -1; U.blinkU.value = 0; } }
       else if ((E.t -= dt) <= 0) { E.t = 2.5 + Math.random() * 3.5; E.b = 0; }
-      if ((E.g -= dt) <= 0) { E.g = 0.5 + Math.random() * 1.8; E.gx = (Math.random() - 0.5) * 14; E.gy = (Math.random() - 0.5) * 6; }
-      U.gazeU.value.x += (E.gx - U.gazeU.value.x) * Math.min(1, dt * 22); U.gazeU.value.y += (E.gy - U.gazeU.value.y) * Math.min(1, dt * 22);
     }
   }
   for (const k in H) hSpring(H[k], 0, dt);
@@ -6430,6 +6277,97 @@ const HUMAN_GUN_P = [0.16, 0.0, -0.3];
 
 
 
+const RB_TEX = {}, RB_GEO = {}, RB_WAIT = [], RB_BOSS = 3;    
+const RB_BOOT = { A: '#8a7050', B: '#3a2e24', elite: '#1b1b1c', boss: '#121214' }, RB_GLOVE = { A: '#75654b', B: '#383a30', elite: '#1b1b1c', boss: '#ffffff' };
+function rbModel(look, face) { return look === 'boss' ? RB_BOSS : look === 'elite' ? 0 : face % 3; }
+function rbTex(i, nrm) {
+  const k = i + (nrm ? 'n' : ''); if (RB_TEX[k]) return RB_TEX[k];
+  let t; RB_WAIT.push(new Promise((r) => { t = new THREE.TextureLoader().load(PEOPLE.d.models[i][nrm ? 'ntex' : 'tex'], r, undefined, r); }));
+  t.colorSpace = nrm ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; return (RB_TEX[k] = t);
+}
+function rbGeo(i, lod) {
+  const key = i * 2 + lod; if (RB_GEO[key]) return RB_GEO[key];
+  const D = PEOPLE.d, M = D.models[i][lod ? 'far' : 'near'], b64 = (s, T) => { const bin = atob(s), u = new Uint8Array(bin.length); for (let j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j); return new T(u.buffer); };
+  const q = b64(M.p, Uint16Array), P = new Float32Array(M.n * 3); for (let j = 0; j < P.length; j++) { const a = j % 3; P[j] = D.lo[a] + q[j] / 65535 * (D.hi[a] - D.lo[a]); }
+  const n = b64(M.nr, Int8Array), l = b64(M.bl, Int8Array), pad = (s) => { const o = new Int8Array(M.n * 4); for (let v = 0; v < M.n; v++) { o[v * 4] = s[v * 3]; o[v * 4 + 1] = s[v * 3 + 1]; o[v * 4 + 2] = s[v * 3 + 2]; } return o; };    
+  const g = new THREE.BufferGeometry(), put = (k, A, s, nm) => g.setAttribute(k, new THREE.BufferAttribute(A, s, nm));
+  put('position', P, 3); put('normal', pad(n), 4, true); put('aUvH', b64(M.uv, Uint16Array), 2, true); put('aBlink', pad(l), 4, true); put('skinIndex', b64(M.bi, Uint8Array), 4); put('skinWeight', b64(M.bw, Uint8Array), 4, true);
+  g.setIndex(new THREE.BufferAttribute(b64(M.ix, Uint16Array), 1)); g.boundingSphere = new THREE.Sphere(new V3(0, 0.9, 0), 1.6); return (RB_GEO[key] = g);
+}
+ 
+function rbMat(base, team) {
+  const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMap: VM_ENV, envMapIntensity: 0.45 }), ud = base.userData; m.color = base.color; m.userData = ud;
+  const R = ud.rb = { t: { value: null }, n: { value: null }, boot: { value: new THREE.Color() }, glove: { value: new THREE.Color() }, band: { value: new THREE.Color(PALETTE[team].band) }, k: { value: 0 } };    
+  m.onBeforeCompile = (sh) => {
+    const U = sh.uniforms; ud.camoU.forEach((u, i) => { U['uC' + i] = u; }); U.uRim = ud.rimU; U.uOut = ud.outU; U.uHits = ud.hitsU; U.uCamoK = ud.camoK; U.uLampH = ud.lampU; U.uBlink = ud.blinkU; U.uCamoT = { value: CAMO_TEX }; U.uFl = LIGHT_U.uFl;
+    U.uT = R.t; U.uN = R.n; U.uBoot = R.boot; U.uGlove = R.glove; U.uBand = R.band; U.uKind = R.k;
+    sh.vertexShader = 'attribute vec2 aUvH;\nattribute vec3 aBlink;\nuniform float uBlink;\nvarying vec2 vUvH;\nvarying vec3 vRest;\nvarying vec3 vRN;\nvarying vec3 vHw;\nvarying float vArm;\n' + sh.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvUvH = aUvH; vArm = dot(vec4(equal(skinIndex, vec4(10.0))) + vec4(equal(skinIndex, vec4(13.0))), skinWeight); vRest = position; vRN = normal; transformed += aBlink * (uBlink * 0.02);')
+      .replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvHw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = `uniform vec4 uHits[6]; uniform vec4 uCamoK; uniform vec3 uRim; uniform float uOut; uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform sampler2D uCamoT; uniform vec3 uLampH;
+uniform sampler2D uT; uniform sampler2D uN; uniform vec3 uBoot; uniform vec3 uGlove; uniform vec3 uBand; uniform float uKind;
+varying vec2 vUvH; varying vec3 vRest; varying vec3 vRN; varying vec3 vHw; varying float vArm; float rbCloth, rbSkin, rbGloss;
+${FL_GLSL}
+` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+  vec3 rbN = texture2D(uN, vUvH).xyz;
+  {
+    vec3 tx = texture2D(uT, vUvH).rgb; float headP = step(${(832 / 1536).toFixed(5)}, vUvH.x) * step(vUvH.y, ${(704 / 1024).toFixed(5)}), bodyP = step(vUvH.x, ${(832 / 1536).toFixed(5)}) * step(vUvH.y, 0.8125);
+    rbCloth = smoothstep(0.35, 0.65, rbN.z); float raw = 1.0 - rbCloth, ax = abs(vRest.x); vec3 rn = normalize(vRN);
+    vec3 w = abs(rn); w /= (w.x + w.y + w.z + 1e-4);
+    vec3 q1 = vRest * uCamoK.x; vec4 t = texture2D(uCamoT, q1.zy) * w.x + texture2D(uCamoT, q1.xz) * w.y + texture2D(uCamoT, q1.xy) * w.z;
+    vec3 q2 = vRest * uCamoK.x * 2.9 + 0.37; vec4 t2 = texture2D(uCamoT, q2.zy) * w.x + texture2D(uCamoT, q2.xz) * w.y + texture2D(uCamoT, q2.xy) * w.z;
+    vec3 q3 = vRest * vec3(uCamoK.x * 4.0, uCamoK.x * 1.6, uCamoK.x * 4.0) + 0.71; float t3 = texture2D(uCamoT, q3.zy).g * w.x + texture2D(uCamoT, q3.xy).g * (w.y + w.z);
+    float bk = uCamoK.z, sf = uCamoK.y, ca = t.r + (t2.g - 0.5) * bk + (t3 - 0.5) * bk * 0.5, cb = t.g + (t2.b - 0.5) * bk, cc = t.b + (t2.r - 0.5) * bk * 1.3;
+    vec3 cam = uC0; cam = mix(cam, uC1, smoothstep(0.52 - sf, 0.52 + sf, ca)); cam = mix(cam, uC2, smoothstep(0.6 - sf, 0.6 + sf, cb)); cam = mix(cam, uC3, smoothstep(0.67 - sf * 0.6, 0.67 + sf * 0.6, cc) * 0.85);
+    cam = mix((uC0 + uC1 + uC2) / 3.0, cam, uCamoK.w) * (0.93 + 0.14 * t2.a);
+    vec3 c = mix(tx, cam * tx.g * 2.75, rbCloth);
+    float bootM = bodyP * raw * step(vRest.y, 0.33), handM = bodyP * raw * step(0.12, ax) * step(vRest.y, 0.905) * step(0.6, vRest.y);
+    c = mix(c, tx.g * 2.5 * uBoot, bootM); if (uKind < 1.5) c = mix(c, tx.g * 2.5 * uGlove, handM * step(abs(tx.r - tx.b), 0.03));
+    c = mix(c, vec3(0.2, 0.17, 0.13) * (0.5 + 0.7 * t.b) * (0.4 + tx.g * 1.4), (1.0 - smoothstep(0.0, 0.36, vRest.y)) * 0.26);
+    float arm = step(0.5, vArm) * step(0.215, ax) * step(abs(vRest.z), 0.03) * step(1.29, vRest.y) * step(vRest.y, 1.352) * step(0.4, abs(rn.x)), bandM = max(arm, max(step(abs(vRest.x), 0.03) * step(0.07, vRest.z) * step(1.735, vRest.y) * step(vRest.y, 1.762), step(abs(vRest.x - 0.075), 0.036) * step(vRest.z, -0.08) * step(1.392, vRest.y) * step(vRest.y, 1.41)));
+    rbSkin = headP * raw; rbGloss = headP * step(0.44, vUvH.y) * step(0.6, vUvH.x) * raw;
+    if (uKind > 1.5) {
+      vec3 gold = vec3(0.62, 0.36, 0.06); bandM = 0.0; c = mix(c, vec3(0.5, 0.02, 0.025) * (0.5 + tx.g), step(0.5, vArm) * step(1.235, vRest.y) * step(vRest.y, 1.29) * rbCloth);
+      float sp = step(0.115, ax) * step(ax, 0.2) * step(1.43, vRest.y) * step(0.5, rn.y) * step(abs(vRest.z), 0.034), md = step(abs(vRest.x + 0.085), 0.04) * step(vRest.z, -0.07) * step(1.372, vRest.y) * step(vRest.y, 1.396) * step(0.25, fract(vRest.x * 62.0)), cp = step(length(vec2(vRest.x, vRest.y - 1.785)), 0.011) * step(vRest.z, -0.08);
+      c = mix(c, gold, max(sp * step(0.3, fract(vRest.z * 45.0)), max(md, cp))); }
+    else if (uKind > 0.5) {
+      float eye = step(1.668, vRest.y) * step(vRest.y, 1.708) * step(ax, 0.056) * step(vRest.z, -0.05), hood = headP * raw * (1.0 - eye) * step(vUvH.y, 0.46);
+      c = mix(c, vec3(0.014) + 0.02 * t2.b, hood); rbSkin *= 1.0 - hood; bandM = max(bandM, 0.0); c = mix(c, vec3(0.6, 0.02, 0.03), arm); bandM = 0.0; }
+    c = mix(c, uBand * (0.45 + tx.g * 1.1), bandM); rbSkin *= 1.0 - rbGloss;
+    for (int i = 0; i < 6; i++) { vec4 h = uHits[i]; if (h.w > 0.0) {
+      float side = h.z < 0.0 ? step(vRest.z, h.z * 0.4) * step(rn.z, 0.35) : step(h.z * 0.4, vRest.z) * step(-0.35, rn.z);
+      vec2 dv = vRest.xy - h.xy; float n = texture2D(uCamoT, vRest.xy * 13.0 + vRest.zz * 9.0 + h.xy * 5.0).a;
+      float dd = side < 0.5 ? 9.0 : length(vec2(dv.x, dv.y < 0.0 ? dv.y * 0.42 : dv.y * 1.2)) / h.w + (n - 0.5) * 0.55, st = 1.0 - smoothstep(0.6, 1.0, dd), core = 1.0 - smoothstep(0.0, 0.55, dd);
+      c = mix(c, c * vec3(0.42, 0.12, 0.1) * (0.85 + 0.3 * n), st * 0.75); c = mix(c, vec3(0.055, 0.012, 0.01), core * 0.55); c *= 1.0 - (1.0 - smoothstep(0.0045, 0.009, length(dv))) * 0.92 * side; } }
+    diffuseColor.rgb *= c;
+  }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(0.62, 0.93, rbCloth), 0.5, rbSkin); roughnessFactor = mix(roughnessFactor, 0.16, rbGloss);')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  { vec2 mn = rbN.xy * 2.0 - 1.0; mn.y = -mn.y; vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 s0 = dFdx(vUvH), s1 = dFdy(vUvH);
+    vec3 q1p = cross(q1, normal), q0p = cross(normal, q0), Tn = q1p * s0.x + q0p * s1.x, Bn = q1p * s0.y + q0p * s1.y; float dt2 = max(dot(Tn, Tn), dot(Bn, Bn)), sc = dt2 == 0.0 ? 0.0 : inversesqrt(dt2);
+    normal = normalize(Tn * (mn.x * sc * 1.15) + Bn * (mn.y * sc * 1.15) + normal * sqrt(max(0.05, 1.0 - dot(mn, mn)))); }`)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= 0.78; reflectedLight.indirectSpecular *= 0.85; reflectedLight.directDiffuse *= 1.28; reflectedLight.directSpecular *= 1.2;')
+      .replace('#include <opaque_fragment>', `{ float nv = 1.0 - abs(dot(normalize(normal), normalize(vViewPosition)));
+  outgoingLight += (reflectedLight.indirectDiffuse * 1.3 + reflectedLight.directDiffuse * 0.35) * pow(nv, 3.0) * rbCloth;
+  float vz = vViewPosition.z, rimF = pow(1.0 - abs(dot(normalize(normal), vec3(0.0, 0.0, 1.0))), 3.0); outgoingLight += uRim * rimF * 0.26 * smoothstep(5.0, 14.0, vz);
+  if (uOut < 0.0) outgoingLight *= 1.0 + uOut * smoothstep(8.0, 22.0, vz) * smoothstep(0.1, 0.6, nv);
+  if (uOut > 0.0) outgoingLight += uRim * uRim / max(max(uRim.r * uRim.r, uRim.b * uRim.b), 0.01) * uOut * smoothstep(8.0, 22.0, vz) * smoothstep(0.4, 0.9, nv);
+#if NUM_DIR_LIGHTS > 0
+  if (rbSkin > 0.5) { float ndl = dot(normalize(normal), directionalLights[0].direction); outgoingLight += diffuseColor.rgb * directionalLights[0].color * vec3(0.55, 0.16, 0.08) * exp(-pow((ndl + 0.05) / 0.32, 2.0)) * 0.16; }
+#endif
+  outgoingLight += diffuseColor.rgb * (flashLight(vHw) * 1.6 + uLampH * (0.55 + 0.45 * max(normalize(normal).y, 0.0))); }
+#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'soldier2'; return m;
+}
+ 
+function rbDress(hm, team, look) {
+  const i = rbModel(look, hm.face), R = hm.mat.userData.rb, k = look === 'grunt' ? team : look; hm.rb = i;
+  R.t.value = rbTex(i); R.n.value = rbTex(i, 1); R.boot.value.set(RB_BOOT[k]); R.glove.value.set(RB_GLOVE[k]); R.k.value = look === 'boss' ? 2 : look === 'elite' ? 1 : 0;
+}
+
+
+
 const ENEMY_NAMES = [L$('鐵狼'), L$('赤隼'), L$('灰熊'), L$('夜梟'), L$('黑蠍')];
 const ALLY_NAMES = [L$('曉鷹'), L$('青嵐'), L$('石竹'), L$('白鷺')];
 const bots = [];                     
@@ -6538,8 +6476,9 @@ function botSpawn(b, sx, sz, faceX = 0, faceZ = 0) {
 }
  
 function* initBotsG() {
+  if (PEOPLE.state === 'ok') for (let i = 0; i <= RB_BOSS; i++) { rbTex(i); rbTex(i, 1); if (i === RB_BOSS) { rbGeo(i, 0); yield; rbGeo(i, 1); } yield; }    
   let q = HUMAN_SEQ; const L = ENEMY_NAMES.map((n) => [n, 'B']).concat(ALLY_NAMES.map((n) => [n, 'A']));
-  for (const [, t] of L) { const f = q++ % (MH_HEADS ? MH_HEADS.length : 4); for (const lod of [1, 0]) { humanGeo(t, 'grunt', lod, f); yield; } }
+  for (const [, t] of L) { const f = q++ % 12; for (const lod of [1, 0]) { humGeo(PEOPLE.state === 'ok', t, 'grunt', lod, f); yield; } }
   for (const [n, t] of L) { makeBot(n, t); yield; }
 }
  
@@ -12242,7 +12181,7 @@ function* bootCompile(sc, cam, wait) {
 function* bootTextures() {
   const S0 = new Set();
   for (const sc of [scene, vmScene]) { const L = []; sc.traverse((o) => L.push(o)); for (const o of L) for (const m of [].concat(o.material || [])) for (const k in m) { const t = m[k]; if (t && t.isTexture && t.image && !t.isRenderTargetTexture && !S0.has(t)) { S0.add(t); renderer.initTexture(t); yield; } } }
-  for (const k in MH_TEX) { const t = MH_TEX[k]; if (t.image && t.image.width) { renderer.initTexture(t); yield; } }
+  for (const k in RB_TEX) { const t = RB_TEX[k]; if (t.image && t.image.width) { renderer.initTexture(t); yield; } }
 }
 async function bootRest() {
   await bootYield(); const wait = [];
@@ -12252,7 +12191,7 @@ async function bootRest() {
   const pt = performance.now(), tick = setInterval(() => bootPct(0.42 + 0.2 * PEOPLE.k), 200); await PEOPLE.p; clearInterval(tick); BOOT.t[L$('等人物資料')] = [Math.round(performance.now() - pt), 0];
   await bootRun(L$('人物'), 0.62, 0.8, initBotsG(), 27);
   await bootRun(L$('人物著色器'), 0.8, 0.83, bootCompile(scene, camera, wait), 60); await bootRun(L$('手上的槍'), 0.83, 0.86, bootCompile(vmScene, vmCam, wait), 30);
-  await Promise.race([Promise.all(MH_WAIT), new Promise((r) => setTimeout(r, 6000))]);
+  await Promise.race([Promise.all(RB_WAIT), new Promise((r) => setTimeout(r, 6000))]);
   await bootRun(L$('貼圖'), 0.86, 0.92, bootTextures(), 60); await bootSettle(wait);
   if (await bootRun(L$('預熱'), 0.92, 1, warmG(), 60, 2500) && PEOPLE.state === 'ok') game.warmMap = MAP.id;    
   menuBackdrop(); PERF.readyMs = Math.round(performance.now()); PERF.boot = BOOT; BOOT.ready = true;
@@ -12268,7 +12207,7 @@ $('boot').hidden = true; $('menu').hidden = false; $('prep').hidden = false; PER
 bootRest().catch((e) => { console.error(e); window.__bootSay && window.__bootSay(L$('準備戰場時出錯了：') + (e && e.message || e), true); });
 
  
-const STRIKE = { KB_ACT, KEYS, HELD, setInputMode, kn, keyOf, bindKey, BIND, pointerLocked, isTouch, openPerf, L$t, flareSync, applySize, VIEW, HUM_LOD, tileNoise, rayAABB, RAY_HIT, bakeRay, GI, GI_ORDER, gunIcon, hudFeed, ARM, ARMBG, openArmory, closeArmory, MUS, sting, musicUpdate, applyVolume, AMB, BOOT, PEOPLE, CH, chaseCam, pickMap, menuSquad, SQUAD, surfaceOut, addDecal, adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
+const STRIKE = { PEOPLE, humGeo, KB_ACT, KEYS, HELD, setInputMode, kn, keyOf, bindKey, BIND, pointerLocked, isTouch, openPerf, L$t, flareSync, applySize, VIEW, HUM_LOD, tileNoise, rayAABB, RAY_HIT, bakeRay, GI, GI_ORDER, gunIcon, hudFeed, ARM, ARMBG, openArmory, closeArmory, MUS, sting, musicUpdate, applyVolume, AMB, BOOT, PEOPLE, CH, chaseCam, pickMap, menuSquad, SQUAD, surfaceOut, addDecal, adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
   setView(yaw, pitch) { player.yaw = yaw; player.pitch = pitch; }, traceShot, rayWorld, findPath, damageBot, PART_MUL, mapMeshes, checkWinding, DECOR, ROUND, startMatch, aliveCount, setupBots, onUnitDied, spectateTarget,
   SHOOT_TOKENS, PT, DROPS, setupPoints, spawnDrop, takeDrop, pickableDrop, playerDropGun, RAGE_ARSENAL, SHOP, gaNeed, gaNeedTP, GA_LIVE, GA_BUF, GA_STEP, gaWanted, rageCycleWeapon, armsArm, recoilMul, currentSpread, BOT_GUNS, weaponDamage,
   INV, WEAPONS, GUN_ON, soonSwap, NADES, BOMB, TUT, applyHand, giveOrder, teamEcoMode, stage2Of, TACTICS, PERF, perfReport, runBench, frameStats, STATS: () => STATS, renderStats, SITES, MAPS, switchMap, menuBackdrop, MAP_ORDER, getMap: () => MAP, TEAM_SPAWN, PLAYER_SPAWNS, BOT_SPAWNS, lineClear, nearestNode, buildNav, SMOKES, buyItem, autoBuy, equip, giveWeapon, throwNade, botThrow, plantBomb, giveBomb, endRound, siteAt, useAction, objectiveGoal, botArm, nadesLive, openLayoutEdit, closeLayoutEdit, ED, applyLayout, onGyro, HOLD, T, GYRO, askGyro, joyHome, lookBy, hitDamage, wearArmor, FIRES, DROPS, spawnDrop, playerDropGun, playerDropBomb, clearNades, dropGoalFor, nearDrop, MODE, startMode, endMode, rangeResult, zoneCount, dmRanking, inZone,

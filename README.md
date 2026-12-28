@@ -12,4 +12,4 @@
 Copyright (c) 2026 wayuanzi-web，保留所有權利（見 `LICENSE.txt`）。
 
 第三方的程式、字型與素材依各自的授權，完整名冊在 [`licenses/assets.txt`](licenses/assets.txt)：
-three.js（MIT）、Noto Sans TC 與 Saira Condensed 字型（SIL OFL 1.1），以及 MakeHuman、ambientCG、Poly Haven、The Free Firearm Sound Library 的 CC0 素材。
+three.js（MIT）、Microsoft Rocketbox 人物模型（MIT）、Noto Sans TC 與 Saira Condensed 字型（SIL OFL 1.1），以及 MakeHuman、ambientCG、Poly Haven、The Free Firearm Sound Library 的 CC0 素材。
