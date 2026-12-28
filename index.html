@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="modulepreload" href="./three.module.min.js"><link rel="preload" href="assets/fonts/title900.woff2?v=7e41b42c" as="font" type="font/woff2" crossorigin><meta name="theme-color" content="#0e141d"><meta name="description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="破曉突擊"><meta property="og:type" content="website"><meta property="og:title" content="破曉突擊"><meta property="og:description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><meta property="og:url" content="https://wayuanzi-web.github.io/strike/"><meta name="twitter:card" content="summary"><title>破曉突擊</title>
-<style>@font-face{font-family:'Saira Condensed';font-weight:600 700;font-display:swap;src:url(assets/fonts/num600.woff2?v=be8748fb) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:800 900;font-display:swap;src:url(assets/fonts/num800.woff2?v=6c288439) format('woff2')}@font-face{font-family:'DS Title';font-weight:900;font-display:swap;src:url(assets/fonts/title900.woff2?v=7e41b42c) format('woff2')}</style>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><link rel="modulepreload" href="./three.module.min.js"><link rel="preload" href="assets/fonts/title900.woff2?v=fda91855" as="font" type="font/woff2" crossorigin><meta name="theme-color" content="#0e141d"><meta name="description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="破曉突擊"><meta property="og:type" content="website"><meta property="og:title" content="破曉突擊"><meta property="og:description" content="手機上的第一人稱 3D 槍戰，隊友和對手都是電腦。13 把原創槍械、五張地圖，不用帳號，沒網路也能玩。"><meta property="og:url" content="https://wayuanzi-web.github.io/strike/"><meta name="twitter:card" content="summary"><title>破曉突擊</title>
+<style>@font-face{font-family:'Saira Condensed';font-weight:600 700;font-display:swap;src:url(assets/fonts/num600.woff2?v=be8748fb) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:800 900;font-display:swap;src:url(assets/fonts/num800.woff2?v=6c288439) format('woff2')}@font-face{font-family:'DS Title';font-weight:900;font-display:swap;src:url(assets/fonts/title900.woff2?v=fda91855) format('woff2')}</style>
 <style>
 
 :root {
@@ -143,6 +143,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--dawn); outl
 #menu .maps button::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8,12,18,.05) 20%, rgba(8,12,18,.82)); } #menu .maps b { position: relative; font-size: clamp(12px, calc(var(--u) * 3.4), 16px); white-space: nowrap; text-shadow: 0 1px 3px #000; } #menu .maps small { display: none; }
 #menu .maps button[aria-checked="true"] { outline: 2px solid var(--dawn); outline-offset: -1px; } #menu .mdiff { gap: 8px; font-size: 13px; } #menu .seg { flex-wrap: nowrap; } #menu .seg button { font-size: clamp(12px, calc(var(--u) * 3), 16px); min-height: 40px; background-color: rgba(14,20,29,.72); } #menu .seg button[aria-pressed="true"] { background-color: var(--dawn); }
 @media (max-height: 372px) { .mm-l:has(#rsmBox:not([hidden])) .mb { min-height: 44px; padding-top: 4px; padding-bottom: 4px; } .mm-l:has(#rsmBox:not([hidden])) .mb small { display: none; } .mm-l:has(#rsmBox:not([hidden])), .mm-l:has(#rsmBox:not([hidden])) .mm-2 { gap: 6px; } }
+@media (min-width: 1000px) and (min-height: 600px) {   
+  body #buy .card { width: min(1240px, 94vw); max-width: none; } body #buyGrid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; } #buyGrid .bi { padding: 8px 12px; gap: 3px; } #buyGrid .bi b { font-size: 15px; } .giOn #buyGrid .bi u { display: none; }
+}
 
 .en .bi.rec small::after { content: 'Pick'; } .en #joy.arm::before, .en #joy.lock::before { content: 'Run lock'; } .en #joy.lock::before { content: 'Running'; }
 .en .mm-top .tag { display: none; } @media (max-width: 700px) { .en #mapSel b { font-size: 11.5px; letter-spacing: -.01em; } } .en .btn, .en h2, .en .mb b, .en .brand h1, .en .mb small { letter-spacing: .01em; } .en .rcard i { font-size: 13px; letter-spacing: 0; }
@@ -173,6 +176,10 @@ body.lefty #talk { left: auto; right: calc(var(--sr) + var(--u) * 3); justify-it
 .help { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: calc(var(--u) * 1.4) calc(var(--u) * 4); margin: 0; padding: 0; list-style: none;
   font-size: calc(var(--u) * 2.9); color: var(--mute); }
 .help b { color: var(--bone); font-weight: 600; margin-right: .4em; }
+body:not(.kb) .kOnly { display: none !important; } body.kb .tOnly { display: none !important; }
+#lockHint { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); padding: 12px 20px; border-radius: 8px; background: rgba(10,14,18,.82); border: 1px solid var(--dawn); color: var(--bone); font-size: 17px; font-weight: 700; pointer-events: none; z-index: 6; }
+.kbRow { grid-column: 1 / -1; } #kbList { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; } #kbList button { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); color: inherit; font-size: 13px; text-align: left; } #kbList button:hover { border-color: rgba(255,255,255,.4); } #kbList .wait { border-color: var(--dawn); background: rgba(255,179,71,.14); }
+kbd { font: 700 12px/1 inherit; font-family: inherit; padding: 5px 8px; border-radius: 4px; background: rgba(255,255,255,.14); white-space: nowrap; } body.kb #bBuy::after, body.kb #bRadio::after, body.kb #tutSkip::after, body.kb #radio button::before { content: attr(data-key); font-size: 11px; font-weight: 700; padding: 2px 5px; border-radius: 3px; background: rgba(0,0,0,.35); margin: 0 0 0 6px; } body.kb #radio button::before { margin: 0 6px 0 0; }
 .help-k { display: none; } body.kb .help-k { display: grid; } body.kb .help-t { display: none; }
 h2 { margin: 0; font-family: var(--f-title); font-size: calc(var(--u) * 5); letter-spacing: .1em; }
 .set { display: grid; gap: calc(var(--u) * 2.2) calc(var(--u) * 5); }
@@ -570,12 +577,12 @@ body.lefty #feed { right: auto; left: calc(var(--sl) + var(--u) * 3); top: calc(
         <li><b>準星</b>移動、跳躍時會張開</li>
       </ul>
       <ul class="help help-k">
-        <li><b>WASD</b>移動　<b>空白</b>跳</li>
-        <li><b>滑鼠</b>轉視角（點畫面鎖定）</li>
+        <li><b data-kn="fwd left back right">W／A／S／D</b>移動　<b data-kn="jump">空白</b>跳　<b data-kn="walk">Shift</b>慢走</li>
+        <li><b>滑鼠</b>轉視角　<b>滾輪</b>換槍</li>
         <li><b>左鍵</b>開火　<b>右鍵</b>開鏡</li>
-        <li><b>C／Ctrl</b>蹲　<b>R</b>換彈　<b>Esc</b>暫停</li>
-        <li><b>1／2／Q</b>換槍　<b>G</b>投擲物　<b>B</b>購買　<b>E</b>按住裝彈／拆彈</li>
-        <li><b>Z</b>指令輪盤　<b>5–9</b>跟我／A 點／B 點／守這裡／自由行動</li>
+        <li><b data-kn="crouch">C</b>蹲　<b data-kn="reload">R</b>換彈　<b>Esc</b>暫停　<b data-kn="board">Tab</b>計分板</li>
+        <li><b data-kn="primary secondary">1／2</b>換槍　<b data-kn="nade">G</b>投擲物　<b data-kn="buy">B</b>購買　<b data-kn="use">E</b>按住裝彈／拆彈</li>
+        <li><b data-kn="radio">Z</b>指令，再按 1–5 選　<b data-kn="leanL leanR">V／T</b>探頭</li>
       </ul>
       <p class="mnote">對戰：你和 4 個隊友（青隊）對上 5 個敵人（赤隊）。攻方把炸彈裝在 A 或 B 點，守方阻止或拆掉；一條命一回合，第 6 回合後換邊，先贏 7 回合獲勝。練習：4 個敵人，陣亡馬上重生，所有武器免費試。</p>
     </div></div>
@@ -583,28 +590,34 @@ body.lefty #feed { right: auto; left: calc(var(--sl) + var(--u) * 3); top: calc(
 
   <div id="pause" class="ov" hidden>
     <div class="card">
-      <div class="row" style="justify-content:space-between"><h2>設定</h2><div class="row"><button class="btn" id="bLayoutQ">調整按鈕位置</button><button class="btn" id="bQuit">回選單</button><button class="btn" id="bRespawn">重來</button><button class="btn go" id="bResume">繼續</button></div></div>
+      <div class="row" style="justify-content:space-between"><h2>設定</h2><div class="row"><button class="btn tOnly" id="bLayoutQ">調整按鈕位置</button><button class="btn" id="bQuit">回選單</button><button class="btn" id="bRespawn">重來</button><button class="btn go" id="bResume">繼續</button></div></div>
       <div class="set">
         <h3 class="sg">瞄準</h3>
-        <label for="sSens"><span>視角靈敏度</span><input type="range" id="sSens" min="0.3" max="3" step="0.05"><output id="oSens"></output><small class="sh">1.0 是手指橫掃整個螢幕寬度約轉 180 度</small></label>
+        <label for="sSens" class="tOnly"><span>視角靈敏度</span><input type="range" id="sSens" min="0.3" max="3" step="0.05"><output id="oSens"></output><small class="sh">1.0 是手指橫掃整個螢幕寬度約轉 180 度</small></label>
         <label for="sAds"><span>開鏡靈敏度</span><input type="range" id="sAds" min="0.2" max="1.2" step="0.05"><output id="oAds"></output><small class="sh">開鏡時再乘上的倍數</small></label>
-        <div class="opt"><span>自動開火</span><div class="seg" data-k="autoFire"><button data-v="1">開</button><button data-v="0">關</button></div><small class="sh">準星對到敵人就自己開槍（觸控才有）</small></div>
-        <div class="opt"><span>瞄準輔助</span><div class="seg" data-k="aimAssist"><button data-v="1">開</button><button data-v="0">關</button></div><small class="sh">準星靠近敵人時稍微黏住、轉慢一點</small></div>
+        <div class="opt tOnly"><span>自動開火</span><div class="seg" data-k="autoFire"><button data-v="1">開</button><button data-v="0">關</button></div><small class="sh">準星對到敵人就自己開槍（觸控才有）</small></div>
+        <div class="opt tOnly"><span>瞄準輔助</span><div class="seg" data-k="aimAssist"><button data-v="1">開</button><button data-v="0">關</button></div><small class="sh">準星靠近敵人時稍微黏住、轉慢一點</small></div>
         <div class="opt"><span>準星跟著後座力</span><div class="seg" data-k="followRecoil"><button data-v="1">開</button><button data-v="0">關</button></div><small class="sh">連射時準星跑到子彈真正的落點</small></div>
-        <div class="opt"><span>轉視角曲線</span><div class="seg" data-k="curve"><button data-v="linear">固定</button><button data-v="accel">加速</button></div><small class="sh">「加速」：慢慢拖比較細、快甩轉得比較多</small></div>
-        <div class="opt"><span>陀螺儀瞄準</span><div class="seg" data-k="gyro"><button data-v="off">關</button><button data-v="ads">只在開鏡時</button><button data-v="on">一直開</button></div><small class="sh">橫拿手機轉身就是左右看、上下仰就是上下看；iPhone 第一次開會問要不要允許動作感測</small></div>
-        <div id="gyroRow"><label for="sGyro"><span>陀螺儀靈敏度</span><input type="range" id="sGyro" min="0.3" max="3" step="0.05"><output id="oGyro"></output></label>
+        <div class="opt tOnly"><span>轉視角曲線</span><div class="seg" data-k="curve"><button data-v="linear">固定</button><button data-v="accel">加速</button></div><small class="sh">「加速」：慢慢拖比較細、快甩轉得比較多</small></div>
+        <div class="opt tOnly"><span>陀螺儀瞄準</span><div class="seg" data-k="gyro"><button data-v="off">關</button><button data-v="ads">只在開鏡時</button><button data-v="on">一直開</button></div><small class="sh">橫拿手機轉身就是左右看、上下仰就是上下看；iPhone 第一次開會問要不要允許動作感測</small></div>
+        <div id="gyroRow" class="tOnly"><label for="sGyro"><span>陀螺儀靈敏度</span><input type="range" id="sGyro" min="0.3" max="3" step="0.05"><output id="oGyro"></output></label>
         <div class="opt"><span>陀螺儀方向</span><div class="seg" data-k="gyroInv"><button data-v="0">正常</button><button data-v="1">反向</button></div></div></div>
         <div class="opt"><span>語言</span><div class="seg" id="segLang"><button data-l="zh" lang="zh-Hant">中文</button><button data-l="en" lang="en">English</button></div><small class="sh">切換後會重新載入，戰績和設定都留著</small></div>
-        <h3 class="sg">操作</h3>
-        <div class="opt"><span>操作手</span><div class="seg" data-k="lefty"><button data-v="0">右手（搖桿在左）</button><button data-v="1">左手（搖桿在右）</button></div></div>
-        <div class="opt"><span>按鈕位置</span><div class="row"><button class="btn" id="bLayout">自訂按鈕位置</button><small id="oLayout" class="mute"></small></div><small class="sh">拖曳改每顆按鈕的位置、大小、透明度</small></div>
-        <div class="opt"><span>按鈕大小</span><div class="seg" data-k="btnScale"><button data-v="0.85">小</button><button data-v="1">中</button><button data-v="1.15">大</button></div></div>
-        <div class="opt"><span>搖桿</span><div class="seg" data-k="joyMode"><button data-v="float">浮動</button><button data-v="fixed">固定</button></div><small class="sh">「浮動」手指按哪裡就以哪裡為中心，「固定」底座不動</small></div>
-        <div class="opt"><span>前進鎖定</span><div class="seg" data-k="runLock"><button data-v="1">開</button><button data-v="0">關</button></div><small class="sh">搖桿推到底再往上拉，放開後一直往前走；再按一下搖桿區取消</small></div>
-        <div class="opt"><span>開鏡鍵</span><div class="seg" data-k="adsMode"><button data-v="toggle">按一下切換</button><button data-v="hold">按住</button></div></div>
-        <div class="opt"><span>蹲鍵</span><div class="seg" data-k="crouchMode"><button data-v="toggle">按一下切換</button><button data-v="hold">按住</button></div></div>
-        <div class="opt"><span>震動</span><div class="seg" data-k="vibrate"><button data-v="1">開</button><button data-v="0">關</button></div></div>
+        <h3 class="sg kOnly">鍵盤滑鼠</h3>
+        <label for="sMSens" class="kOnly"><span>滑鼠靈敏度</span><input type="range" id="sMSens" min="0.05" max="2" step="0.05"><output id="oMSens"></output><small class="sh">800 dpi、0.5 時，轉一圈約 23 公分</small></label>
+        <div class="opt kOnly"><span>右鍵開鏡</span><div class="seg" data-k="mAds"><button data-v="toggle">按一下切換</button><button data-v="hold">按住</button></div></div>
+        <div class="opt kOnly"><span>蹲（鍵盤）</span><div class="seg" data-k="kbCrouch"><button data-v="hold">按住</button><button data-v="toggle">按一下切換</button></div></div>
+        <div class="opt kOnly"><span>全螢幕</span><div class="row"><button class="btn" id="bFull">全螢幕</button></div><small class="sh">用 Ctrl 蹲的話請開全螢幕，不然 Ctrl＋W 會關掉分頁</small></div>
+        <div class="opt kOnly kbRow"><span>按鍵</span><div class="row"><button class="btn" id="kbReset">恢復預設</button></div><small class="sh">點一個動作，再按想用的鍵（滑鼠中鍵、側鍵也可以）；Esc 取消</small><div id="kbList"></div></div>
+        <h3 class="sg tOnly">操作</h3>
+        <div class="opt tOnly"><span>操作手</span><div class="seg" data-k="lefty"><button data-v="0">右手（搖桿在左）</button><button data-v="1">左手（搖桿在右）</button></div></div>
+        <div class="opt tOnly"><span>按鈕位置</span><div class="row"><button class="btn" id="bLayout">自訂按鈕位置</button><small id="oLayout" class="mute"></small></div><small class="sh">拖曳改每顆按鈕的位置、大小、透明度</small></div>
+        <div class="opt tOnly"><span>按鈕大小</span><div class="seg" data-k="btnScale"><button data-v="0.85">小</button><button data-v="1">中</button><button data-v="1.15">大</button></div></div>
+        <div class="opt tOnly"><span>搖桿</span><div class="seg" data-k="joyMode"><button data-v="float">浮動</button><button data-v="fixed">固定</button></div><small class="sh">「浮動」手指按哪裡就以哪裡為中心，「固定」底座不動</small></div>
+        <div class="opt tOnly"><span>前進鎖定</span><div class="seg" data-k="runLock"><button data-v="1">開</button><button data-v="0">關</button></div><small class="sh">搖桿推到底再往上拉，放開後一直往前走；再按一下搖桿區取消</small></div>
+        <div class="opt tOnly"><span>開鏡鍵</span><div class="seg" data-k="adsMode"><button data-v="toggle">按一下切換</button><button data-v="hold">按住</button></div></div>
+        <div class="opt tOnly"><span>蹲鍵</span><div class="seg" data-k="crouchMode"><button data-v="toggle">按一下切換</button><button data-v="hold">按住</button></div></div>
+        <div class="opt tOnly"><span>震動</span><div class="seg" data-k="vibrate"><button data-v="1">開</button><button data-v="0">關</button></div></div>
         <h3 class="sg">畫面與聲音</h3>
         <div class="opt"><span>敵我配色</span><div class="seg" data-k="palette"><button data-v="default">預設（青／橘）</button><button data-v="cb">色盲友善（藍／黃）</button><button data-v="hc">高對比</button></div><small class="sh">改敵我顏色，色盲或看不清楚時用</small></div>
         <div class="opt"><span>音效</span><div class="seg" data-k="sound"><button data-v="1">開</button><button data-v="0">關</button></div><small class="sh">iPhone 側邊靜音開關打開時不會有聲音</small></div>
@@ -636,6 +649,7 @@ body.lefty #feed { right: auto; left: calc(var(--sl) + var(--u) * 3); top: calc(
     <div class="row"><button class="btn" id="edReset">恢復預設</button><button class="btn go" id="edDone">完成</button></div></div>
   <button id="bBuy" hidden>購買</button>
   <button id="bRadio" hidden>指令</button>
+  <div id="lockHint" hidden>點一下畫面，用滑鼠轉視角</div>
   <div id="radio" hidden><button id="rFollow">跟我來</button><button id="rA">打 A 點</button><button id="rB">打 B 點</button><button id="rHold">守這裡</button><button id="rFree">自由行動</button><button id="rX">取消</button></div>
   <div id="buy" hidden><div class="card"><header><h2>購買</h2><span id="buyMoney">$ 0</span><div class="row"><button class="btn" id="buyAuto">一鍵購買</button><button class="btn go" id="buyX">好了</button></div></header>
     <p class="mnote buyNote">準備時間、開打後 20 秒內在出生區可以買。活下來的人下回合保留裝備；陣亡只剩手槍。</p><p id="recoN" hidden></p><div id="buyGrid"></div></div></div>
@@ -741,7 +755,7 @@ import * as THREE from './three.module.min.js';
  
 const LANG$KEY = 'strike.lang';
 const LANG$WANT = (() => { try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'zh') { localStorage.setItem(LANG$KEY, q); return q; } return localStorage.getItem(LANG$KEY) === 'en' ? 'en' : 'zh'; } catch (e) { return 'zh'; } })();
-const L$D = LANG$WANT === 'en' ? await (async () => { for (let i = 0; i < 3; i++) { try { const r = await fetch('assets/lang/en.json?v=b00d2d42'); if (r.ok) return await r.json(); } catch (e) {   } await new Promise((r) => setTimeout(r, 600 * (i + 1))); } return null; })() : null;    
+const L$D = LANG$WANT === 'en' ? await (async () => { for (let i = 0; i < 3; i++) { try { const r = await fetch('assets/lang/en.json?v=d6b7f8b8'); if (r.ok) return await r.json(); } catch (e) {   } await new Promise((r) => setTimeout(r, 600 * (i + 1))); } return null; })() : null;    
 const LANG = L$D ? 'en' : 'zh', L$R = {}; if (L$D) for (const k in L$D) if (!(L$D[k] in L$R)) L$R[L$D[k]] = k;
 const L$ = L$D ? (s) => { const v = L$D[s]; return v === undefined ? s : v; } : (s) => s;
 const L$zh = L$D ? (s) => { const v = L$R[s]; return v === undefined ? s : v; } : (s) => s;    
@@ -786,7 +800,7 @@ function angDiff(a, b) { let d = b - a; while (d > Math.PI) d -= Math.PI * 2; wh
 const numFontThen = (fn) => { const F = document.fonts, q = '800 40px "Saira Condensed"'; if (!F || !F.load || F.check(q)) return; F.load(q, 'AB 0123').then((L) => { if (L.length) fn(); }).catch(() => {   }); };
  
 const DEFAULTS = { rageGod: false, rageUp: true, sens: 1.0, adsSens: 0.6, autoFire: true, aimAssist: true, followRecoil: true, difficulty: 'normal', autoDiff: true, chat: true, outline: true, quality: 'auto', sound: true, gunSnd: 'real', mapLook: 'fine', showFps: false, blood: false, map: 'dawn', lefty: false, btnScale: '1', vibrate: true,
-  adsMode: 'toggle', crouchMode: 'toggle', curve: 'linear', joyMode: 'float', runLock: true, gyro: 'off', gyroSens: 1.0, gyroInv: false, volAll: 1, volMus: 0.5, volAmb: 1, killcam: true, soundViz: false, captions: false, hrtf: true, palette: 'default', nick: '', lbOn: false, lbId: '', lbUrl: '', layout: null };
+  adsMode: 'toggle', crouchMode: 'toggle', mSens: 0.5, mAds: 'toggle', kbCrouch: 'hold', keys: {}, curve: 'linear', joyMode: 'float', runLock: true, gyro: 'off', gyroSens: 1.0, gyroInv: false, volAll: 1, volMus: 0.5, volAmb: 1, killcam: true, soundViz: false, captions: false, hrtf: true, palette: 'default', nick: '', lbOn: false, lbId: '', lbUrl: '', layout: null };
  
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const BAD_KEY = /^(__proto__|constructor|prototype)$/;
@@ -832,12 +846,12 @@ const S = Object.assign({}, DEFAULTS);
 function buzz(ms) { try { if (S.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) {   } }
 function saveSettings() { saveWrite('strike.settings', S); }
  
-const BUILD = '20261227-1339';    
+const BUILD = '20261227-2327';    
 const QUALITY = { eco: 1.0, std: 1.25, high: 1.5 };
  
 
  
-const isTouch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+const isTouch = matchMedia('(pointer: coarse)').matches || ((navigator.maxTouchPoints || 0) > 0 && !matchMedia('(any-pointer: fine)').matches);    
 
  
  
@@ -2908,7 +2922,7 @@ function buildCloth() {
     for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
       const u = i / nu, v = j / nv;
       P.push(o.x + U.x * u + V.x * v, o.y + U.y * u + V.y * v, o.z + U.z * u + V.z * v);
-      col.set(stripes ? stripes[Math.min(stripes.length - 1, Math.floor(v * stripes.length))] : color).multiplyScalar(0.92 + 0.08 * Math.sin(u * 9 + v * 7));
+      col.set(typeof stripes === 'function' ? stripes(u, v) : stripes ? stripes[Math.min(stripes.length - 1, Math.floor(v * stripes.length))] : color).multiplyScalar(0.92 + 0.08 * Math.sin(u * 9 + v * 7));
       C.push(col.r, col.g, col.b); W.push(wf(u, v)); PH.push(ph); NN.push(n.x, n.y, n.z);
     }
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = s0 + j * (nu + 1) + i, b = a + 1, c = a + nu + 1, d = c + 1; I.push(a, b, d, a, d, c); }
@@ -2948,7 +2962,7 @@ function buildCloth() {
     });
   } else {
      
-    const FLAGS = [['#c8462c', '#f0ece2', '#c8462c'], ['#2f5e8a', '#f0c75a', '#2f5e8a']], wind = new V3(0.8, 0, 0.6).normalize(), n = new V3(-wind.z, 0, wind.x);
+    const FLAGS = [['#2b7f80', '#e6d3a8'], ['#c8662c', '#ece0c4']].map(([a, b]) => (u, v) => Math.floor(u * 3.6 + v * 1.8 + 0.4) % 2 ? b : a), wind = new V3(0.8, 0, 0.6).normalize(), n = new V3(-wind.z, 0, wind.x);
     let made = 0;
     for (let k = 0; k < 40 && made < 2; k++) {
       const x = (hash1(k * 17 + 3) - 0.5) * 64, z = (k % 2 ? 1 : -1) * (19 + hash1(k * 5) * 5);
@@ -2956,7 +2970,7 @@ function buildCloth() {
       if (Math.abs(x) < 12 && made === 0 && k < 20) continue;    
       const top = new V3(x, 6.2, z);
       bar(new V3(x, 0, z), top, 0.08, '#8a8c90'); bar(top, top.clone().add(new V3(0, 0.12, 0)), 0.14, '#5a5c60');
-      quad(top.clone().add(new V3(0, -0.05, 0)), wind.clone().multiplyScalar(1.5), new V3(0, -0.95, 0), 8, 4, null, (u) => u, n, k * 1.3, FLAGS[made]);
+      quad(top.clone().add(new V3(0, -0.05, 0)), wind.clone().multiplyScalar(1.5), new V3(0, -0.95, 0), 24, 12, null, (u) => u, n, k * 1.3, FLAGS[made]);
       made++;
     }
   }
@@ -7670,7 +7684,7 @@ function startRound() {
   const pre = ROUND.num === 1 ? L$t`「${MAP.name}」${game.sub === 'ranked' ? L$t`段位賽・對手 ${RK.opp} 分` : game.sub === 'wingman' ? L$('2 對 2') : ''}　` : '';
   if (ROUND.num === 1 || halftime) sting('start');
   hudBanner(halftime ? L$('換邊') : L$t`第 ${ROUND.num} 回合`, pre + (last ? L$('決勝回合　') + role : role), 3);
-  if (player.alive) openBuy();
+  if (player.alive && buyOpen()) openBuy();
   if (!RSM.busy) say(['full', 'force'].includes(ROUND.eco[player.team]) || pistolRound ? 'start' : 'save', null, 0.8, 0);
 }
  
@@ -8120,26 +8134,26 @@ const TUT_STEPS = [
     done() { const p = player.body.pos, want = Math.atan2(-(TUT.target.x - p.x), -(TUT.target.z - p.z)); return Math.abs(angDiff(player.yaw, want)) < 0.14; } },
   { title: L$('開火'), text: () => isKb() ? L$('準星對準靶子，按滑鼠左鍵開火') : L$('準星對準靶子按開火鍵（按住會連發）。「自動開火」開著時，對到敵人就會自己開'),
     start() { tutDummy(tutSpot(8, 13, true)); }, done: () => TUT.dummy && !TUT.dummy.alive },
-  { title: L$('換彈'), text: () => isKb() ? L$('按 R 換彈') : L$('按換彈鍵（圓形箭頭）。子彈打完也會自動換'),
+  { title: L$('換彈'), text: () => isKb() ? L$t`按 ${kn('reload')} 換彈` : L$('按換彈鍵（圓形箭頭）。子彈打完也會自動換'),
     start() { W.ammo = Math.min(W.ammo, 6); }, done: () => W.reloadT > 0 },
-  { title: L$('蹲下、跳'), text: () => isKb() ? L$('按 C 蹲下，再按空白鍵跳') : L$('按蹲鍵（再按一次站起來），再按跳鍵（往上的箭頭）'),
+  { title: L$('蹲下、跳'), text: () => isKb() ? L$t`按 ${kn('crouch')} 蹲下，再按 ${kn('jump')} 跳` : L$('按蹲鍵（再按一次站起來），再按跳鍵（往上的箭頭）'),
     start() { TUT.crouched = TUT.jumped = false; }, done() { if (player.crouch) TUT.crouched = true; if (!player.body.onGround) TUT.jumped = true; return TUT.crouched && TUT.jumped; } },
   { title: L$('開鏡打遠靶'), text: () => isKb() ? L$('按右鍵開鏡（放大、比較準），打倒遠處的靶子') : L$('按「開鏡」鍵（望遠鏡圖示）放大、比較準，打倒遠處的靶子'),
     start() { tutDummy(tutSpot(18, 30, true)); TUT.adsKill = false; },
     done() { if (TUT.dummy && !TUT.dummy.alive) { if (player.adsT > 0.5 || TUT.adsWas) return true; tutDummy(TUT.dummy.phys.pos.clone()); hudTip(L$('要開鏡再打喔'), 1.5); } TUT.adsWas = player.adsT > 0.5; return false; } },
   { title: L$('換槍'), text: () => isKb() ? L$('按 2 或 Q 拿出手槍，再按 1 換回步槍') : L$('按「換槍」拿出手槍，再按一次換回步槍（按住不放會把手上的槍丟掉）'),
     start() { TUT.pistol = false; }, done() { if (INV.cur === 'secondary') TUT.pistol = true; return TUT.pistol && INV.cur === 'primary'; } },
-  { title: L$('丟手榴彈'), text: () => isKb() ? L$('按 G 拿出手榴彈，按左鍵丟出去（往上看會丟比較遠）') : L$('按「投擲」拿出手榴彈，按開火鍵丟出去（往上看會丟比較遠）'),
+  { title: L$('丟手榴彈'), text: () => isKb() ? L$t`按 ${kn('nade')} 拿出手榴彈，按左鍵丟出去（往上看會丟比較遠）` : L$('按「投擲」拿出手榴彈，按開火鍵丟出去（往上看會丟比較遠）'),
     start() { INV.he = 1; TUT.thrown = false; }, done() { if (nadesLive.length) TUT.thrown = true; return TUT.thrown && INV.he === 0; } },
-  { title: L$('看錢買槍'), text: () => L$t`左下角是你的錢：殺敵、贏回合會變多，輸了也有補助。${isKb() ? L$('按 B') : L$('按左上角「購買」')}，用 $1,900 買一把主武器`,
+  { title: L$('看錢買槍'), text: () => L$t`左下角是你的錢：殺敵、贏回合會變多，輸了也有補助。${isKb() ? L$t`按 ${kn('buy')}` : L$('按左上角「購買」')}，用 $1,900 買一把主武器`,
     start() { TUT.pay = true; player.money = 1900; stashCur(); INV.primary = null; INV.vest = INV.helmet = false; INV.armor = 0; INV.cur = '__'; equip('secondary', true); },
     done() { if (INV.primary) return true; if ((player.money || 0) < 1100) { player.money = 1900; hudTip(L$('錢不夠買主武器了，再給你一次'), 2); } return false; } },
-  { title: L$('指揮隊友'), text: () => isKb() ? L$('按 Z 打開指令，選一個（對戰時隊友會照做）') : L$('按左上「指令」，選一個（對戰時隊友會照做）'),
+  { title: L$('指揮隊友'), text: () => isKb() ? L$t`按 ${kn('radio')} 打開指令，再按 1–5 選一個（對戰時隊友會照做）` : L$('按左上「指令」，選一個（對戰時隊友會照做）'),
     start() { TUT.pay = false; closeBuy(); TUT.radio = true; TUT.ordered = false; }, done: () => TUT.ordered },
-  { title: L$('裝炸彈'), mark: true, text: () => isKb() ? L$t`你帶著炸彈：走到光柱（包點 A 的黃框裡），按住 E 裝彈` : L$t`你帶著炸彈：走到光柱（包點 A 的黃框裡），按住「裝彈」3 秒`,
+  { title: L$('裝炸彈'), mark: true, text: () => isKb() ? L$t`你帶著炸彈：走到光柱（包點 A 的黃框裡），按住 ${kn('use')} 裝彈` : L$t`你帶著炸彈：走到光柱（包點 A 的黃框裡），按住「裝彈」3 秒`,
     start() { TUT.radio = false; closeRadio(); closeBuy(); giveBomb(player); const s = SITES.A, pp = s.plants[0]; TUT.target.set(pp[0], 0, pp[1]); hudTip('', 0.01); },
     done: () => BOMB.state === 'planted' },
-  { title: L$('拆炸彈'), mark: true, text: () => isKb() ? L$('換你當守方：靠近炸彈按住 E，5 秒拆掉（沒有拆彈器要 10 秒）') : L$('換你當守方：靠近炸彈按住「拆彈」，5 秒拆掉（沒有拆彈器要 10 秒）'),
+  { title: L$('拆炸彈'), mark: true, text: () => isKb() ? L$t`換你當守方：靠近炸彈按住 ${kn('use')}，5 秒拆掉（沒有拆彈器要 10 秒）` : L$('換你當守方：靠近炸彈按住「拆彈」，5 秒拆掉（沒有拆彈器要 10 秒）'),
     start() { TUT.defuse = true; INV.kit = true; INPUT.use = false; player.useT = 0; TUT.target.copy(BOMB.pos); if (BOMB.state !== 'planted') { const pp = SITES.A.plants[0]; BOMB.state = 'planted'; BOMB.pos.set(pp[0], 0, pp[1]); bombMesh.position.copy(BOMB.pos); bombMesh.visible = true; TUT.target.copy(BOMB.pos); } },
     done: () => BOMB.state === 'defused' },
 ];
@@ -8238,7 +8252,7 @@ function updateLooking() { INPUT.looking = T.lookers.size > 0 || T.fireId !== nu
 touchEl.addEventListener('pointerdown', (e) => {
   if (e.pointerType === 'mouse') return;          
   if (e.target !== touchEl) return;               
-  e.preventDefault(); audioInit(); INPUT.mode = 'touch';
+  e.preventDefault(); audioInit(); setInputMode('touch');
   const x = e.clientX, y = e.clientY;
   if (inJoyZone(x) && T.joyId === null) {
     T.joyId = e.pointerId; T.sx = x; T.sy = y; T.lockArm = false;
@@ -8303,7 +8317,7 @@ function lookBy(dx, dy, now) {
  
 const bFire = $('bFire');
 bFire.addEventListener('pointerdown', (e) => {
-  e.preventDefault(); e.stopPropagation(); audioInit(); INPUT.mode = 'touch';
+  e.preventDefault(); e.stopPropagation(); audioInit(); setInputMode('touch');
   T.fireId = e.pointerId; T.fireT = performance.now(); T.fx = e.clientX; T.fy = e.clientY; INPUT.fire = true; updateLooking(); bFire.classList.add('down');
   try { bFire.setPointerCapture(e.pointerId); } catch (err) {   }
 });
@@ -8396,58 +8410,149 @@ function onTap(el, fn) {
 }
 
  
-const KEYS = {};
+ 
+const KB_ACT = [['fwd', L$('前進'), 'KeyW'], ['back', L$('後退'), 'KeyS'], ['left', L$('左移'), 'KeyA'], ['right', L$('右移'), 'KeyD'], ['walk', L$('慢走（按住）'), 'ShiftLeft'], ['jump', L$('跳'), 'Space'], ['crouch', L$('蹲'), 'KeyC'],
+  ['reload', L$('換彈'), 'KeyR'], ['use', L$('裝彈／拆彈／撿槍'), 'KeyE'], ['primary', L$('主武器'), 'Digit1'], ['secondary', L$('手槍'), 'Digit2'], ['nade', L$('投擲物'), 'KeyG'], ['swap', L$('換上一把'), 'KeyQ'], ['buy', L$('購買'), 'KeyB'],
+  ['leanL', L$('往左探頭'), 'KeyV'], ['leanR', L$('往右探頭'), 'KeyT'], ['board', L$('計分板（按住）'), 'Tab'], ['radio', L$('指令'), 'KeyZ'], ['drop', L$('丟槍'), 'KeyF'], ['dropBomb', L$('丟炸彈'), 'KeyX'], ['inspect', L$('檢視武器'), 'KeyI']];
+const KB_ALT = { ControlLeft: 'crouch', ArrowUp: 'fwd', ArrowDown: 'back', ArrowLeft: 'left', ArrowRight: 'right', Digit3: 'nade', Digit4: 'nade' };
+const KB_ORDER = { Digit5: 'follow', Digit6: 'A', Digit7: 'B', Digit8: 'hold', Digit9: 'free' }, KB_NO = /^(Escape|F\d+|Meta.*|ContextMenu|PrintScreen|Mouse0|Mouse2)$/;
+const KEYS = {}, HELD = new Set(); let KB_BY = {}, KB_LAY = null, pauseAt = 0, relockT = 0, relockN = 0;
+const keyOf = (a) => (S.keys && S.keys[a]) || KB_ACT.find((x) => x[0] === a)[2];
+function kbIndex() { KB_BY = {}; for (const [a] of KB_ACT) { const c = keyOf(a); if (!KB_BY[c]) KB_BY[c] = a; } for (const c in KB_ALT) if (!KB_BY[c]) KB_BY[c] = KB_ALT[c]; }
+kbIndex();
+try { if (navigator.keyboard && navigator.keyboard.getLayoutMap) navigator.keyboard.getLayoutMap().then((m) => { KB_LAY = m; kbHints(); }).catch(() => {}); } catch (e) {   }
+const KEY_NAME = { Space: L$('空白'), ShiftLeft: 'Shift', ShiftRight: L$('右 Shift'), ControlLeft: 'Ctrl', ControlRight: L$('右 Ctrl'), AltLeft: 'Alt', AltRight: L$('右 Alt'), ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Mouse1: L$('滑鼠中鍵'), Mouse3: L$('滑鼠側鍵 1'), Mouse4: L$('滑鼠側鍵 2'), Enter: 'Enter', Backquote: '`' };
+function codeName(c) { if (KEY_NAME[c]) return KEY_NAME[c]; const l = KB_LAY && KB_LAY.get && KB_LAY.get(c); if (l) return l.toUpperCase(); return c.replace(/^(Key|Digit)/, '').replace(/^Numpad/, 'Num '); }
+const kn = (a) => codeName(keyOf(a));
+ 
+const touchUI = () => INPUT.mode === 'touch';
+function setInputMode(m) {
+  if (INPUT.mode === m) return; INPUT.mode = m; tgl(document.body, 'kb', m === 'kb');
+  if (game.state === 'play' && !ED.on) $('touch').hidden = m === 'kb'; if (m === 'touch') { releaseKeys(); setJoyIdle(); } else resetTouchState();
+}
+ 
+function releaseKeys() { for (const k in KEYS) KEYS[k] = false; HELD.clear(); INPUT.fire = false; INPUT.use = false; INPUT.leanKey = 0; if (INPUT.mode === 'kb') { INPUT.mx = INPUT.mz = 0; if (S.kbCrouch !== 'toggle') INPUT.crouch = false; if (S.mAds === 'hold') player.ads = false; } $('bBoard').classList.remove('on'); }
+window.addEventListener('blur', releaseKeys); document.addEventListener('visibilitychange', () => { if (document.hidden) releaseKeys(); });
+function act(a, down) {
+  if (down) HELD.add(a); else HELD.delete(a);
+  if (a === 'use') { INPUT.use = down; return; }
+  if (a === 'leanL' || a === 'leanR') { INPUT.leanKey = HELD.has('leanL') && a !== 'leanR' ? -1 : HELD.has('leanR') ? 1 : HELD.has('leanL') ? -1 : 0; return; }
+  if (a === 'crouch') { if (S.kbCrouch === 'toggle') { if (down) INPUT.crouch = !INPUT.crouch; } else INPUT.crouch = down; return; }
+  if (a === 'board') { if (!$('bBoard').hidden) $('bBoard').classList.toggle('on', down); boardT = 0; return; }
+  if (!down) return;
+  if (a === 'jump') INPUT.jump = true;
+  else if (a === 'reload') reloadOrInspect(); else if (a === 'inspect') startInspect();
+  else if (a === 'primary' || a === 'secondary') equip(a);
+  else if (a === 'swap') { if (game.mode === 'rage') rageCycleWeapon(1); else swapWeapon(); }
+  else if (a === 'nade') cycleNade();
+  else if (a === 'drop') { if (!playerDropGun() && INV.bomb) playerDropBomb(); } else if (a === 'dropBomb') playerDropBomb();
+  else if (a === 'radio') { if ($('radio').hidden) openRadio(); else closeRadio(); }
+  else if (a === 'buy') { if ($('buy').hidden) openBuy(); else closeBuy(); }
+}
+const typing = (e) => e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range';
 window.addEventListener('keydown', (e) => {
-  if (e.repeat) { if (['Space'].includes(e.code)) e.preventDefault(); return; }
+  if (BIND.a) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) bindKey(e.code); return; }
+  if (typing(e)) return;
+  if (game.state !== 'play') { if (e.code === 'Escape' && !e.repeat && game.state === 'pause' && !$('pause').hidden && performance.now() - pauseAt > 300) { resumeGame(); } return; }    
+  const a = KB_BY[e.code];
+  if ((a || KB_ORDER[e.code]) && !e.metaKey) e.preventDefault();    
+  if (e.repeat) return;
   KEYS[e.code] = true;
-  if (game.state !== 'play') { if (e.code === 'Escape' && game.state === 'pause') resumeGame(); return; }
-  INPUT.mode = 'kb';
-  if (e.code === 'Space') { INPUT.jump = true; e.preventDefault(); }
-  if (e.code === 'KeyR') reloadOrInspect();
-  if (e.code === 'KeyI') startInspect();
-  if (e.code === 'KeyV') INPUT.leanKey = -1; if (e.code === 'KeyT') INPUT.leanKey = 1;
-  if (e.code === 'KeyC' || e.code === 'ControlLeft') INPUT.crouch = true;
-  if (e.code === 'Escape') { if (!$('buy').hidden) closeBuy(); else pauseGame(); }
-  if (e.code === 'Digit1') equip('primary'); if (e.code === 'Digit2') equip('secondary');
-  if (e.code === 'KeyQ') { if (game.mode === 'rage') rageCycleWeapon(1); else swapWeapon(); } if (e.code === 'KeyG' || e.code === 'Digit3' || e.code === 'Digit4') cycleNade();
-  if (e.code === 'KeyE') INPUT.use = true;
-  if (e.code === 'KeyF') { if (!playerDropGun() && INV.bomb) playerDropBomb(); }
-  if (e.code === 'KeyX') playerDropBomb();
-  if (e.code === 'KeyZ') { if ($('radio').hidden) openRadio(); else closeRadio(); }
-  const ord = { Digit5: 'follow', Digit6: 'A', Digit7: 'B', Digit8: 'hold', Digit9: 'free' }[e.code]; if (ord) giveOrder(ord);
-  if (e.code === 'KeyB') { if ($('buy').hidden) { openBuy(); if (!$('buy').hidden && pointerLocked()) document.exitPointerLock(); } else closeBuy(); }
+  if (e.code === 'Escape') { setInputMode('kb'); if (!$('radio').hidden) closeRadio(); else if (!$('buy').hidden) closeBuy(); else pauseGame(); return; }
+  if (e.code === 'Enter' && TUT.on) { TUT.okT = 0.85; return; }    
+  if (!a && !KB_ORDER[e.code]) return;
+  setInputMode('kb');
+  if (!$('radio').hidden && /^Digit[1-5]$/.test(e.code)) { giveOrder(['follow', 'A', 'B', 'hold', 'free'][+e.code[5] - 1]); return; }    
+  if (a) act(a, true); else giveOrder(KB_ORDER[e.code]);
 });
-window.addEventListener('keyup', (e) => {
-  KEYS[e.code] = false;
-  if (e.code === 'KeyC' || e.code === 'ControlLeft') INPUT.crouch = false;
-  if (e.code === 'KeyE') INPUT.use = false;
-  if ((e.code === 'KeyV' && INPUT.leanKey < 0) || (e.code === 'KeyT' && INPUT.leanKey > 0)) INPUT.leanKey = KEYS.KeyV ? -1 : KEYS.KeyT ? 1 : 0;
-});
+window.addEventListener('keyup', (e) => { KEYS[e.code] = false; const a = KB_BY[e.code]; if (a && HELD.has(a) && !Object.keys(KEYS).some((c) => KEYS[c] && KB_BY[c] === a)) act(a, false); });
+ 
+window.addEventListener('beforeunload', (e) => { if (game.state === 'play' && INPUT.mode === 'kb' && (KEYS.ControlLeft || KEYS.ControlRight)) { e.preventDefault(); e.returnValue = ''; setTimeout(releaseKeys, 0); } });
+document.addEventListener('fullscreenchange', () => { try { if (document.fullscreenElement && navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['ControlLeft', 'ControlRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyR', 'KeyE', 'KeyQ', 'KeyT', 'KeyF', 'Tab']).catch(() => {}); } catch (e) {   } syncKbUI(); });
 function keyboardMove() {
   if (INPUT.mode !== 'kb') return;
-  INPUT.mx = (KEYS.KeyD ? 1 : 0) - (KEYS.KeyA ? 1 : 0);
-  INPUT.mz = (KEYS.KeyW ? 1 : 0) - (KEYS.KeyS ? 1 : 0);
-  if (KEYS.ShiftLeft) { INPUT.mx *= 0.5; INPUT.mz *= 0.5; }    
+  INPUT.mx = (HELD.has('right') ? 1 : 0) - (HELD.has('left') ? 1 : 0);
+  INPUT.mz = (HELD.has('fwd') ? 1 : 0) - (HELD.has('back') ? 1 : 0);
+  if (HELD.has('walk')) { INPUT.mx *= 0.5; INPUT.mz *= 0.5; }    
 }
-const pointerLocked = () => document.pointerLockElement === touchEl || document.pointerLockElement === canvas;
-function lockTarget() { return touchEl.hidden ? canvas : touchEl; }
+const pointerLocked = () => document.pointerLockElement === canvas;
+const LOCK_OK = !!canvas.requestPointerLock;
+function lockMouse() {
+  if (!LOCK_OK || pointerLocked() || INPUT.mode !== 'kb') return;
+  const go = (o) => { try { const p = canvas.requestPointerLock(o); if (p && p.catch) p.catch((err) => { if (o && err && err.name === 'NotSupportedError') go(); }); } catch (err) { if (o) go(); } };
+  go({ unadjustedMovement: true });    
+}
+const mouseFree = () => !$('buy').hidden || !$('radio').hidden;    
+ 
+function lockWatch(dt) {
+  const on = INPUT.mode === 'kb' && game.state === 'play' && !game.specBot; let need = false;
+  if (on && LOCK_OK) {
+    if (!$('buy').hidden) { if (pointerLocked()) document.exitPointerLock(); relockN = 6; relockT = 0; }
+    else if (!pointerLocked()) { need = true; if (relockN > 0 && (relockT -= dt) <= 0) { relockT = 0.35; relockN--; lockMouse(); } if (relockN > 0) need = false; }
+  }
+  hid($('lockHint'), !need);
+}
+function wantLock() { if (INPUT.mode === 'kb') { relockN = 6; relockT = 0.35; lockMouse(); } }
 function onMouseDown(e) {
-  if (e.pointerType && e.pointerType !== 'mouse') return;
+  if (e.pointerType && e.pointerType !== 'mouse') { if (e.pointerType === 'touch' && game.state === 'play' && INPUT.mode === 'kb') { e.preventDefault(); setInputMode('touch'); } return; }
   if (game.state !== 'play') return;
-  INPUT.mode = 'kb'; audioInit();
-  if (!player.alive && game.mode === 'match' && pointerLocked()) { nextSpectate(); return; }
-  if (!pointerLocked()) { try { const p = lockTarget().requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (err) {   } return; }
+  setInputMode('kb'); audioInit();
+  if (!$('buy').hidden) return;
+  if (!pointerLocked() && LOCK_OK) { wantLock(); return; }
+  if (!player.alive && game.mode === 'match') { nextSpectate(); return; }
   if (e.button === 0) INPUT.fire = true;
-  if (e.button === 2 && !reloading() && !W.isNade) player.ads = !player.ads;
+  if (e.button === 2 && !reloading() && !W.isNade) player.ads = S.mAds === 'hold' ? true : !player.ads;
 }
-function onMouseUp(e) { if (e.pointerType && e.pointerType !== 'mouse') return; if (e.button === 0 && INPUT.mode === 'kb') INPUT.fire = false; }
-for (const el of [canvas, touchEl]) { el.addEventListener('pointerdown', onMouseDown); }
-window.addEventListener('pointerup', onMouseUp);
-document.addEventListener('mousemove', (e) => {
-  if (!pointerLocked()) return;
-  INPUT.lookDX += e.movementX * 0.1 * S.sens; INPUT.lookDY += e.movementY * 0.1 * S.sens;
+for (const el of [canvas, touchEl]) el.addEventListener('pointerdown', onMouseDown);
+ 
+window.addEventListener('mousedown', (e) => {
+  if (BIND.a && e.button !== 0) { e.preventDefault(); bindKey('Mouse' + e.button); return; }
+  if (game.state !== 'play' || INPUT.mode !== 'kb' || !pointerLocked()) return;
+  if (e.button === 0) { if (player.alive) INPUT.fire = true; } else if (e.button !== 2) { e.preventDefault(); const c = 'Mouse' + e.button, a = KB_BY[c]; KEYS[c] = true; if (a) act(a, true); }
+  else if (e.buttons & 1 && !reloading() && !W.isNade && player.alive) player.ads = S.mAds === 'hold' ? true : !player.ads;    
 });
-document.addEventListener('pointerlockchange', () => { if (!pointerLocked() && game.state === 'play' && INPUT.mode === 'kb' && $('buy').hidden) { INPUT.fire = false; pauseGame(); } });
+window.addEventListener('mouseup', (e) => {
+  if (INPUT.mode !== 'kb') return;
+  if (e.button === 0) INPUT.fire = false; else if (e.button === 2) { if (S.mAds === 'hold') player.ads = false; }
+  else { const c = 'Mouse' + e.button, a = KB_BY[c]; if (KEYS[c]) e.preventDefault(); KEYS[c] = false; if (a) act(a, false); }
+});
+document.addEventListener('mousemove', (e) => {
+  if (!pointerLocked() || Math.abs(e.movementX) > 700 || Math.abs(e.movementY) > 700) return;    
+  INPUT.lookDX += e.movementX * 0.1 * S.mSens; INPUT.lookDY += e.movementY * 0.1 * S.mSens;
+});
+ 
+let wheelT = 0;
+window.addEventListener('wheel', (e) => {
+  if (game.state !== 'play' || !pointerLocked() || !player.alive || !e.deltaY || performance.now() - wheelT < 110) return; wheelT = performance.now();
+  const d = e.deltaY > 0 ? 1 : -1; if (game.mode === 'rage') { rageCycleWeapon(d); return; }
+  const L = ['primary', 'secondary', 'nade'].filter((k) => k === 'nade' ? NADE_ORDER.some((n) => INV[n] > 0) : INV[k]); if (L.length < 2) return;
+  equip(L[(Math.max(0, L.indexOf(INV.cur)) + d + L.length) % L.length]);
+}, { passive: true });
+document.addEventListener('pointerlockchange', () => { if (pointerLocked()) { relockN = 0; return; } if (game.state === 'play' && INPUT.mode === 'kb' && $('buy').hidden && relockN <= 0) { INPUT.fire = false; pauseGame(); } });
+
+ 
+const BIND = { a: '' };
+function bindKey(code) {
+  const a = BIND.a; BIND.a = ''; if (code !== 'Escape') {
+    if (KB_NO.test(code)) hudTip(L$('這個鍵不能用'), 1.2);
+    else { const K = Object.assign({}, S.keys), other = KB_ACT.find(([b]) => b !== a && keyOf(b) === code), old = keyOf(a); K[a] = code; if (other) K[other[0]] = old; S.keys = K; saveSettings(); kbIndex(); }    
+  }
+  syncKbUI(); kbHints();
+}
+function syncKbUI() {
+  $('sMSens').value = S.mSens; $('oMSens').textContent = (+S.mSens).toFixed(2); $('bFull').textContent = document.fullscreenElement ? L$('離開全螢幕') : L$('全螢幕');
+  const L = $('kbList'); if (!L.children.length) for (const [a, name] of KB_ACT) { const b = document.createElement('button'), n = document.createElement('span'), k = document.createElement('kbd'); n.textContent = name; b.dataset.a = a; b.append(n, k); onTap(b, () => { BIND.a = BIND.a === a ? '' : a; syncKbUI(); }); L.append(b); }
+  for (const b of L.children) { const a = b.dataset.a, w = BIND.a === a; b.classList.toggle('wait', w); b.lastChild.textContent = w ? L$('按一個鍵…') : kn(a); }
+}
+ 
+function kbHints() {
+  for (const e of document.querySelectorAll('[data-kn]')) e.textContent = e.dataset.kn.split(' ').map(kn).join(L$('／'));
+  for (const [id, a] of [['bBuy', 'buy'], ['bRadio', 'radio'], ['bBoard', 'board']]) $(id).dataset.key = kn(a);
+  ['rFollow', 'rA', 'rB', 'rHold', 'rFree'].forEach((id, i) => { $(id).dataset.key = i + 1; }); $('rX').dataset.key = kn('radio'); $('tutSkip').dataset.key = 'Enter';
+}
+$('sMSens').addEventListener('input', (e) => { S.mSens = +e.target.value; saveSettings(); syncKbUI(); });
+onTap($('kbReset'), () => { S.keys = {}; BIND.a = ''; saveSettings(); kbIndex(); syncKbUI(); kbHints(); });
+onTap($('bFull'), () => { if (document.fullscreenElement) document.exitFullscreen(); else goFull(); });
 
 
 
@@ -9180,7 +9285,7 @@ function ruPick(i) {
   const q = RU.offer[i]; if (!q) return;
   if (q.gun) { RU.gun = q.gun; RU.picks.push('g:' + q.gun); } else { RU.lv[q.perk] = ruLv(q.perk) + q.up; RU.picks.push(q.perk + (q.up > 1 ? '+' : '')); if (q.perk === 'life') RAGE.lives = Math.min(5, RAGE.lives + 1); }
   RU.ask = ''; ruRearm(); ruStrip(); player.hp = 100;
-  $('rup').hidden = true; $('bPause').hidden = false; $('touch').hidden = !isTouch; game.state = 'play'; RU.stage = 'go'; RU.t = 2.2; sfx('go', 0.6);
+  $('rup').hidden = true; $('bPause').hidden = false; $('touch').hidden = !touchUI(); game.state = 'play'; wantLock(); RU.stage = 'go'; RU.t = 2.2; sfx('go', 0.6);
   hudBanner(q.gun ? WEAPONS[q.gun].name : RU_PERKS[q.perk].name, q.gun ? RU_GUN_TIP[q.gun] : RU_PERKS[q.perk].fx(ruLv(q.perk)), 1.6, 'rage');
 }
 onTap($('rupR'), () => { if (RU.stage === 'pick' && RU.reroll > 0) { RU.reroll--; ruOpen(true); } });
@@ -11048,7 +11153,7 @@ function hudGear(dt) {
   const ub = $('bUse'); hid(ub, !act); if (act) { const ut = act === 'plant' ? L$('按住裝彈') : act === 'pickup' ? L$('撿起') + pickableDrop().def.short : L$('按住拆彈'); if (hv(ub, 't', ut)) ub.textContent = ut; tgl(ub, 'down', INPUT.use); }
   const pr = useProgress(); let ubox = pr > 0;
   if (pr > 0) { $('useT').textContent = (act === 'plant' ? L$('裝彈中') : L$('拆彈中')) + '…'; $('useB').style.width = (pr * 100).toFixed(0) + '%'; }
-  else if (act && !isTouch && player.alive) { ubox = true; $('useT').textContent = act === 'plant' ? L$('按住 E 裝彈') : L$('按住 E 拆彈'); $('useB').style.width = '0%'; }
+  else if (act && !touchUI() && player.alive) { ubox = true; $('useT').textContent = act === 'plant' ? L$t`按住 ${kn('use')} 裝彈` : act === 'pickup' ? L$t`按 ${kn('use')} 撿起${pickableDrop().def.short}` : L$t`按住 ${kn('use')} 拆彈`; $('useB').style.width = '0%'; }
   hid($('useBox'), !ubox);
   hid($('bBuy'), !buyOpen() || !$('buy').hidden);
   if (!$('buy').hidden) buyHead();
@@ -11084,7 +11189,7 @@ function syncSettingsUI() {
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
   }
-  $('fps').hidden = !S.showFps; syncAdaptUI();
+  $('fps').hidden = !S.showFps; syncAdaptUI(); syncKbUI(); kbHints();
 }
 $('sSens').addEventListener('input', (e) => { S.sens = +e.target.value; saveSettings(); syncSettingsUI(); });
 $('sAds').addEventListener('input', (e) => { S.adsSens = +e.target.value; saveSettings(); syncSettingsUI(); });
@@ -11873,10 +11978,10 @@ function enterPlay() {
   audioInit();
   goFull();
   game.state = 'play'; $('overY').hidden = false; logStart();
-  $('menu').hidden = true; $('over').hidden = true; $('hud').hidden = false; $('bPause').hidden = false; $('touch').hidden = !isTouch;
+  $('menu').hidden = true; $('over').hidden = true; $('hud').hidden = false; $('bPause').hidden = false; $('touch').hidden = !touchUI();
   document.body.classList.toggle('match', game.mode === 'match');
   setJoyIdle();
-  hudTip(isTouch ? L$('左邊拖曳移動、右邊拖曳轉視角') : L$('點一下畫面鎖定滑鼠'), 3);
+  if (touchUI()) hudTip(L$('左邊拖曳移動、右邊拖曳轉視角'), 3); else { releaseKeys(); wantLock(); }
 }
  
 function startGame(mode = 'practice') {
@@ -11936,11 +12041,11 @@ function backToMenu() {
 function pauseGame() {
   if (game.state !== 'play') return;
   closeBuy(); closeRadio();
-  game.state = 'pause'; resetTouchState();
+  game.state = 'pause'; pauseAt = performance.now(); resetTouchState(); releaseKeys(); hid($('lockHint'), true);
   syncSettingsUI(); $('pause').hidden = false; $('bRespawn').hidden = game.mode === 'duel' || game.sub === 'ranked';    
   if (pointerLocked()) document.exitPointerLock();
 }
-function resumeGame() { if (game.state !== 'pause') return; $('pause').hidden = true; game.state = player.alive ? 'play' : 'dead'; if (game.state === 'dead') game.state = 'play'; }
+function resumeGame() { if (game.state !== 'pause') return; $('pause').hidden = true; game.state = player.alive ? 'play' : 'dead'; if (game.state === 'dead') game.state = 'play'; BIND.a = ''; $('touch').hidden = !touchUI(); wantLock(); }
 onTap($('bStart'), () => startGame('practice'));
 onTap($('bTut'), () => startGame('tutorial'));
 onTap($('bStats'), openStats);
@@ -12032,7 +12137,7 @@ function step(dt) {
   }
   if ((game.state === 'pause' && game.mode !== 'duel') || game.state === 'over') return;    
   updateRound(dt); updateTutorial(dt); updateMode(dt); updateRage(dt);
-  keyboardMove();
+  keyboardMove(); lockWatch(dt);
    
   if (INPUT.runLock && T.joyId === null && INPUT.mode === 'touch') { INPUT.mx = 0; INPUT.mz = 1; }    
   let ldx = INPUT.lookDX + INPUT.gyroDX, ldy = INPUT.lookDY + INPUT.gyroDY; INPUT.lookDX = INPUT.lookDY = INPUT.gyroDX = INPUT.gyroDY = 0;
@@ -12157,13 +12262,13 @@ async function bootRest() {
 }
 const bootSettle = (w) => Promise.race([Promise.allSettled(w), new Promise((r) => setTimeout(r, 8000))]);
 syncSettingsUI(); buildBuyMenu(); buildMapMenu(); syncMenuHints();
-document.body.classList.toggle('kb', !isTouch);
+document.body.classList.toggle('kb', !touchUI());
 applySize();
 $('boot').hidden = true; $('menu').hidden = false; $('prep').hidden = false; PERF.bootMs = Math.round(performance.now()); window.__booted = true;
 bootRest().catch((e) => { console.error(e); window.__bootSay && window.__bootSay(L$('準備戰場時出錯了：') + (e && e.message || e), true); });
 
  
-const STRIKE = { openPerf, L$t, flareSync, applySize, VIEW, HUM_LOD, tileNoise, rayAABB, RAY_HIT, bakeRay, GI, GI_ORDER, gunIcon, hudFeed, ARM, ARMBG, openArmory, closeArmory, MUS, sting, musicUpdate, applyVolume, AMB, BOOT, PEOPLE, CH, chaseCam, pickMap, menuSquad, SQUAD, surfaceOut, addDecal, adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
+const STRIKE = { KB_ACT, KEYS, HELD, setInputMode, kn, keyOf, bindKey, BIND, pointerLocked, isTouch, openPerf, L$t, flareSync, applySize, VIEW, HUM_LOD, tileNoise, rayAABB, RAY_HIT, bakeRay, GI, GI_ORDER, gunIcon, hudFeed, ARM, ARMBG, openArmory, closeArmory, MUS, sting, musicUpdate, applyVolume, AMB, BOOT, PEOPLE, CH, chaseCam, pickMap, menuSquad, SQUAD, surfaceOut, addDecal, adaptDiff, adaptRound, adLv, adPerf, botDiff, DIFF, rsmSave, rsmRead, rsmResume, rsmForfeit, rsmClear, syncResume, RSM, MSTAT, recoBuy, openBuy, nextGoal, overNext, say, TALK, CHAT, updateTalk, diffForRating, rankApply, closeBuy, openRadio, RK, rageSpawnOne, gaPump, FINE, fineWant, rebuildMapMeshes, bakeIndex, SHOT, SHOT_OF, shotSample, BUFS: () => BUF, AC: () => AC, sfx, RAGE, RU, RU_PERKS, RU_WAVES, RU_GUNS, ruDef, ruOffer, ruOpen, ruPick, ruSky, ruDamage, startRage, endRage, SAVE, LOG, logReport, logErr, logStart, bakNote, gamesPlayed, saveRead, pickSeg, addBloodSplat, spawnHitPuff, decalN: () => decalI, lastPuff: () => puffs[(puffI + puffs.length - 1) % puffs.length].s.material.color.getHexString(), GUNASSET, openRageOpt, openBuy, closeBuy, pauseGame, syncSettingsUI, hashStr, openStats, openRanked, drawBoard, drawBoardFFA, drawBoardArms, GA_SHADE, vmScene, vmCam, autoQuality, renderOnce: render, humanHit, DECOR, THREE, sunLight, hemiLight, bsmoke: () => BSMOKE.filter((q) => q.sp.visible).map((q) => [+q.sp.position.x.toFixed(2), +q.sp.position.y.toFixed(2), +q.sp.position.z.toFixed(2), +q.sp.material.opacity.toFixed(2)]), cloth: () => clothMesh, groundCount: () => groundDetail.count, debrisStat: () => { let n = 0, lo = 9, hi = -9; for (let i = 0; i < DEBRIS; i++) if (debL[i] > 0) { n++; lo = Math.min(lo, debPos[i * 3 + 1]); hi = Math.max(hi, debPos[i * 3 + 1]); } return [n, +lo.toFixed(2), +hi.toFixed(2)]; }, sprayPicks: () => SPRAY_PICKS, HAND_T, humanGeo, HUMAN_GEO, renderArmory, ARM, openArmory, closeArmory, updateArmoryPreview, CHARM, updateCharm, equipArmory, owned, CHARMS, STICKERS, PAT_U, VMODELS, setViewmodel, stickerSpots, gunRig, getGun: () => gun, lampColorAt, spatial, panOut, SND3, impactSfx, boxMat, bulletWhiz, LIGHT_U, muzzleLight, flashAt, lightAt, nightSeeDist, unitLit, audioInit, MAPS, MAP_ORDER, scene, startRound, P, pauseGame, buyOpen, VM_TINT, siteAt, RK, RKS, rankApply, rankDelta, tierOf, rankBadge, rankSeasonCheck, diffForRating, openRanked, openVeto, vetoTap, startRanked, WING, ARMS, armsKill, armsRanking, botDiff, ROUND, game, player, bots, W, S, INPUT, AIM, NAV, BOXES, renderer, camera, startGame, RAGE, startReload, startInspect, reloadOrInspect, updateLean, botLean, canSeeUnit, humanPose, vm: () => ({ rig: gunRig, gun }), getWP: () => WP, setHumanLook, smokeBlocks, smokeBullet, smokeBlast, navDistFrom, blastDist, BLAST, explodeBomb: () => explodeBomb(), newItem: (d) => newItem(d), spawnPlayer, respawnBot, step, render,
   setView(yaw, pitch) { player.yaw = yaw; player.pitch = pitch; }, traceShot, rayWorld, findPath, damageBot, PART_MUL, mapMeshes, checkWinding, DECOR, ROUND, startMatch, aliveCount, setupBots, onUnitDied, spectateTarget,
   SHOOT_TOKENS, PT, DROPS, setupPoints, spawnDrop, takeDrop, pickableDrop, playerDropGun, RAGE_ARSENAL, SHOP, gaNeed, gaNeedTP, GA_LIVE, GA_BUF, GA_STEP, gaWanted, rageCycleWeapon, armsArm, recoilMul, currentSpread, BOT_GUNS, weaponDamage,
   INV, WEAPONS, GUN_ON, soonSwap, NADES, BOMB, TUT, applyHand, giveOrder, teamEcoMode, stage2Of, TACTICS, PERF, perfReport, runBench, frameStats, STATS: () => STATS, renderStats, SITES, MAPS, switchMap, menuBackdrop, MAP_ORDER, getMap: () => MAP, TEAM_SPAWN, PLAYER_SPAWNS, BOT_SPAWNS, lineClear, nearestNode, buildNav, SMOKES, buyItem, autoBuy, equip, giveWeapon, throwNade, botThrow, plantBomb, giveBomb, endRound, siteAt, useAction, objectiveGoal, botArm, nadesLive, openLayoutEdit, closeLayoutEdit, ED, applyLayout, onGyro, HOLD, T, GYRO, askGyro, joyHome, lookBy, hitDamage, wearArmor, FIRES, DROPS, spawnDrop, playerDropGun, playerDropBomb, clearNades, dropGoalFor, nearDrop, MODE, startMode, endMode, rangeResult, zoneCount, dmRanking, inZone,
